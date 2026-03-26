@@ -1,61 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- View calendario.teletrabajo View List -->
-    <record id="view_calendario_teletrabajo_list" model="ir.ui.view">
-        <field name="name">view.calendario.teletrabajo.list</field>
+    <!-- Calendar View -->
+    <record id="view_calendario_teletrabajo_calendar" model="ir.ui.view">
+        <field name="name">calendario.teletrabajo.calendar</field>
         <field name="model">calendario.teletrabajo</field>
         <field name="arch" type="xml">
-            <list>
+            <calendar string="Teletrabajo"
+                      date_start="date_start"
+                      date_stop="date_stop"
+                      mode="month"
+                      scales="month"
+                      color="employee_id"
+                      quick_create="0">
                 <field name="name"/>
+                <field name="employee_id" filters="1"/>
+                <field name="telework_type"/>
+                <field name="state" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_calendario_teletrabajo_tree" model="ir.ui.view">
+        <field name="name">calendario.teletrabajo.list</field>
+        <field name="model">calendario.teletrabajo</field>
+        <field name="arch" type="xml">
+            <list string="Teletrabajo">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="date_start"/>
+                <field name="date_stop"/>
+                <field name="telework_type"/>
+                <field name="state"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'pending'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'refused'"
+                       widget="badge"/>
             </list>
         </field>
     </record>
 
-    <!-- View calendario.teletrabajo form -->
+    <!-- Form View -->
     <record id="view_calendario_teletrabajo_form" model="ir.ui.view">
-        <field name="name">view.calendario.teletrabajo.form</field>
+        <field name="name">calendario.teletrabajo.form</field>
         <field name="model">calendario.teletrabajo</field>
         <field name="arch" type="xml">
-            <form string="Calendario Teletrabajo">
+            <form string="Teletrabajo">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,refused"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
-                        <label for="name"/>
                         <h1>
-                            <field name="name" placeholder="Name..."/>
+                            <field name="name" readonly="1"/>
                         </h1>
                     </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="telework_type"/>
+                            <field name="manager_id"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_stop"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Motivo" name="reason">
+                            <field name="reason"/>
+                        </page>
+                    </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
 
-    <!-- View calendario.teletrabajo search -->
-    <record id="view_calendario_teletrabajo_search" model="ir.ui.view">
-        <field name="name">view.calendario.teletrabajo.search</field>
-        <field name="model">calendario.teletrabajo</field>
-        <field name="arch" type="xml">
-            <search>
-                <group expand="1" string="Group By">
-                    <filter string="Name" name="name" domain="[]" context="{'group_by':'name'}"/>
-                </group>
-            </search>
-        </field>
-    </record>
-
-    <!-- Action calendario.teletrabajo -->
+    <!-- Action -->
     <record id="action_calendario_teletrabajo" model="ir.actions.act_window">
         <field name="name">Calendario Teletrabajo</field>
-        <field name="type">ir.actions.act_window</field>
         <field name="res_model">calendario.teletrabajo</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[]</field>
-        <field name="context">{}</field>
+        <field name="view_mode">calendar,list,form</field>
         <field name="help" type="html">
-            <p class="oe_view_nocontent_create">
-                There is no examples click here to add new Calendario Teletrabajo.
+            <p class="o_view_nocontent_smiling_face">
+                Crea una nueva solicitud de teletrabajo.
             </p>
         </field>
     </record>
+
+    <!-- Menu items -->
+    <menuitem id="menu_calendario_teletrabajo_root" name="Teletrabajo2" sequence="10"/>
+    <menuitem id="menu_calendario_teletrabajo" name="Solicitudes" parent="menu_calendario_teletrabajo_root" action="action_calendario_teletrabajo" sequence="10"/>
 
 </odoo>
