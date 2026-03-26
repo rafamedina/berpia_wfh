@@ -2,77 +2,59 @@
 <odoo>
 
     <!-- Calendar View -->
-    <record id="view_calendario_teletrabajo_calendar" model="ir.ui.view">
-        <field name="name">calendario.teletrabajo.calendar</field>
-        <field name="model">calendario.teletrabajo</field>
+    <record id="view_teletrabajo_calendario_calendar" model="ir.ui.view">
+        <field name="name">teletrabajo.calendario.calendar</field>
+        <field name="model">teletrabajo.calendario</field>
         <field name="arch" type="xml">
             <calendar string="Teletrabajo"
-                      date_start="date_start"
-                      date_stop="date_stop"
+                      date_start="date"
                       mode="month"
                       scales="month"
                       color="employee_id"
                       quick_create="0">
-                <field name="name"/>
                 <field name="employee_id" filters="1"/>
-                <field name="telework_type"/>
                 <field name="state" filters="1"/>
             </calendar>
         </field>
     </record>
 
     <!-- Tree View -->
-    <record id="view_calendario_teletrabajo_tree" model="ir.ui.view">
-        <field name="name">calendario.teletrabajo.list</field>
-        <field name="model">calendario.teletrabajo</field>
+    <record id="view_teletrabajo_calendario_tree" model="ir.ui.view">
+        <field name="name">teletrabajo.calendario.list</field>
+        <field name="model">teletrabajo.calendario</field>
         <field name="arch" type="xml">
             <list string="Teletrabajo">
-                <field name="name"/>
                 <field name="employee_id"/>
-                <field name="date_start"/>
-                <field name="date_stop"/>
-                <field name="telework_type"/>
+                <field name="date"/>
                 <field name="state"
                        decoration-info="state == 'draft'"
-                       decoration-warning="state == 'pending'"
+                       decoration-warning="state == 'requested'"
                        decoration-success="state == 'approved'"
-                       decoration-danger="state == 'refused'"
+                       decoration-danger="state == 'rejected'"
                        widget="badge"/>
             </list>
         </field>
     </record>
 
     <!-- Form View -->
-    <record id="view_calendario_teletrabajo_form" model="ir.ui.view">
-        <field name="name">calendario.teletrabajo.form</field>
-        <field name="model">calendario.teletrabajo</field>
+    <record id="view_teletrabajo_calendario_form" model="ir.ui.view">
+        <field name="name">teletrabajo.calendario.form</field>
+        <field name="model">teletrabajo.calendario</field>
         <field name="arch" type="xml">
             <form string="Teletrabajo">
                 <header>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,refused"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved,rejected"/>
                 </header>
                 <sheet>
-                    <div class="oe_title">
-                        <h1>
-                            <field name="name" readonly="1"/>
-                        </h1>
-                    </div>
                     <group>
                         <group>
                             <field name="employee_id"/>
-                            <field name="telework_type"/>
                             <field name="manager_id"/>
                         </group>
                         <group>
-                            <field name="date_start"/>
-                            <field name="date_stop"/>
+                            <field name="date"/>
                         </group>
                     </group>
-                    <notebook>
-                        <page string="Motivo" name="reason">
-                            <field name="reason"/>
-                        </page>
-                    </notebook>
                 </sheet>
                 <div class="oe_chatter">
                     <field name="message_follower_ids"/>
@@ -84,9 +66,9 @@
     </record>
 
     <!-- Action -->
-    <record id="action_calendario_teletrabajo" model="ir.actions.act_window">
+    <record id="action_teletrabajo_calendario" model="ir.actions.act_window">
         <field name="name">Calendario Teletrabajo</field>
-        <field name="res_model">calendario.teletrabajo</field>
+        <field name="res_model">teletrabajo.calendario</field>
         <field name="view_mode">calendar,list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -96,7 +78,7 @@
     </record>
 
     <!-- Menu items -->
-    <menuitem id="menu_calendario_teletrabajo_root" name="Teletrabajo2" sequence="10"/>
-    <menuitem id="menu_calendario_teletrabajo" name="Solicitudes" parent="menu_calendario_teletrabajo_root" action="action_calendario_teletrabajo" sequence="10"/>
+    <menuitem id="menu_teletrabajo_calendario_root" name="Teletrabajo" sequence="10"/>
+    <menuitem id="menu_teletrabajo_calendario" name="Solicitudes" parent="menu_teletrabajo_calendario_root" action="action_teletrabajo_calendario" sequence="10"/>
 
 </odoo>
