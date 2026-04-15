@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Categoría del Módulo -->
+        <record id="module_category_teletrabajo" model="ir.module.category">
+            <field name="name">Teletrabajo</field>
+            <field name="description">Gestión de días de teletrabajo para empleados.</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- Grupos de Seguridad -->
+        <record id="group_teletrabajo_user" model="res.groups">
+            <field name="name">Usuario</field>
+            <field name="category_id" ref="module_category_teletrabajo"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="group_teletrabajo_manager" model="res.groups">
+            <field name="name">Responsable</field>
+            <field name="category_id" ref="module_category_teletrabajo"/>
+            <field name="implied_ids" eval="[(4, ref('group_teletrabajo_user'))]"/>
+        </record>
+
+        <record id="group_teletrabajo_admin" model="res.groups">
+            <field name="name">Administrador</field>
+            <field name="category_id" ref="module_category_teletrabajo"/>
+            <field name="implied_ids" eval="[(4, ref('group_teletrabajo_manager'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

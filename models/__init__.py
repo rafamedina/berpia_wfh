@@ -1,1 +1,1 @@
-from . import calendario_teletrabajo
+from . import calendario_teletrabajo, hr_employee

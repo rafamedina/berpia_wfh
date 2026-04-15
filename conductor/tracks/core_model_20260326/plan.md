@@ -2,7 +2,7 @@
 
 ## Phase 1: Model Definition & Security
 
-- [ ] Task: Define the `teletrabajo.calendario` model.
+- [~] Task: Define the `teletrabajo.calendario` model.
   - [ ] Add `employee_id`, `date`, and `state` fields.
   - [ ] Implement basic Odoo constraints and defaults.
 - [ ] Task: Configure basic security access.

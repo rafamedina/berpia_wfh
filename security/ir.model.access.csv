@@ -1,2 +1,4 @@
 id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
-access_teletrabajo_calendario_manager,teletrabajo_calendario_manager,model_teletrabajo_calendario,,1,1,1,1
+access_teletrabajo_calendario_user,teletrabajo_calendario_user,model_teletrabajo_calendario,group_teletrabajo_user,1,1,1,1
+access_teletrabajo_calendario_manager,teletrabajo_calendario_manager,model_teletrabajo_calendario,group_teletrabajo_manager,1,1,1,1
+access_teletrabajo_calendario_admin,teletrabajo_calendario_admin,model_teletrabajo_calendario,group_teletrabajo_admin,1,1,1,1
