@@ -1,19 +1,19 @@
-# Specification: Configuración y Días Base
+# Specification: Validación y Generación de Calendario Base
 
 ## Goal
 
-Permitir a RRHH y a los managers configurar la cantidad máxima de días de teletrabajo permitidos por empleado y cuáles son los días fijados por defecto (Días Base).
+Asegurar que los cambios en la configuración de teletrabajo sean supervisados por el responsable y que se reflejen automáticamente en el calendario del empleado.
 
 ## Requirements
 
-- Extender el modelo `hr.employee`.
-- Añadir campo entero: `max_telework_days` (Máximo de días permitidos a la semana).
-- Añadir campo de selección o relación para definir los Días Base (ej: Lunes, Miércoles).
-- Añadir validación para asegurar que el número de Días Base no excede el `max_telework_days`.
+- El modelo `hr.employee` debe rastrear si su configuración de teletrabajo ha sido validada.
+- Cualquier modificación en los días base debe invalidar la configuración actual (`state = 'draft'`).
+- El botón "Validar Teletrabajo" debe estar restringido a managers.
+- Al validar, se deben crear automáticamente los registros de teletrabajo para el año siguiente basándose en los días marcados.
 
 ## Acceptance Criteria
 
-- [ ] Casilla para elegir el número de días de teletrabajo por empleado en su ficha.
-- [ ] Poder decir, en base a los días de teletrabajo, qué días de la semana tener de base.
-- [ ] Validaciones en el ORM para evitar configuraciones inconsistentes.le de la solicitud.
-- [ ] Mánager puede Denegar, Aceptar (sumar a días de teletrabajo esa semana) o Aceptar (sustituir esa semana).
+- [ ] Botón "Validar Teletrabajo" visible solo para responsables.
+- [ ] La configuración vuelve a estado "Pendiente" si se cambian los días.
+- [ ] El calendario se puebla automáticamente con eventos "Base" para 365 días tras la validación.
+- [ ] No se duplican registros si se re-valida la configuración.

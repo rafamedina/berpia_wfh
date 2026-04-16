@@ -15,9 +15,18 @@
                 </button>
             </xpath>
             <xpath expr="//notebook" position="inside">
-
                 <page name="teletrabajo" string="Teletrabajo" groups="Teletrabajo2.group_teletrabajo_user">
+                    <header>
+                        <button name="action_validate_telework"
+                                string="Validar Teletrabajo"
+                                type="object"
+                                class="oe_highlight"
+                                invisible="telework_state == 'validated'"
+                                groups="Teletrabajo2.group_teletrabajo_manager"/>
+                        <field name="telework_state" widget="statusbar"/>
+                    </header>
                     <group>
+
                         <group string="Configuración Límite">
                             <field name="max_telework_days"/>
                         </group>

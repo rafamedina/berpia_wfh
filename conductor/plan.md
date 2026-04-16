@@ -1,29 +1,27 @@
-# Plan: Flujo y Aprobación
+# Plan: Validación y Generación de Calendario Base
 
 ## Objective
 
-Implementar la máquina de estados, el envío de notificaciones internas (chatter/actividades) y las lógicas complejas de "Sustitución vs Suma".
+Implementar el ciclo de vida de la configuración del empleado y la lógica de generación masiva de registros.
 
 ## Key Files & Context
 
-- `models/calendario_teletrabajo.py`.
-- `views/calendario_teletrabajo_views.xml`.
+- `models/hr_employee.py`: Lógica de validación y bucle de fechas.
+- `views/hr_employee_views.xml`: Interfaz de usuario para el botón de validación.
 
 ## Implementation Steps
 
-1. **Chatter y Actividades:**
-   - Asegurar que `teletrabajo.calendario` herede de `mail.thread` y `mail.activity.mixin`.
-2. **Nuevos Estados y Lógica:**
-   - Actualizar el campo `state` (borrador, solicitado, denegado, aprobado_suma, aprobado_sustitucion).
-   - Crear método `action_solicitar()` que crea un `mail.activity` asignado al `employee_id.parent_id.user_id`.
-3. **Botones de Decisión (Manager):**
-   - Método `action_denegar()`: Cambia estado, cierra actividad y notifica al empleado.
-   - Método `action_aceptar_suma()`: Cambia estado y permite que la semana tenga `días_base + 1`.
-   - Método `action_aceptar_sustitucion()`: Validar qué día base anula el empleado, o abrir un `wizard` (formulario emergente) para que el manager o el empleado elijan qué día base de esa semana se cancela.
-4. **Validación TDD:**
-   - Simular el flujo completo: solicitud -> notificación al manager -> manager acepta por sustitución -> verificación de contadores.
+1. **Campos y Estados en `hr.employee`**:
+   - Añadir `telework_state`.
+   - Sobrescribir `write()` para detectar cambios en campos de teletrabajo y resetear el estado.
+2. **Método de Generación**:
+   - Crear `action_validate_telework()`.
+   - Usar `datetime.timedelta` y `rrule` o un simple bucle `range(365)` para calcular fechas.
+   - Insertar en `teletrabajo.calendario` usando `create()` masivo o individual con control de errores.
+3. **Interfaz**:
+   - Botón en el header de la pestaña Teletrabajo.
+   - Banner de advertencia si `telework_state == 'draft'`.
 
 ## Verification & Testing
 
-- Login como empleado: Crear petición excepcional.
-- Login como manager: Ver notificación en la bandeja de entrada, usar los botones de acción del formulario.
+- Test TDD: Modificar días -> Verificar estado 'draft' -> Validar como manager -> Verificar creación de ~104 registros (si son 2 días/semana).

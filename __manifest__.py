@@ -7,6 +7,8 @@
     "category": "",
     "depends": ["base", "web", "hr", "hr_skills", "mail"],
     "data": [
+        "data/teletrabajo_weekday_data.xml",
+        "data/mail_template_data.xml",
         "security/teletrabajo_security.xml",
         "security/ir.model.access.csv",
         "security/teletrabajo_rules.xml",

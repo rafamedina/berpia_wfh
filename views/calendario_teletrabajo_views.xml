@@ -14,21 +14,22 @@
                       quick_create="0">
                 <field name="employee_id" filters="1"/>
                 <field name="state" filters="1"/>
+                <field name="name"/>
             </calendar>
         </field>
     </record>
 
-    <!-- Tree View -->
-    <record id="view_teletrabajo_calendario_tree" model="ir.ui.view">
+    <!-- List View -->
+    <record id="view_teletrabajo_calendario_list" model="ir.ui.view">
         <field name="name">teletrabajo.calendario.list</field>
         <field name="model">teletrabajo.calendario</field>
         <field name="arch" type="xml">
-            <list string="Teletrabajo">
+            <list string="Teletrabajo" decoration-info="state == 'requested'" decoration-muted="state == 'rejected'">
                 <field name="employee_id"/>
                 <field name="date"/>
+                <field name="request_type"/>
                 <field name="state"
-                       decoration-info="state == 'draft'"
-                       decoration-warning="state == 'requested'"
+                       decoration-info="state == 'requested'"
                        decoration-success="state == 'approved'"
                        decoration-danger="state == 'rejected'"
                        widget="badge"/>
@@ -43,24 +44,32 @@
         <field name="arch" type="xml">
             <form string="Teletrabajo">
                 <header>
+                    <button name="action_requested" string="Solicitar Aprobación" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve_sum" string="Aceptar (Sumar)" type="object" class="btn-success" invisible="state != 'requested'" groups="Teletrabajo2.group_teletrabajo_manager"/>
+                    <button name="action_approve_sub" string="Aceptar (Sustituir)" type="object" class="btn-info" invisible="state != 'requested'" groups="Teletrabajo2.group_teletrabajo_manager"/>
+                    <button name="action_reject" string="Denegar" type="object" class="btn-danger" invisible="state != 'requested'" groups="Teletrabajo2.group_teletrabajo_manager"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved,rejected"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="employee_id"/>
+                            <field name="employee_id" readonly="state != 'draft'"/>
                             <field name="manager_id"/>
+                            <field name="request_type" readonly="state != 'draft'"/>
                         </group>
                         <group>
-                            <field name="date"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="available_weekday_ids" invisible="1"/>
+                            <field name="day_to_replace_id"
+                                   invisible="state not in ('requested', 'approved')"
+                                   domain="[('id', 'in', available_weekday_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"/>
                         </group>
                     </group>
+                    <group string="Motivo de la Solicitud">
+                        <field name="reason" placeholder="Escribe aquí el motivo de tu solicitud extraordinaria..." readonly="state != 'draft'"/>
+                    </group>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids"/>
-                    <field name="activity_ids"/>
-                    <field name="message_ids"/>
-                </div>
             </form>
         </field>
     </record>
