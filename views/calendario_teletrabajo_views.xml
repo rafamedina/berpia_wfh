@@ -45,25 +45,39 @@
             <form string="Teletrabajo">
                 <header>
                     <button name="action_requested" string="Solicitar Aprobación" type="object" class="oe_highlight" invisible="state != 'draft'"/>
-                    <button name="action_approve_sum" string="Aceptar (Sumar)" type="object" class="btn-success" invisible="state != 'requested'" groups="Teletrabajo2.group_teletrabajo_manager"/>
-                    <button name="action_approve_sub" string="Aceptar (Sustituir)" type="object" class="btn-info" invisible="state != 'requested'" groups="Teletrabajo2.group_teletrabajo_manager"/>
-                    <button name="action_reject" string="Denegar" type="object" class="btn-danger" invisible="state != 'requested'" groups="Teletrabajo2.group_teletrabajo_manager"/>
+                    <button name="action_approve" string="Aceptar" type="object" class="btn-success" invisible="state != 'requested'" groups="base.group_user"/>
+                    <button name="action_reject" string="Denegar" type="object" class="btn-danger" invisible="state != 'requested'" groups="base.group_user"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved,rejected"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="can_edit_employee_id" invisible="1"/>
+                            <field name="employee_id"
+                                   readonly="state != 'draft' or not can_edit_employee_id"/>
                             <field name="manager_id"/>
-                            <field name="request_type" readonly="state != 'draft'"/>
+                            <field name="request_type" readonly="1" invisible="state == 'draft'"/>
+                            <field name="manual_request_type" required="state == 'draft'" invisible="state != 'draft'"/>
                         </group>
                         <group>
-                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="date" string="Nueva Fecha (Día libre)" readonly="state != 'draft'"/>
                             <field name="available_weekday_ids" invisible="1"/>
+
+                            <!-- Para Cambio de Día (Sustitución puntual) -->
+                            <field name="swap_calendar_record_id"
+                                   invisible="manual_request_type != 'swap' and request_type != 'swap'"
+                                   required="manual_request_type == 'swap' or request_type == 'swap'"
+                                   domain="[('employee_id', '=', employee_id), ('state', '=', 'approved'), ('id', '!=', id)]"
+                                   options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+
+                            <!-- Para Cambio de Día Base (Patrón semanal) -->
                             <field name="day_to_replace_id"
-                                   invisible="state not in ('requested', 'approved')"
+                                   string="Día Base a Cancelar"
+                                   invisible="manual_request_type != 'pattern_change' and request_type != 'pattern_change'"
                                    domain="[('id', 'in', available_weekday_ids)]"
-                                   options="{'no_create': True, 'no_open': True}"/>
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'"/>
                         </group>
                     </group>
                     <group string="Motivo de la Solicitud">
@@ -74,11 +88,13 @@
         </field>
     </record>
 
-    <!-- Action -->
-    <record id="action_teletrabajo_calendario" model="ir.actions.act_window">
-        <field name="name">Calendario Teletrabajo</field>
+    <!-- Action: Mis Días (usuario base, filtrado por empleado propio) -->
+    <record id="action_teletrabajo_mis_dias" model="ir.actions.act_window">
+        <field name="name">Mis Días de Teletrabajo</field>
         <field name="res_model">teletrabajo.calendario</field>
         <field name="view_mode">calendar,list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'search_default_employee_id': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Crea una nueva solicitud de teletrabajo.
@@ -86,8 +102,55 @@
         </field>
     </record>
 
-    <!-- Menu items -->
-    <menuitem id="menu_teletrabajo_calendario_root" name="Teletrabajo" sequence="10"/>
-    <menuitem id="menu_teletrabajo_calendario" name="Solicitudes" parent="menu_teletrabajo_calendario_root" action="action_teletrabajo_calendario" sequence="10"/>
+    <!-- Action: Calendario del Equipo (solo managers, ir.rule filtra por subordinados/admin ve todo) -->
+    <record id="action_teletrabajo_equipo" model="ir.actions.act_window">
+        <field name="name">Calendario del Equipo</field>
+        <field name="res_model">teletrabajo.calendario</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay registros de teletrabajo en tu equipo.
+            </p>
+        </field>
+    </record>
 
+    <!-- Menu items -->
+    <menuitem id="menu_teletrabajo_calendario_root"
+              name="Teletrabajo"
+              sequence="10"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_teletrabajo_mis_dias"
+              name="Mis Días"
+              parent="menu_teletrabajo_calendario_root"
+              action="action_teletrabajo_mis_dias"
+              sequence="10"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_teletrabajo_equipo"
+              name="Calendario del Equipo"
+              parent="menu_teletrabajo_calendario_root"
+              action="action_teletrabajo_equipo"
+              sequence="20"
+              groups="base.group_user"/>
+
+    <!-- <menuitem id="menu_teletrabajo_config_propia"
+              name="Mi Configuración"
+              parent="menu_teletrabajo_calendario_root"
+              action="action_teletrabajo_config_propia"
+              sequence="30"
+              groups="base.group_user"/> -->
+
+    <menuitem id="menu_teletrabajo_config_root"
+              name="Gestión de Mi Equipo"
+              parent="menu_teletrabajo_calendario_root"
+              sequence="40"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_teletrabajo_config_equipo"
+              name="Configuraciones de Teletrabajo"
+              parent="menu_teletrabajo_config_root"
+              action="action_teletrabajo_config_equipo"
+              sequence="10"
+              groups="base.group_user"/>
 </odoo>
