@@ -12,6 +12,7 @@
         "security/teletrabajo_security.xml",
         "security/ir.model.access.csv",
         "security/teletrabajo_rules.xml",
+        "views/res_users_views.xml",
         "views/empleado_config_views.xml",
         "views/hr_employee_views.xml",
         "views/calendario_teletrabajo_views.xml",

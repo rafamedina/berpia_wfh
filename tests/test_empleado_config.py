@@ -22,10 +22,10 @@ class TestEmpleadoConfig(TransactionCase):
             {"name": "Otro Empleado", "login": "emp_other", "groups_id": [(4, cls.group_user.id)]}
         )
         cls.user_manager = cls.env["res.users"].create(
-            {"name": "Manager", "login": "mgr_cfg", "groups_id": [(6, 0, [cls.group_manager.id])]}
+            {"name": "Manager", "login": "mgr_cfg", "groups_id": [(4, cls.group_user.id), (4, cls.group_manager.id)]}
         )
         cls.user_admin = cls.env["res.users"].create(
-            {"name": "Admin", "login": "admin_cfg", "groups_id": [(6, 0, [cls.group_admin.id])]}
+            {"name": "Admin", "login": "admin_cfg", "groups_id": [(4, cls.group_user.id), (4, cls.group_admin.id)]}
         )
 
         # Empleados

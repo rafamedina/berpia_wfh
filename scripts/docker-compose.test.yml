@@ -48,7 +48,7 @@ services:
         --db_port=5432
         --db_user=odoo
         --db_password=odoo
-        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons/Teletrabajo2
+        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
         -d test_db
         -i Teletrabajo2
         --test-enable
@@ -79,7 +79,7 @@ services:
         --db_port=5432
         --db_user=odoo
         --db_password=odoo
-        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons/Teletrabajo2
+        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
         -d test_db
         -u Teletrabajo2
         --test-enable

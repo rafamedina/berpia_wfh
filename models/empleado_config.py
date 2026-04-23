@@ -72,23 +72,21 @@ class TeletrabajoEmpleadoConfig(models.Model):
     ]
 
     def _compute_can_edit_telework_limit(self):
-        is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
         for rec in self:
+            is_admin = self.env.user._is_teletrabajo_admin()
             is_subordinate = rec.employee_id.parent_id.user_id == self.env.user
             # El límite lo edita el admin o el responsable directo
             rec.can_edit_telework_limit = is_admin or is_subordinate
 
     def _compute_can_edit_telework_days(self):
-        is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
         for rec in self:
+            is_admin = self.env.user._is_teletrabajo_admin()
             is_own = rec.user_id == self.env.user
             is_subordinate = rec.employee_id.parent_id.user_id == self.env.user
             # Los días los edita el admin, el propio empleado o el responsable directo
             rec.can_edit_telework_days = is_admin or is_own or is_subordinate
 
     def write(self, vals):
-        is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
-
         weekday_fields = [
             "telework_mon",
             "telework_tue",
@@ -100,18 +98,19 @@ class TeletrabajoEmpleadoConfig(models.Model):
         ]
 
         for rec in self:
+            is_teletrabajo_admin = self.env.user._is_teletrabajo_admin()
             is_own = rec.user_id == self.env.user
             is_subordinate = rec.employee_id.parent_id.user_id == self.env.user
 
             if "max_telework_days" in vals:
-                if not (is_admin or is_subordinate):
+                if not (is_teletrabajo_admin or is_subordinate):
                     raise ValidationError(
                         _("Solo un responsable puede modificar el número máximo de días de teletrabajo de %s.")
                         % rec.employee_id.name
                     )
 
             if any(field in vals for field in weekday_fields):
-                if not (is_admin or is_own or is_subordinate):
+                if not (is_teletrabajo_admin or is_own or is_subordinate):
                     raise ValidationError(
                         _("No puedes modificar los días base de teletrabajo de %s.") % rec.employee_id.name
                     )
@@ -127,10 +126,10 @@ class TeletrabajoEmpleadoConfig(models.Model):
 
     def action_validate_telework(self, start_date_override=False):
         self.ensure_one()
-        is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
+        is_teletrabajo_admin = self.env.user._is_teletrabajo_admin()
         is_subordinate = self.employee_id.parent_id.user_id == self.env.user
 
-        if not (is_admin or is_subordinate or self.env.su):
+        if not (is_teletrabajo_admin or is_subordinate or self.env.su):
             raise ValidationError(
                 _("Solo el responsable directo puede validar la configuración de teletrabajo de %s.")
                 % self.employee_id.name

@@ -61,16 +61,13 @@ class TeletrabajoCalendario(models.Model):
     )
 
     def _compute_display_approve_buttons(self):
-        is_manager = self.env.user.has_group("Teletrabajo2.group_teletrabajo_manager")
-        is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
+        is_admin = self.env.user._is_teletrabajo_admin()
         for rec in self:
             if is_admin:
                 rec.display_approve_buttons = True
-            elif is_manager:
-                # Solo mostrar si no es su propia solicitud
-                rec.display_approve_buttons = rec.employee_id.user_id != self.env.user
             else:
-                rec.display_approve_buttons = False
+                manager_user = rec.sudo().employee_id.parent_id.user_id
+                rec.display_approve_buttons = bool(manager_user) and manager_user == self.env.user
 
     date = fields.Date(string="Fecha", required=True, tracking=True)
     state = fields.Selection(
@@ -201,9 +198,8 @@ class TeletrabajoCalendario(models.Model):
                 )
 
     def action_approve(self):
-        is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
         for rec in self:
-            if rec.employee_id.user_id == self.env.user and not is_admin:
+            if rec.employee_id.user_id == self.env.user and not self.env.user._is_teletrabajo_admin():
                 raise ValidationError(
                     _("No puedes aprobar tu propia solicitud de teletrabajo. Debe hacerlo tu responsable directo.")
                 )

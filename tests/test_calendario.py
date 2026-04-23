@@ -21,14 +21,14 @@ class TestCalendario(TransactionCase):
             {"name": "Empleado 2", "login": "emp2", "groups_id": [(4, cls.group_user.id)]}
         )
         cls.user_manager = cls.env["res.users"].create(
-            {"name": "Manager 1", "login": "mgr1", "groups_id": [(6, 0, [cls.group_manager.id])]}
+            {"name": "Manager 1", "login": "mgr1", "groups_id": [(4, cls.group_user.id), (4, cls.group_manager.id)]}
         )
 
         # Empleados vinculados a los usuarios
         cls.employee_1 = cls.env["hr.employee"].create(
             {
                 "name": "Empleado 1",
-                "user_id": cls.user_employee_1.id,
+                "user_id": cls.user_manager.id,
             }
         )
         cls.employee_2 = cls.env["hr.employee"].create(
@@ -39,9 +39,6 @@ class TestCalendario(TransactionCase):
             }
         )
 
-        # Actualizar el manager con el usuario manager
-        cls.employee_1.write({"user_id": cls.user_manager.id})
-
     def test_01_privacy_user_access(self):
         """Un empleado solo puede ver sus propios registros."""
         # Registro de Empleado 2 (subordinado)
@@ -49,6 +46,7 @@ class TestCalendario(TransactionCase):
             {
                 "employee_id": self.employee_2.id,
                 "date": Date.to_date("2026-05-01"),
+                "reason": "Test reason",
             }
         )
 
@@ -60,6 +58,7 @@ class TestCalendario(TransactionCase):
             {
                 "employee_id": self.employee_1.id,
                 "date": Date.to_date("2026-05-01"),
+                "reason": "Test reason manager",
             }
         )
 
@@ -75,6 +74,7 @@ class TestCalendario(TransactionCase):
             {
                 "employee_id": self.employee_2.id,
                 "date": Date.to_date("2026-05-02"),
+                "reason": "Test reason 02",
             }
         )
 
@@ -93,6 +93,7 @@ class TestCalendario(TransactionCase):
                 {
                     "employee_id": self.employee_1.id,
                     "date": Date.to_date("2026-05-03"),
+                    "reason": "Unauthorized create attempt",
                 }
             )
 
@@ -102,6 +103,7 @@ class TestCalendario(TransactionCase):
             {
                 "employee_id": self.employee_1.id,
                 "date": Date.to_date("2026-06-01"),
+                "reason": "Test 05 reason",
             }
         )
         with self.assertRaises(AccessError):
@@ -118,6 +120,7 @@ class TestCalendario(TransactionCase):
             {
                 "employee_id": employee_3.id,
                 "date": Date.to_date("2026-06-02"),
+                "reason": "Team boundary test",
             }
         )
         search_res = self.env["teletrabajo.calendario"].with_user(self.user_manager).search([("id", "=", rec_emp3.id)])
@@ -133,12 +136,14 @@ class TestCalendario(TransactionCase):
             {
                 "employee_id": self.employee_2.id,
                 "date": Date.to_date("2026-06-03"),
+                "reason": "Admin view test 1",
             }
         )
         rec_emp1 = self.env["teletrabajo.calendario"].create(
             {
                 "employee_id": self.employee_1.id,
                 "date": Date.to_date("2026-06-03"),
+                "reason": "Admin view test 2",
             }
         )
         search_res = (
@@ -168,6 +173,7 @@ class TestCalendario(TransactionCase):
                 "employee_id": self.employee_2.id,
                 "date": Date.to_date("2026-07-01"),
                 "state": "requested",
+                "reason": "Buttons display test",
             }
         )
 
@@ -177,18 +183,105 @@ class TestCalendario(TransactionCase):
             "El empleado no debería ver los botones de aprobación de su propia solicitud",
         )
 
+        # En Odoo 17+ el cache es global por cursor: invalidar antes de cambiar de usuario
+        rec_emp2.invalidate_recordset(["display_approve_buttons"])
+
         # Manager 1 (responsable de Empleado 2) DEBE ver los botones
+        rec_as_manager = rec_emp2.with_user(self.user_manager)
         self.assertTrue(
-            rec_emp2.with_user(self.user_manager).display_approve_buttons,
+            rec_as_manager.display_approve_buttons,
             "El manager debería ver los botones de aprobación de la solicitud de su subordinado",
         )
 
         # Admin DEBE ver los botones siempre
         group_admin = self.env.ref("Teletrabajo2.group_teletrabajo_admin")
         user_admin = self.env["res.users"].create(
-            {"name": "Admin Test", "login": "admin_test2", "groups_id": [(6, 0, [group_admin.id])]}
+            {"name": "Admin Test", "login": "admin_test2", "groups_id": [(4, self.group_user.id), (4, group_admin.id)]}
         )
         self.assertTrue(
             rec_emp2.with_user(user_admin).display_approve_buttons,
             "El administrador siempre debería ver los botones de aprobación",
+        )
+
+    def test_09_teletrabajo_role_admin_self_approve(self):
+        """Un usuario con rol 'admin' de teletrabajo puede aprobar su propia solicitud."""
+        # Crear usuario con rol admin
+        user_admin_role = self.env["res.users"].create(
+            {
+                "name": "Admin Role",
+                "login": "admin_role",
+                "groups_id": [(4, self.group_user.id)],
+                "teletrabajo_role": "admin",
+            }
+        )
+        employee = self.env["hr.employee"].create(
+            {
+                "name": "Admin Role Employee",
+                "user_id": user_admin_role.id,
+            }
+        )
+
+        # Crear solicitud
+        rec = self.env["teletrabajo.calendario"].create(
+            {
+                "employee_id": employee.id,
+                "date": Date.to_date("2026-08-01"),
+                "state": "requested",
+                "reason": "Self approval test",
+            }
+        )
+
+        # El usuario con rol admin debería poder aprobarse a sí mismo sin error
+        rec.with_user(user_admin_role).action_approve()
+        self.assertEqual(rec.state, "approved", "El usuario con rol admin debería poder aprobar su propia solicitud")
+
+    def test_10_sin_rol_no_self_approve(self):
+        """Un usuario normal sin rol ni grupo admin no puede aprobar su propia solicitud."""
+        from odoo.exceptions import ValidationError
+
+        # Crear un nuevo usuario y empleado para evitar conflictos con setUpClass si fuera necesario,
+        # pero usaremos employee_2 que tiene manager asignado.
+        rec = self.env["teletrabajo.calendario"].create(
+            {
+                "employee_id": self.employee_2.id,
+                "date": Date.to_date("2026-08-02"),
+                "state": "requested",
+                "reason": "Normal user self approval test",
+            }
+        )
+
+        # Debería lanzar ValidationError
+        with self.assertRaises(ValidationError):
+            rec.with_user(self.user_employee_2).action_approve()
+
+    def test_11_teletrabajo_role_admin_self_validate(self):
+        """Un usuario con rol 'admin' de teletrabajo puede validar su propia configuración."""
+        # Usuario con rol admin
+        user_admin_role = self.env["res.users"].create(
+            {
+                "name": "Admin Role Config",
+                "login": "admin_role_config",
+                "groups_id": [(4, self.group_user.id)],
+                "teletrabajo_role": "admin",
+            }
+        )
+        employee = self.env["hr.employee"].create(
+            {
+                "name": "Admin Role Config Employee",
+                "user_id": user_admin_role.id,
+            }
+        )
+
+        config = self.env["teletrabajo.empleado.config"].search([("employee_id", "=", employee.id)], limit=1)
+        config.write(
+            {
+                "max_telework_days": 2,
+                "telework_mon": True,
+            }
+        )
+
+        # Validar configuración propia
+        config.with_user(user_admin_role).action_validate_telework()
+        self.assertEqual(
+            config.telework_state, "validated", "El usuario con rol admin debería poder validar su propia configuración"
         )
