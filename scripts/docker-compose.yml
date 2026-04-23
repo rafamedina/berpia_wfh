@@ -49,7 +49,7 @@ services:
       - PASSWORD=odoo
     volumes:
       # Módulo montado como volumen → cambios en código sin rebuild
-      - ..:/mnt/extra-addons/Teletrabajo
+      - ..:/mnt/extra-addons/Teletrabajo2
       # Persistir filestore de Odoo
       - odoo-data:/var/lib/odoo
     command: >
@@ -58,7 +58,7 @@ services:
         --db_port=5432
         --db_user=odoo
         --db_password=odoo
-        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons/Teletrabajo2
 
 volumes:
   pgdata:

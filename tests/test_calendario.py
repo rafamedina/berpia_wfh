@@ -159,3 +159,36 @@ class TestCalendario(TransactionCase):
         # Caso incorrecto: Intentar poner 3 días base con máximo 2
         with self.assertRaises(ValidationError):
             config.write({"telework_wed": True})
+
+    def test_08_display_approve_buttons(self):
+        """Verifica que los botones de aprobación solo se muestran a quien corresponde."""
+        # Solicitud de Empleado 2
+        rec_emp2 = self.env["teletrabajo.calendario"].create(
+            {
+                "employee_id": self.employee_2.id,
+                "date": Date.to_date("2026-07-01"),
+                "state": "requested",
+            }
+        )
+
+        # Empleado 2 NO debe ver los botones de su propia solicitud
+        self.assertFalse(
+            rec_emp2.with_user(self.user_employee_2).display_approve_buttons,
+            "El empleado no debería ver los botones de aprobación de su propia solicitud",
+        )
+
+        # Manager 1 (responsable de Empleado 2) DEBE ver los botones
+        self.assertTrue(
+            rec_emp2.with_user(self.user_manager).display_approve_buttons,
+            "El manager debería ver los botones de aprobación de la solicitud de su subordinado",
+        )
+
+        # Admin DEBE ver los botones siempre
+        group_admin = self.env.ref("Teletrabajo2.group_teletrabajo_admin")
+        user_admin = self.env["res.users"].create(
+            {"name": "Admin Test", "login": "admin_test2", "groups_id": [(6, 0, [group_admin.id])]}
+        )
+        self.assertTrue(
+            rec_emp2.with_user(user_admin).display_approve_buttons,
+            "El administrador siempre debería ver los botones de aprobación",
+        )

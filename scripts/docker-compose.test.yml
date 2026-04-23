@@ -41,21 +41,21 @@ services:
     tmpfs:
       - /var/lib/odoo:size=256M,uid=101,gid=101,mode=777
     volumes:
-      - ..:/mnt/extra-addons/Teletrabajo
+      - ..:/mnt/extra-addons/Teletrabajo2
     command: >
       odoo
         --db_host=db
         --db_port=5432
         --db_user=odoo
         --db_password=odoo
-        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons/Teletrabajo2
         -d test_db
-        -i Teletrabajo
+        -i Teletrabajo2
         --test-enable
         --stop-after-init
         --no-http
         --log-level=test
-        --test-tags=/Teletrabajo,-/Teletrabajo:TestUiPortal,-/Teletrabajo:TestControllers
+        --test-tags=/Teletrabajo2,-/Teletrabajo2:TestUiPortal,-/Teletrabajo2:TestControllers
         --max-cron-threads=0
 
   odoo-test-integration:
@@ -72,18 +72,18 @@ services:
     environment:
       - ODOO_CHROME_TIMEOUT=120
     volumes:
-      - ..:/mnt/extra-addons/Teletrabajo
+      - ..:/mnt/extra-addons/Teletrabajo2
     command: >
       odoo
         --db_host=db
         --db_port=5432
         --db_user=odoo
         --db_password=odoo
-        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons/Teletrabajo2
         -d test_db
-        -u Teletrabajo
+        -u Teletrabajo2
         --test-enable
         --stop-after-init
         --log-level=test
-        --test-tags=/Teletrabajo:TestUiPortal,/Teletrabajo:TestControllers
+        --test-tags=/Teletrabajo2:TestUiPortal,/Teletrabajo2:TestControllers
         --max-cron-threads=0

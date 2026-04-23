@@ -12,9 +12,8 @@
                       scales="month"
                       color="employee_id"
                       quick_create="0">
-                <field name="employee_id" filters="1"/>
-                <field name="state" filters="1"/>
-                <field name="name"/>
+                <field name="employee_id" avatar_field="image_128" filters="1"/>
+                <field name="state" invisible="1" filters="1"/>
             </calendar>
         </field>
     </record>
@@ -45,13 +44,14 @@
             <form string="Teletrabajo">
                 <header>
                     <button name="action_requested" string="Solicitar Aprobación" type="object" class="oe_highlight" invisible="state != 'draft'"/>
-                    <button name="action_approve" string="Aceptar" type="object" class="btn-success" invisible="state != 'requested'" groups="base.group_user"/>
-                    <button name="action_reject" string="Denegar" type="object" class="btn-danger" invisible="state != 'requested'" groups="base.group_user"/>
+                    <button name="action_approve" string="Aceptar" type="object" class="btn-success" invisible="state != 'requested' or not display_approve_buttons" groups="Teletrabajo2.group_teletrabajo_manager"/>
+                    <button name="action_reject" string="Denegar" type="object" class="btn-danger" invisible="state != 'requested' or not display_approve_buttons" groups="Teletrabajo2.group_teletrabajo_manager"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved,rejected"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
+                            <field name="display_approve_buttons" invisible="1"/>
                             <field name="can_edit_employee_id" invisible="1"/>
                             <field name="employee_id"
                                    readonly="state != 'draft' or not can_edit_employee_id"/>
@@ -68,7 +68,8 @@
                                    invisible="manual_request_type != 'swap' and request_type != 'swap'"
                                    required="manual_request_type == 'swap' or request_type == 'swap'"
                                    domain="[('employee_id', '=', employee_id), ('state', '=', 'approved'), ('id', '!=', id)]"
-                                   options="{'no_create': True}"
+                                   options="{'no_create': True, 'no_quick_create': True}"
+                                   context="{'show_date': True}"
                                    readonly="state != 'draft'"/>
 
                             <!-- Para Cambio de Día Base (Patrón semanal) -->
@@ -81,7 +82,15 @@
                         </group>
                     </group>
                     <group string="Motivo de la Solicitud">
-                        <field name="reason" placeholder="Escribe aquí el motivo de tu solicitud extraordinaria..." readonly="state != 'draft'"/>
+                        <field name="reason"
+                               placeholder="Escribe aquí el motivo de tu solicitud extraordinaria..."
+                               required="request_type != 'base'"
+                               readonly="state != 'draft'"/>
+                    </group>
+                    <group string="Denegación de Solicitud" invisible="state != 'rejected' and not (state == 'requested' and display_approve_buttons)">
+                        <field name="rejection_reason"
+                               placeholder="Indica el motivo por el cual se deniega la solicitud..."
+                               readonly="state != 'requested'"/>
                     </group>
                 </sheet>
             </form>

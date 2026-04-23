@@ -19,7 +19,7 @@ set -e
 export MSYS_NO_PATHCONV=1
 
 ACTION="${1:-start}"
-DB_NAME="teletrabajo_dev"
+DB_NAME="teletrabajo2"
 PROJECT="teletrabajo-dev"
 COMPOSE_FILE="scripts/docker-compose.yml"
 
@@ -60,7 +60,7 @@ except:
       docker compose -p "$PROJECT" -f "$COMPOSE_FILE" run --rm -T odoo odoo \
         --db_host=db --db_user=odoo --db_password=odoo \
         --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
-        -u Teletrabajo -d "$DB_NAME" --stop-after-init --no-http 2>&1 | tail -5
+        -u Teletrabajo2 -d "$DB_NAME" --stop-after-init --no-http 2>&1 | tail -5
       echo "⚡ Reiniciando servicio..."
       docker compose -p "$PROJECT" -f "$COMPOSE_FILE" restart odoo
       echo ""
@@ -105,7 +105,7 @@ except:
     docker compose -p "$PROJECT" -f "$COMPOSE_FILE" run --rm -T odoo odoo \
       --db_host=db --db_user=odoo --db_password=odoo \
       --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
-      -u Teletrabajo -d "$DB_TARGET" --stop-after-init --no-http 2>&1 | tail -5
+      -u Teletrabajo2 -d "$DB_TARGET" --stop-after-init --no-http 2>&1 | tail -5
     echo "⚡ Reiniciando servicio..."
     docker compose -p "$PROJECT" -f "$COMPOSE_FILE" restart odoo
     echo "✅ Módulo actualizado en '$DB_TARGET'."

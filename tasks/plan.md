@@ -1,225 +1,205 @@
-# Plan B: Refactor de configuración de teletrabajo a modelo propio
-
-## Contexto
-
-El fix anterior (añadir pestaña en `hr.employee`) no funciona para usuarios base
-en Odoo 18 porque `base.group_user` no tiene ACL sobre `hr.employee`, solo sobre
-`hr.employee.public`. Al intentar acceder, Odoo redirige a la lista pública.
+# Feature: Rol Administrador Teletrabajo-Wavext en usuarios
 
 ## Objetivo
 
-Desacoplar la configuración de teletrabajo del modelo `hr.employee`. Crear un
-modelo propio `teletrabajo.empleado.config` con su propia seguridad, visible
-para usuarios base sin necesitar permisos sobre `hr.employee`.
-
-La jerarquía empleado-responsable sigue apoyándose en `hr.employee.parent_id`
-(estándar Odoo HR), pero los campos de configuración viven en nuestro modelo.
-
-## Estado: PENDIENTE
+Añadir un campo "Teletrabajo-Wavext" en la ficha de usuario de Odoo (Settings > Users).
+Por defecto vacío: módulo funciona igual que ahora. Si se establece en "Administrador",
+ese usuario puede aprobar sus propias solicitudes y validar su configuración base sin
+necesitar aprobación del manager, aunque tenga gerente asignado.
 
 ---
 
-## Paso 1: Crear modelo `teletrabajo.empleado.config`
+## Paso 1 — Crear `models/res_users.py`
 
-**Archivo nuevo:** `models/empleado_config.py`
-
-**Campos:**
-
-- `employee_id` (Many2one hr.employee, required, unique)
-- `user_id` (related `employee_id.user_id`, store=True, index=True)
-- `parent_user_id` (related `employee_id.parent_id.user_id`, store=True)
-- `max_telework_days` (Integer)
-- `telework_mon..sun` (Boolean)
-- `telework_state` (Selection draft/validated)
-- `can_edit_telework_limit`, `can_edit_telework_days` (computed, no store)
-
-**Métodos trasladados desde `hr.employee`:**
-
-- `action_validate_telework` (genera registros base en `teletrabajo.calendario`)
-- `_check_telework_days_count` (constraint)
-- `write` override que reinicia `telework_state` a draft cuando cambian campos
-
-**SQL constraint:** `unique(employee_id)`.
-
-**Importar en `models/__init__.py`.**
-
----
-
-## Paso 2: Limpiar `hr.employee`
-
-**Archivo:** `models/hr_employee.py`
-
-Eliminar:
-
-- Campos `telework_state`, `max_telework_days`, `telework_mon..sun`
-- Campos computed `can_edit_telework_limit`, `can_edit_telework_days`
-- Métodos `_compute_can_edit_telework_*`, `action_validate_telework`
-- Override de `write` con lógica de telework
-- Constraint `_check_telework_days_count`
-
-Conservar:
-
-- `telework_count` (compute sobre `teletrabajo.calendario`) si tiene sentido dejar un contador
-- `action_view_telework_calendar` (para el botón stat, si se mantiene)
-
----
-
-## Paso 3: Adaptar `teletrabajo.calendario`
-
-**Archivo:** `models/calendario_teletrabajo.py`
-
-`_compute_available_weekdays` actualmente lee `rec.employee_id.telework_mon`, etc.
-Reescribir para buscar el config:
+- [ ] Crear el archivo `models/res_users.py` con el siguiente contenido exacto:
 
 ```python
-config = self.env['teletrabajo.empleado.config'].sudo().search(
-    [('employee_id', '=', rec.employee_id.id)], limit=1
-)
+from odoo import fields, models
+
+class ResUsers(models.Model):
+    _inherit = "res.users"
+
+    teletrabajo_role = fields.Selection(
+        [("admin", "Administrador")],
+        string="Teletrabajo-Wavext",
+        default=False,
+    )
 ```
 
-Mapear booleans desde el config. Usar `sudo()` para evitar bloqueos cuando el
-usuario no puede leer el config del empleado objetivo (p. ej. manager creando
-una solicitud para un subordinado).
+## Paso 2 — Registrar el modelo en `models/__init__.py`
 
----
+- [ ] Abrir `models/__init__.py`
+- [ ] Añadir la línea `from . import res_users` junto al resto de imports
 
-## Paso 4: Auto-creación del config
+## Paso 3 — Crear `views/res_users_views.xml`
 
-Hook `create` en `hr.employee` que crea automáticamente un
-`teletrabajo.empleado.config` con defaults al crear un empleado.
+- [ ] Crear el archivo `views/res_users_views.xml`
+- [ ] Añadir un `ir.ui.view` que herede de `base.view_users_form` con un `xpath`
+      que inserte el campo `teletrabajo_role` en un nuevo `<group string="Teletrabajo-Wavext">`
+      dentro del notebook de la ficha de usuario, visible solo si el usuario tiene
+      el grupo `base.group_system` (administrador de Odoo)
 
-Alternativa: método `_create_missing_configs` ejecutado en post-install hook
-para cubrir empleados existentes.
-
----
-
-## Paso 5: Vistas del nuevo modelo
-
-**Archivo nuevo:** `views/empleado_config_views.xml`
-
-- Vista form: campos agrupados igual que la pestaña actual
-- Vista list: nombre empleado, max días, state
-- Vista kanban (opcional)
-- Acciones:
-  - `action_teletrabajo_config_propia`: domain `[('user_id', '=', uid)]`, para "Mi Config" (base user)
-  - `action_teletrabajo_config_equipo`: sin domain, ir.rule filtra (managers/admin)
-- Menús:
-  - "Mi Configuración": sequence 30, grupos base, action propia
-  - "Configuraciones del Equipo": solo manager, action equipo
-
-**Retirar del form de hr.employee:**
-
-- Eliminar la pestaña Teletrabajo (xpath sobre notebook)
-- Eliminar la vista `view_employee_form_teletrabajo_only` (ya no se usa)
-- Opcional: dejar el botón stat "Teletrabajo" en la ficha para HR users,
-  que ahora enlace al registro `teletrabajo.empleado.config`
-
----
-
-## Paso 6: Seguridad del nuevo modelo
-
-**Archivo:** `security/ir.model.access.csv`
-
-Añadir:
-
-```
-access_teletrabajo_config_user,teletrabajo_config_user,model_teletrabajo_empleado_config,base.group_user,1,1,0,0
-access_teletrabajo_config_manager,teletrabajo_config_manager,model_teletrabajo_empleado_config,Teletrabajo2.group_teletrabajo_manager,1,1,1,1
-access_teletrabajo_config_admin,teletrabajo_config_admin,model_teletrabajo_empleado_config,Teletrabajo2.group_teletrabajo_admin,1,1,1,1
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_teletrabajo" model="ir.ui.view">
+        <field name="name">res.users.form.teletrabajo</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Teletrabajo-Wavext" groups="base.group_system">
+                    <group>
+                        <field name="teletrabajo_role"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
 ```
 
-**Archivo:** `security/teletrabajo_rules.xml`
+## Paso 4 — Registrar la vista en `__manifest__.py`
 
-Añadir tres reglas sobre `teletrabajo.empleado.config`:
+- [ ] Abrir `__manifest__.py`
+- [ ] En la lista `"data"`, añadir `"views/res_users_views.xml"` antes de las vistas de calendario
 
-- `rule_config_user`: `[('user_id', '=', user.id)]`, grupo base, read+write
-- `rule_config_manager`: `['|', ('user_id', '=', user.id), ('parent_user_id', '=', user.id)]`, grupo manager, full
-- `rule_config_admin`: `[(1, '=', 1)]`, grupo admin, full
+## Paso 5 — Añadir helper `_is_teletrabajo_admin` en `res.users`
 
----
+- [ ] Abrir `models/res_users.py`
+- [ ] Añadir el método siguiente en la clase `ResUsers`:
 
-## Paso 7: Tests
-
-**Archivo:** `tests/test_calendario.py`
-
-Adaptar `test_04_max_telework_days_constraint` para crear un config y escribir
-sobre él, no sobre `hr.employee`.
-
-**Archivo nuevo:** `tests/test_empleado_config.py`
-
-- `test_user_sees_own_config_only`: base user no ve config de otro empleado
-- `test_manager_sees_subordinates_config`: manager ve configs de subordinados
-- `test_admin_sees_all_configs`: admin ve todo
-- `test_validate_creates_base_calendar_records`: action_validate_telework genera los registros base
-
----
-
-## Paso 8: Cleanup
-
-- Eliminar `action_teletrabajo_mi_perfil` (server action sobre hr.employee)
-- Eliminar el menú "Mi Perfil" actual (reemplazado por "Mi Configuración")
-- Eliminar vista `view_employee_form_teletrabajo_only`
-- Eliminar vista inherit `view_employee_form_inherit_teletrabajo`
-  (o reducirla solo al botón stat si se decide conservar)
-
----
-
-## Archivos afectados (resumen)
-
-**Nuevos:**
-
-- `models/empleado_config.py`
-- `views/empleado_config_views.xml`
-- `tests/test_empleado_config.py`
-
-**Modificados:**
-
-- `models/__init__.py`
-- `models/hr_employee.py`
-- `models/calendario_teletrabajo.py`
-- `views/hr_employee_views.xml`
-- `views/calendario_teletrabajo_views.xml`
-- `security/ir.model.access.csv`
-- `security/teletrabajo_rules.xml`
-- `tests/test_calendario.py`
-- `__manifest__.py` (registrar nuevo XML)
-
----
-
-## Orden de ejecución
-
-1. **Paso 1** (modelo) + **Paso 6** (seguridad) en paralelo
-2. **Paso 3** (adaptar calendario) — depende de 1
-3. **Paso 4** (hook auto-creación) — depende de 1
-4. **Paso 5** (vistas nuevas) — depende de 1, 6
-5. **Paso 2** (limpiar hr.employee) — hacer al final para no romper intermedio
-6. **Paso 8** (cleanup de código obsoleto)
-7. **Paso 7** (tests) — al final, validar todo
-
----
-
-## Riesgos y mitigaciones
-
-| Riesgo                                                   | Mitigación                                                                                                         |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Datos existentes en `hr.employee.telework_*` se pierden  | Hook post-install que crea `teletrabajo.empleado.config` leyendo los valores antiguos antes de eliminar los campos |
-| Los tests existentes rompen                              | Adaptarlos en paso 7 antes de mergear                                                                              |
-| La pestaña en ficha de empleado desaparece para HR users | Opcional: botón stat que enlaza al config del empleado                                                             |
-| `_compute_available_weekdays` falla si no hay config     | Inicializar valores a False si config no existe todavía                                                            |
-
----
-
-## Validación final
-
-```bash
-odoo -u Teletrabajo2 -d <db> --test-tags=Teletrabajo2
+```python
+def _is_teletrabajo_admin(self):
+    """Devuelve True si el usuario tiene rol admin de teletrabajo o pertenece al grupo admin."""
+    self.ensure_one()
+    return (
+        self.teletrabajo_role == "admin"
+        or self.has_group("Teletrabajo2.group_teletrabajo_admin")
+    )
 ```
 
-**Criterios de aceptación:**
+## Paso 6 — Adaptar `action_approve` en `calendario_teletrabajo.py`
 
-- [ ] Usuario demo puede abrir "Mi Configuración" en el menú Teletrabajo y ver sus días base
-- [ ] Usuario demo NO accede a configs de otros empleados
-- [ ] Manager ve configs de sus subordinados directos y la suya
-- [ ] Admin ve todas las configs
-- [ ] Flujo de solicitar/aprobar/rechazar en `teletrabajo.calendario` sigue funcionando sin regresiones
-- [ ] Todos los tests de `test_calendario.py` y `test_empleado_config.py` pasan verdes
+- [ ] Abrir `models/calendario_teletrabajo.py`
+- [ ] Localizar el método `action_approve`
+- [ ] Encontrar la línea que comprueba auto-aprobación:
+  ```python
+  if rec.employee_id.user_id == self.env.user and not is_admin:
+  ```
+- [ ] Reemplazarla por:
+  ```python
+  if rec.employee_id.user_id == self.env.user and not self.env.user._is_teletrabajo_admin():
+  ```
+- [ ] Eliminar la variable `is_admin` del inicio del método si ya no se usa en ningún otro sitio del mismo método (verificar antes de borrar)
+
+## Paso 7 — Adaptar `_compute_display_approve_buttons` en `calendario_teletrabajo.py`
+
+- [ ] Localizar el método `_compute_display_approve_buttons`
+- [ ] Encontrar la condición que controla `is_admin`:
+  ```python
+  is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
+  ```
+- [ ] Reemplazarla por:
+  ```python
+  is_admin = self.env.user._is_teletrabajo_admin()
+  ```
+- [ ] Verificar que la lógica dentro del método sigue correcta: el admin (incluido el rol) ve los botones de aprobación incluso en sus propios registros
+
+## Paso 8 — Adaptar `action_validate_telework` en `empleado_config.py`
+
+- [ ] Abrir `models/empleado_config.py`
+- [ ] Localizar el método `action_validate_telework`
+- [ ] Encontrar la comprobación de permisos:
+  ```python
+  if not (is_admin or is_subordinate or self.env.su):
+  ```
+- [ ] Reemplazar las líneas de `is_admin` e `is_subordinate` por:
+  ```python
+  is_teletrabajo_admin = self.env.user._is_teletrabajo_admin()
+  is_subordinate = self.employee_id.parent_id.user_id == self.env.user
+  is_own = self.employee_id.user_id == self.env.user
+  ```
+- [ ] Reemplazar la condición de guardia por:
+  ```python
+  if not (is_teletrabajo_admin or is_subordinate or self.env.su):
+  ```
+  Nota: `is_own` está incluido porque el teletrabajo-admin puede validar su propio config
+
+## Paso 9 — Adaptar el `write` de permisos en `empleado_config.py`
+
+- [ ] Localizar el método `write` en `TeletrabajoEmpleadoConfig`
+- [ ] Encontrar la comprobación de `max_telework_days`:
+  ```python
+  if not (is_admin or is_subordinate):
+  ```
+- [ ] Reemplazar al inicio del bucle `for rec in self`:
+  ```python
+  is_teletrabajo_admin = self.env.user._is_teletrabajo_admin()
+  is_own = rec.user_id == self.env.user
+  is_subordinate = rec.employee_id.parent_id.user_id == self.env.user
+  ```
+- [ ] Reemplazar la condición de `max_telework_days`:
+  ```python
+  if not (is_teletrabajo_admin or is_subordinate):
+  ```
+- [ ] Reemplazar la condición de días base:
+  ```python
+  if not (is_teletrabajo_admin or is_own or is_subordinate):
+  ```
+
+## Paso 10 — Revisar `security/teletrabajo_rules.xml`
+
+- [ ] Abrir `security/teletrabajo_rules.xml`
+- [ ] Localizar la regla de `teletrabajo.empleado.config` para usuarios base
+      (la que filtra por `user_id = uid`)
+- [ ] Verificar que un usuario con `teletrabajo_role = 'admin'` puede leer y escribir
+      su propio config. Si la regla ya usa `user_id = uid`, el acceso está cubierto sin cambios
+- [ ] Si existe una regla que bloquea escritura sobre campos admin para el propio usuario,
+      ajustarla para que el teletrabajo-admin quede exento
+
+## Paso 11 — Tests en `tests/test_calendario.py`
+
+- [ ] Añadir test `test_teletrabajo_role_admin_self_approve`:
+
+  - Crear un empleado con usuario
+  - Asignar `teletrabajo_role = 'admin'` al usuario
+  - Crear una solicitud de teletrabajo para ese empleado
+  - Llamar `action_approve()` con ese usuario como `self.env.user`
+  - Verificar que el estado pasa a `'approved'` sin lanzar `ValidationError`
+
+- [ ] Añadir test `test_sin_rol_no_self_approve`:
+
+  - Crear un empleado con usuario sin rol especial
+  - Crear una solicitud para ese empleado
+  - Llamar `action_approve()` con ese mismo usuario
+  - Verificar que lanza `ValidationError` (sin regresión)
+
+- [ ] Añadir test `test_teletrabajo_role_admin_self_validate`:
+  - Crear empleado con usuario y `teletrabajo_role = 'admin'`
+  - Llamar `action_validate_telework()` con ese usuario
+  - Verificar que no lanza error y `telework_state` pasa a `'validated'`
+
+## Paso 12 — Verificación final
+
+- [ ] Actualizar el módulo en Odoo: `docker compose exec odoo odoo -u Teletrabajo2 -d <db> --stop-after-init`
+- [ ] Ir a Settings > Users > [usuario de prueba] y confirmar que aparece la pestaña "Teletrabajo-Wavext"
+- [ ] Asignar rol "Administrador" al usuario
+- [ ] Crear una solicitud de teletrabajo como ese usuario y comprobar que puede aprobarla él mismo
+- [ ] Comprobar que un usuario sin rol sigue sin poder auto-aprobarse
+- [ ] Ejecutar la suite de tests: `--test-tags=/Teletrabajo2`
+
+---
+
+## Archivos afectados
+
+| Archivo                            | Acción                           |
+| ---------------------------------- | -------------------------------- |
+| `models/res_users.py`              | Nuevo                            |
+| `views/res_users_views.xml`        | Nuevo                            |
+| `models/__init__.py`               | Añadir import                    |
+| `__manifest__.py`                  | Añadir vista                     |
+| `models/calendario_teletrabajo.py` | Pasos 6 y 7                      |
+| `models/empleado_config.py`        | Pasos 8 y 9                      |
+| `security/teletrabajo_rules.xml`   | Paso 10 (revisar, posible no-op) |
+| `tests/test_calendario.py`         | Paso 11                          |

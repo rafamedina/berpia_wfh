@@ -25,10 +25,16 @@ class TeletrabajoCalendario(models.Model):
     @api.depends("employee_id", "date", "request_type")
     def _compute_name(self):
         for rec in self:
-            if rec.date:
-                rec.name = f"Teletrabajo {rec.date}"
-            else:
-                rec.name = "Nuevo Registro de Teletrabajo"
+            type_label = dict(self._fields["request_type"].selection).get(rec.request_type, "")
+            employee_name = rec.employee_id.name or ""
+            rec.name = f"{employee_name}" if employee_name else type_label or "Nuevo Registro de Teletrabajo"
+
+    def _compute_display_name(self):
+        if self.env.context.get("show_date"):
+            for rec in self:
+                rec.display_name = rec.date.strftime("%d/%m/%Y") if rec.date else rec.name
+        else:
+            super()._compute_display_name()
 
     employee_id = fields.Many2one(
         "hr.employee",
@@ -48,6 +54,23 @@ class TeletrabajoCalendario(models.Model):
         is_manager = self.env.user.has_group("Teletrabajo2.group_teletrabajo_manager")
         for rec in self:
             rec.can_edit_employee_id = is_manager
+
+    display_approve_buttons = fields.Boolean(
+        compute="_compute_display_approve_buttons",
+        string="Mostrar botones de aprobación",
+    )
+
+    def _compute_display_approve_buttons(self):
+        is_manager = self.env.user.has_group("Teletrabajo2.group_teletrabajo_manager")
+        is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
+        for rec in self:
+            if is_admin:
+                rec.display_approve_buttons = True
+            elif is_manager:
+                # Solo mostrar si no es su propia solicitud
+                rec.display_approve_buttons = rec.employee_id.user_id != self.env.user
+            else:
+                rec.display_approve_buttons = False
 
     date = fields.Date(string="Fecha", required=True, tracking=True)
     state = fields.Selection(
@@ -230,12 +253,20 @@ class TeletrabajoCalendario(models.Model):
 
                     vals = {mapping[old_code]: False, mapping[new_code]: True}
                     config.write(vals)
-                    config.action_validate_telework()
+                    config.action_validate_telework(start_date_override=rec.date)
 
             rec.state = "approved"
             rec._feedback_activities()
 
     reason = fields.Text(string="Motivo de la solicitud", tracking=True)
+
+    @api.constrains("reason", "request_type")
+    def _check_reason_required(self):
+        for rec in self:
+            if rec.request_type != "base" and not rec.reason:
+                raise ValidationError(_("El campo 'Motivo de la solicitud' es obligatorio."))
+
+    rejection_reason = fields.Text(string="Motivo de la denegación", tracking=True)
 
     manager_id = fields.Many2one(
         "hr.employee",
@@ -284,19 +315,17 @@ class TeletrabajoCalendario(models.Model):
         ),
     ]
 
+    def _notify_record_by_email(self, message, recipients_data, msg_vals=False, **kwargs):
+        return []
+
     def action_requested(self):
-        template = self.env.ref("Teletrabajo2.email_template_teletrabajo_solicitud", raise_if_not_found=False)
-        for rec in self:
+        ctx = dict(self.env.context, mail_notify_force_send=False, mail_auto_subscribe_notify=False)
+        for rec in self.with_context(ctx):
             rec.state = "requested"
-            if rec.employee_id.parent_id.user_id:
-                rec.activity_schedule(
-                    "mail.mail_activity_data_todo",
-                    user_id=rec.employee_id.parent_id.user_id.id,
-                    summary=_("Solicitud de teletrabajo excepcional: %s") % rec.employee_id.name,
-                    note=_("El empleado ha solicitado teletrabajo para el día %s") % rec.date,
-                )
-            if template and rec.employee_id.parent_id.work_email:
-                template.send_mail(rec.id, force_send=True)
+            rec.message_post(
+                body=_("Solicitud de teletrabajo enviada para el día %s.") % rec.date,
+                subtype_xmlid="mail.mt_note",
+            )
 
     def action_approve_sum(self):
         for rec in self:
@@ -327,6 +356,8 @@ class TeletrabajoCalendario(models.Model):
 
     def action_reject(self):
         for rec in self:
+            if not rec.rejection_reason:
+                raise ValidationError(_("Debes indicar un motivo de denegación antes de rechazar la solicitud."))
             rec.state = "rejected"
             rec._feedback_activities()
 

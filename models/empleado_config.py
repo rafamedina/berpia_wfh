@@ -122,12 +122,15 @@ class TeletrabajoEmpleadoConfig(models.Model):
 
         return super(TeletrabajoEmpleadoConfig, self).write(vals)
 
-    def action_validate_telework(self):
+    def _notify_record_by_email(self, message, recipients_data, msg_vals=False, **kwargs):
+        return []
+
+    def action_validate_telework(self, start_date_override=False):
         self.ensure_one()
         is_admin = self.env.user.has_group("Teletrabajo2.group_teletrabajo_admin")
         is_subordinate = self.employee_id.parent_id.user_id == self.env.user
 
-        if not (is_admin or is_subordinate):
+        if not (is_admin or is_subordinate or self.env.su):
             raise ValidationError(
                 _("Solo el responsable directo puede validar la configuración de teletrabajo de %s.")
                 % self.employee_id.name
@@ -135,7 +138,11 @@ class TeletrabajoEmpleadoConfig(models.Model):
 
         self.telework_state = "validated"
 
-        start_date = fields.Date.today()
+        if start_date_override:
+            start_date = start_date_override
+        else:
+            start_date = fields.Date.today()
+
         end_date = start_date + timedelta(days=365)
 
         # 1. Limpiar registros base futuros
@@ -216,7 +223,11 @@ class TeletrabajoEmpleadoConfig(models.Model):
             current_date += timedelta(days=1)
 
         if vals_list:
-            self.env["teletrabajo.calendario"].create(vals_list)
+            self.env["teletrabajo.calendario"].with_context(
+                mail_notify_force_send=False,
+                mail_auto_subscribe_notify=False,
+                mail_create_nosubscribe=True,
+            ).create(vals_list)
 
         return True
 

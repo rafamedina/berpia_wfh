@@ -36,8 +36,8 @@ RUN printf '#!/bin/bash\nexec google-chrome-stable --no-sandbox --disable-gpu --
 RUN pip3 install --no-cache-dir --break-system-packages websocket-client
 
 # Copiamos todo el módulo (incluyendo tests y docs para esta etapa)
-COPY . /mnt/extra-addons/Teletrabajo
-RUN chown -R odoo:odoo /mnt/extra-addons/Teletrabajo
+COPY . /mnt/extra-addons/Teletrabajo2
+RUN chown -R odoo:odoo /mnt/extra-addons/Teletrabajo2
 
 USER odoo
 
@@ -46,14 +46,14 @@ FROM base AS prod
 USER root
 
 # Copiamos solo el código necesario (el .dockerignore se encarga de filtrar)
-COPY . /mnt/extra-addons/Teletrabajo
+COPY . /mnt/extra-addons/Teletrabajo2
 
 # Limpieza manual extra por seguridad
-RUN rm -rf /mnt/extra-addons/Teletrabajo/tests \
-    && rm -rf /mnt/extra-addons/Teletrabajo/docs \
-    && rm -rf /mnt/extra-addons/Teletrabajo/conductor \
-    && rm -rf /mnt/extra-addons/Teletrabajo/.github
+RUN rm -rf /mnt/extra-addons/Teletrabajo2/tests \
+    && rm -rf /mnt/extra-addons/Teletrabajo2/docs \
+    && rm -rf /mnt/extra-addons/Teletrabajo2/conductor \
+    && rm -rf /mnt/extra-addons/Teletrabajo2/.github
 
-RUN chown -R odoo:odoo /mnt/extra-addons/Teletrabajo
+RUN chown -R odoo:odoo /mnt/extra-addons/Teletrabajo2
 
 USER odoo
