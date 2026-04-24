@@ -108,3 +108,35 @@ class TestEmpleadoConfig(TransactionCase):
         # Debería poder leer y escribir gracias a la regla jerárquica
         config_sub.with_user(self.user_manager).write({"max_telework_days": 4})
         self.assertEqual(config_sub.max_telework_days, 4)
+
+    def test_07_extra_days_consume_weekly_quota(self):
+        """Los días 'extra' aprobados deben descontarse del cupo semanal al revalidar."""
+        config = self.env["teletrabajo.empleado.config"].search([("employee_id", "=", self.employee.id)], limit=1)
+        # Max 1 día semanal, lunes como base
+        config.with_user(self.user_manager).write(
+            {
+                "max_telework_days": 1,
+                "telework_mon": True,
+                "telework_tue": False,
+            }
+        )
+        # Un día extra aprobado el martes de la misma semana (2026-05-05)
+        self.env["teletrabajo.calendario"].create(
+            {
+                "employee_id": self.employee.id,
+                "date": Date.to_date("2026-05-05"),
+                "state": "approved",
+                "request_type": "extra",
+                "reason": "Extra puntual",
+            }
+        )
+        config.with_user(self.user_manager).action_validate_telework(start_date_override=Date.to_date("2026-05-04"))
+        # No debe existir un registro 'base' para el lunes 2026-05-04
+        base_mon = self.env["teletrabajo.calendario"].search(
+            [
+                ("employee_id", "=", self.employee.id),
+                ("date", "=", Date.to_date("2026-05-04")),
+                ("request_type", "=", "base"),
+            ]
+        )
+        self.assertFalse(base_mon, "El cupo semanal debe contar el día extra ya aprobado")

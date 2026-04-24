@@ -9,7 +9,7 @@ Este documento detalla la estructura de datos, seguridad y métodos técnicos de
 Registra cada jornada de teletrabajo (base, excepción o intercambio).
 
 - `date`: Fecha de la jornada.
-- `request_type`: `base` (recurrente), `exception` (puntual), `swap` (intercambio).
+- `request_type`: `base` (recurrente), `extra` (puntual), `swap` (intercambio de día), `pattern_change` (cambio de día base).
 - `state`: `draft` (borrador), `requested` (solicitado), `approved` (aprobado), `rejected` (rechazado).
 - `reason`: Motivo obligatorio para excepciones y swaps.
 - `swap_date_id`: Relación al día base que se compensa en un swap.

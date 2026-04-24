@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Date
 from odoo.tests import TransactionCase, tagged
 
@@ -97,6 +97,18 @@ class TestCalendario(TransactionCase):
                 }
             )
 
+    def test_04_max_telework_days_constraint(self):
+        """Test que valida que no se pueden poner más días base que el máximo permitido."""
+        config = self.env["teletrabajo.empleado.config"].search([("employee_id", "=", self.employee_1.id)], limit=1)
+        self.assertTrue(config, "La configuración debería haberse creado automáticamente")
+
+        # Caso correcto: 2 días base, máximo 2
+        config.write({"max_telework_days": 2, "telework_mon": True, "telework_tue": True, "telework_wed": False})
+
+        # Caso incorrecto: Intentar poner 3 días base con máximo 2
+        with self.assertRaises(ValidationError):
+            config.write({"telework_wed": True})
+
     def test_05_user_cannot_write_other(self):
         """Un empleado no puede editar el registro de otro empleado."""
         rec = self.env["teletrabajo.calendario"].create(
@@ -150,20 +162,6 @@ class TestCalendario(TransactionCase):
             self.env["teletrabajo.calendario"].with_user(user_admin).search([("id", "in", [rec_emp2.id, rec_emp1.id])])
         )
         self.assertEqual(len(search_res), 2, "El admin debe ver todos los registros")
-
-    def test_04_max_telework_days_constraint(self):
-        """Test que valida que no se pueden poner más días base que el máximo permitido."""
-        from odoo.exceptions import ValidationError
-
-        config = self.env["teletrabajo.empleado.config"].search([("employee_id", "=", self.employee_1.id)], limit=1)
-        self.assertTrue(config, "La configuración debería haberse creado automáticamente")
-
-        # Caso correcto: 2 días base, máximo 2
-        config.write({"max_telework_days": 2, "telework_mon": True, "telework_tue": True, "telework_wed": False})
-
-        # Caso incorrecto: Intentar poner 3 días base con máximo 2
-        with self.assertRaises(ValidationError):
-            config.write({"telework_wed": True})
 
     def test_08_display_approve_buttons(self):
         """Verifica que los botones de aprobación solo se muestran a quien corresponde."""
@@ -237,10 +235,6 @@ class TestCalendario(TransactionCase):
 
     def test_10_sin_rol_no_self_approve(self):
         """Un usuario normal sin rol ni grupo admin no puede aprobar su propia solicitud."""
-        from odoo.exceptions import ValidationError
-
-        # Crear un nuevo usuario y empleado para evitar conflictos con setUpClass si fuera necesario,
-        # pero usaremos employee_2 que tiene manager asignado.
         rec = self.env["teletrabajo.calendario"].create(
             {
                 "employee_id": self.employee_2.id,
@@ -285,3 +279,43 @@ class TestCalendario(TransactionCase):
         self.assertEqual(
             config.telework_state, "validated", "El usuario con rol admin debería poder validar su propia configuración"
         )
+
+    def test_12_telework_count_and_action(self):
+        """Compute telework_count y acción abren el calendario del empleado."""
+        self.env["teletrabajo.calendario"].create(
+            {
+                "employee_id": self.employee_2.id,
+                "date": Date.to_date("2026-09-01"),
+                "reason": "count test",
+            }
+        )
+        self.assertEqual(self.employee_2.telework_count, 1)
+        action = self.employee_2.action_view_telework_calendar()
+        self.assertEqual(action["res_model"], "teletrabajo.calendario")
+        self.assertIn(("employee_id", "=", self.employee_2.id), action["domain"])
+
+    def test_13_action_view_telework_config_autocreates(self):
+        """Si no hay config, action_view_telework_config la crea."""
+        emp = self.env["hr.employee"].create({"name": "SinConfig"})
+        self.env["teletrabajo.empleado.config"].search([("employee_id", "=", emp.id)]).unlink()
+        action = emp.action_view_telework_config()
+        self.assertTrue(action["res_id"])
+        self.assertTrue(self.env["teletrabajo.empleado.config"].browse(action["res_id"]).exists())
+
+    def test_14_pattern_change_swaps_base_day(self):
+        """Aprobar un pattern_change intercambia el día base activo."""
+        config = self.env["teletrabajo.empleado.config"].search([("employee_id", "=", self.employee_2.id)], limit=1)
+        config.write({"max_telework_days": 1, "telework_mon": True})
+        # Solicitud para pasar de lunes a miércoles a partir de 2026-10-07 (mie)
+        rec = self.env["teletrabajo.calendario"].create(
+            {
+                "employee_id": self.employee_2.id,
+                "date": Date.to_date("2026-10-07"),
+                "state": "requested",
+                "request_type": "pattern_change",
+                "reason": "Move to Wednesday",
+            }
+        )
+        rec.with_user(self.user_manager).action_approve()
+        self.assertFalse(config.telework_mon, "Lunes debe desactivarse")
+        self.assertTrue(config.telework_wed, "Miércoles debe activarse")

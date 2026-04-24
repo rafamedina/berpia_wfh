@@ -1,8 +1,10 @@
-# -*- coding: utf-8 -*-
 from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from psycopg2.errors import UniqueViolation
+
+from .weekday_utils import CODE_TO_FIELD, get_active_weekday_codes
 
 
 class TeletrabajoWeekday(models.Model):
@@ -40,6 +42,7 @@ class TeletrabajoCalendario(models.Model):
         "hr.employee",
         string="Empleado",
         required=True,
+        ondelete="cascade",
         default=lambda self: self.env.user.employee_id,
         tracking=True,
     )
@@ -49,7 +52,7 @@ class TeletrabajoCalendario(models.Model):
         string="Puede cambiar empleado",
     )
 
-    @api.depends("employee_id")
+    @api.depends_context("uid")
     def _compute_can_edit_employee_id(self):
         is_manager = self.env.user.has_group("Teletrabajo2.group_teletrabajo_manager")
         for rec in self:
@@ -60,6 +63,8 @@ class TeletrabajoCalendario(models.Model):
         string="Mostrar botones de aprobación",
     )
 
+    @api.depends_context("uid")
+    @api.depends("employee_id", "employee_id.parent_id.user_id")
     def _compute_display_approve_buttons(self):
         is_admin = self.env.user._is_teletrabajo_admin()
         for rec in self:
@@ -120,14 +125,10 @@ class TeletrabajoCalendario(models.Model):
             if rec.manual_request_type:
                 rec.request_type = rec.manual_request_type
 
-    @api.onchange("manual_request_type")
-    def _onchange_manual_request_type(self):
-        if self.manual_request_type:
-            self.request_type = self.manual_request_type
-
     day_to_replace_id = fields.Many2one(
         "teletrabajo.weekday",
         string="Día Base a Cambiar",
+        ondelete="restrict",
         help="Para 'Cambio de Día Base', indica qué día de tu patrón semanal quieres cambiar.",
         tracking=True,
     )
@@ -135,6 +136,7 @@ class TeletrabajoCalendario(models.Model):
     swap_calendar_record_id = fields.Many2one(
         "teletrabajo.calendario",
         string="Día que quieres cancelar",
+        ondelete="set null",
         help="Selecciona el día de teletrabajo aprobado que vas a devolver a cambio de la nueva fecha.",
         tracking=True,
     )
@@ -150,22 +152,7 @@ class TeletrabajoCalendario(models.Model):
                     .sudo()
                     .search([("employee_id", "=", rec.employee_id.id)], limit=1)
                 )
-                days_selected = []
-                if config:
-                    if config.telework_mon:
-                        days_selected.append("0")
-                    if config.telework_tue:
-                        days_selected.append("1")
-                    if config.telework_wed:
-                        days_selected.append("2")
-                    if config.telework_thu:
-                        days_selected.append("3")
-                    if config.telework_fri:
-                        days_selected.append("4")
-                    if config.telework_sat:
-                        days_selected.append("5")
-                    if config.telework_sun:
-                        days_selected.append("6")
+                days_selected = get_active_weekday_codes(config) if config else []
 
                 if not days_selected:
                     raise ValidationError(
@@ -179,80 +166,64 @@ class TeletrabajoCalendario(models.Model):
                         _("Tienes varios días base configurados. Debes seleccionar cuál de ellos quieres cambiar.")
                     )
 
-    @api.constrains("date", "employee_id")
-    def _check_unique_date_friendly(self):
-        for rec in self:
-            existing = self.env["teletrabajo.calendario"].search(
-                [("employee_id", "=", rec.employee_id.id), ("date", "=", rec.date), ("id", "!=", rec.id)], limit=1
-            )
-
-            if existing:
-                raise ValidationError(
-                    _(
-                        "Ya tienes un registro de teletrabajo para el %s.\n\n"
-                        "CONSEJO: Si lo que quieres es CAMBIAR un día por otro, debes crear esta solicitud "
-                        "seleccionando en 'Nueva Fecha' el día que actualmente tienes LIBRE, y luego elegir "
-                        "tu antiguo día de teletrabajo en la casilla 'Día que quieres cancelar'."
-                    )
-                    % rec.date.strftime("%d/%m/%Y")
+    @api.model_create_multi
+    def create(self, vals_list):
+        try:
+            return super().create(vals_list)
+        except UniqueViolation as e:
+            sample_date = next((v.get("date") for v in vals_list if v.get("date")), None)
+            raise ValidationError(
+                _(
+                    "Ya tienes un registro de teletrabajo para el %s.\n\n"
+                    "CONSEJO: si quieres CAMBIAR un día por otro, usa 'Nueva Fecha' con el día libre "
+                    "y elige el día actual de teletrabajo en 'Día que quieres cancelar'."
                 )
+                % (sample_date.strftime("%d/%m/%Y") if sample_date else "")
+            ) from e
 
     def action_approve(self):
         for rec in self:
-            if rec.employee_id.user_id == self.env.user and not self.env.user._is_teletrabajo_admin():
-                raise ValidationError(
-                    _("No puedes aprobar tu propia solicitud de teletrabajo. Debe hacerlo tu responsable directo.")
-                )
-
+            rec._check_self_approval()
             if rec.request_type == "swap":
-                if not rec.swap_calendar_record_id:
-                    raise ValidationError(_("Debes seleccionar qué día aprobado quieres sustituir."))
-                # Eliminamos el día que el usuario quería cambiar
-                rec.swap_calendar_record_id.unlink()
-
-            if rec.request_type == "pattern_change":
-                config = (
-                    self.env["teletrabajo.empleado.config"]
-                    .sudo()
-                    .search([("employee_id", "=", rec.employee_id.id)], limit=1)
-                )
-                if config:
-                    old_code = ""
-                    if rec.day_to_replace_id:
-                        old_code = rec.day_to_replace_id.code
-                    else:
-                        if config.telework_mon:
-                            old_code = "0"
-                        elif config.telework_tue:
-                            old_code = "1"
-                        elif config.telework_wed:
-                            old_code = "2"
-                        elif config.telework_thu:
-                            old_code = "3"
-                        elif config.telework_fri:
-                            old_code = "4"
-                        elif config.telework_sat:
-                            old_code = "5"
-                        elif config.telework_sun:
-                            old_code = "6"
-
-                    new_code = str(rec.date.weekday())
-                    mapping = {
-                        "0": "telework_mon",
-                        "1": "telework_tue",
-                        "2": "telework_wed",
-                        "3": "telework_thu",
-                        "4": "telework_fri",
-                        "5": "telework_sat",
-                        "6": "telework_sun",
-                    }
-
-                    vals = {mapping[old_code]: False, mapping[new_code]: True}
-                    config.write(vals)
-                    config.action_validate_telework(start_date_override=rec.date)
-
+                rec._process_swap_approval()
+            elif rec.request_type == "pattern_change":
+                rec._process_pattern_change_approval()
             rec.state = "approved"
             rec._feedback_activities()
+
+    def _check_self_approval(self):
+        self.ensure_one()
+        if self.employee_id.user_id == self.env.user and not self.env.user._is_teletrabajo_admin():
+            raise ValidationError(
+                _("No puedes aprobar tu propia solicitud de teletrabajo. Debe hacerlo tu responsable directo.")
+            )
+
+    def _process_swap_approval(self):
+        self.ensure_one()
+        if not self.swap_calendar_record_id:
+            raise ValidationError(_("Debes seleccionar qué día aprobado quieres sustituir."))
+        self.swap_calendar_record_id.unlink()
+
+    def _process_pattern_change_approval(self):
+        self.ensure_one()
+        config = (
+            self.env["teletrabajo.empleado.config"].sudo().search([("employee_id", "=", self.employee_id.id)], limit=1)
+        )
+        if not config:
+            return
+
+        if self.day_to_replace_id:
+            old_code = self.day_to_replace_id.code
+        else:
+            old_code = next(iter(get_active_weekday_codes(config)), "")
+
+        new_code = str(self.date.weekday())
+        vals = {}
+        if old_code:
+            vals[CODE_TO_FIELD[old_code]] = False
+        vals[CODE_TO_FIELD[new_code]] = True
+        config.write(vals)
+        config.action_validate_telework(start_date_override=self.date)
 
     reason = fields.Text(string="Motivo de la solicitud", tracking=True)
 
@@ -285,22 +256,7 @@ class TeletrabajoCalendario(models.Model):
                 .sudo()
                 .search([("employee_id", "=", rec.employee_id.id)], limit=1)
             )
-            codes = []
-            if config:
-                if config.telework_mon:
-                    codes.append("0")
-                if config.telework_tue:
-                    codes.append("1")
-                if config.telework_wed:
-                    codes.append("2")
-                if config.telework_thu:
-                    codes.append("3")
-                if config.telework_fri:
-                    codes.append("4")
-                if config.telework_sat:
-                    codes.append("5")
-                if config.telework_sun:
-                    codes.append("6")
+            codes = get_active_weekday_codes(config) if config else []
             rec.available_weekday_ids = self.env["teletrabajo.weekday"].search([("code", "in", codes)])
 
     _sql_constraints = [
@@ -311,9 +267,6 @@ class TeletrabajoCalendario(models.Model):
         ),
     ]
 
-    def _notify_record_by_email(self, message, recipients_data, msg_vals=False, **kwargs):
-        return []
-
     def action_requested(self):
         ctx = dict(self.env.context, mail_notify_force_send=False, mail_auto_subscribe_notify=False)
         for rec in self.with_context(ctx):
@@ -322,33 +275,6 @@ class TeletrabajoCalendario(models.Model):
                 body=_("Solicitud de teletrabajo enviada para el día %s.") % rec.date,
                 subtype_xmlid="mail.mt_note",
             )
-
-    def action_approve_sum(self):
-        for rec in self:
-            rec.state = "approved"
-            rec._feedback_activities()
-
-    def action_approve_sub(self):
-        for rec in self:
-            if not rec.day_to_replace_id:
-                raise ValidationError(
-                    _("Debes seleccionar qué día base vas a sustituir antes de aprobar por sustitución.")
-                )
-
-            current_weekday = rec.date.weekday()
-            monday_of_week = rec.date - timedelta(days=current_weekday)
-            target_date = monday_of_week + timedelta(days=int(rec.day_to_replace_id.code))
-
-            base_record = self.env["teletrabajo.calendario"].search(
-                [("employee_id", "=", rec.employee_id.id), ("date", "=", target_date), ("request_type", "=", "base")],
-                limit=1,
-            )
-
-            if base_record:
-                base_record.unlink()
-
-            rec.state = "approved"
-            rec._feedback_activities()
 
     def action_reject(self):
         for rec in self:

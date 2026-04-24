@@ -15,18 +15,6 @@
             <field name="perm_unlink" eval="True"/>
         </record>
 
-        <!-- Responsable Teletrabajo: acceso completo (mismo dominio, pero para el grupo específico) -->
-        <record id="rule_teletrabajo_calendario_manager" model="ir.rule">
-            <field name="name">Calendario Teletrabajo: Ver y gestionar subordinados</field>
-            <field name="model_id" ref="model_teletrabajo_calendario"/>
-            <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
-            <field name="groups" eval="[(4, ref('group_teletrabajo_manager'))]"/>
-            <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
-            <field name="perm_create" eval="True"/>
-            <field name="perm_unlink" eval="True"/>
-        </record>
-
         <!-- Administrador: acceso total sin restricciones -->
         <record id="rule_teletrabajo_calendario_admin" model="ir.rule">
             <field name="name">Calendario Teletrabajo: Administrador</field>
