@@ -181,6 +181,19 @@ class TeletrabajoCalendario(models.Model):
                 % (sample_date.strftime("%d/%m/%Y") if sample_date else "")
             ) from e
 
+    def _send_notification_email(self, template_xmlid):
+        self.ensure_one()
+        template = self.env.ref(template_xmlid, raise_if_not_found=False)
+        if not template:
+            return
+        self.with_context(
+            mail_notify_force_send=True,
+            mail_auto_subscribe_notify=False,
+        ).message_post_with_source(
+            template,
+            subtype_xmlid="mail.mt_comment",
+        )
+
     def action_approve(self):
         for rec in self:
             rec._check_self_approval()
@@ -189,6 +202,8 @@ class TeletrabajoCalendario(models.Model):
             elif rec.request_type == "pattern_change":
                 rec._process_pattern_change_approval()
             rec.state = "approved"
+            if rec.request_type != "base":
+                rec._send_notification_email("Teletrabajo2.mail_template_teletrabajo_approved")
             rec._feedback_activities()
 
     def _check_self_approval(self):
@@ -275,12 +290,15 @@ class TeletrabajoCalendario(models.Model):
                 body=_("Solicitud de teletrabajo enviada para el día %s.") % rec.date,
                 subtype_xmlid="mail.mt_note",
             )
+            if rec.request_type != "base":
+                rec._send_notification_email("Teletrabajo2.mail_template_teletrabajo_requested")
 
     def action_reject(self):
         for rec in self:
             if not rec.rejection_reason:
                 raise ValidationError(_("Debes indicar un motivo de denegación antes de rechazar la solicitud."))
             rec.state = "rejected"
+            rec._send_notification_email("Teletrabajo2.mail_template_teletrabajo_rejected")
             rec._feedback_activities()
 
     def _feedback_activities(self):

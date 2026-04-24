@@ -210,6 +210,8 @@ class TeletrabajoEmpleadoConfig(models.Model):
             current += timedelta(days=1)
 
         if vals_list:
+            # Registros base: creados directamente como 'approved' sin pasar por action_approve,
+            # por tanto NO emiten notificación de correo (diseño intencional).
             self.env["teletrabajo.calendario"].with_context(
                 mail_notify_force_send=False,
                 mail_auto_subscribe_notify=False,
