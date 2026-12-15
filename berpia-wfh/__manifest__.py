@@ -22,5 +22,5 @@
         "views/wfh_menus.xml",
     ],
     "application": True,
-    "license": "LGPL-3",
+    "license": "OPL-1",
 }
