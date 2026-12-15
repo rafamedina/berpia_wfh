@@ -1,14 +1,9 @@
-from datetime import timedelta
-
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 from .weekday_utils import CODE_TO_FIELD, get_active_weekday_codes
 
-# Campos que solo cambian mediante las acciones del flujo o por cálculo.
-FLOW_FIELDS = {"state", "manager_id"}
-
-# Contenido de la solicitud: editable únicamente en borrador.
+# Contenido de la solicitud: el empleado no lo modifica una vez resuelta.
 REQUEST_FIELDS = {
     "employee_id",
     "date",
@@ -186,38 +181,48 @@ class TeletrabajoCalendario(models.Model):
     def create(self, vals_list):
         records = super().create(vals_list)
         # Se comprueba el resultado y no los valores: el contexto también puede fijar valores por defecto.
-        if not self.env.su and any(rec.state != "draft" or rec.request_type == "base" for rec in records):
-            raise ValidationError(_("Las solicitudes de teletrabajo se crean siempre en borrador."))
+        records._check_unmanaged_is_pending()
         return records
 
     def write(self, vals):
-        if not self.env.su:
-            self._check_user_write(vals)
+        self._check_user_write(vals)
         result = super().write(vals)
         if "employee_id" in vals:
-            # Las reglas de registro deben cumplirse también con el empleado nuevo.
+            # Permisos y reglas deben cumplirse también con el empleado nuevo.
             self.check_access("write")
+            self._check_unmanaged_is_pending()
         return result
 
-    def _check_user_write(self, vals):
-        """Limita lo que un usuario puede modificar fuera de las acciones del flujo.
+    def _filter_unmanaged(self):
+        """Registros cuyo empleado no depende del usuario: solo puede solicitar, no resolver.
 
-        Las acciones validan permisos y escriben con sudo(), por lo que no pasan por aquí.
+        Las acciones validan permisos y escriben con sudo(), por lo que quedan fuera.
         """
-        if FLOW_FIELDS & vals.keys() or vals.get("request_type") == "base":
+        if self.env.su:
+            return self.browse()
+        return self.filtered(lambda rec: not self.env.user._can_manage_telework(rec.employee_id))
+
+    def _check_unmanaged_is_pending(self):
+        if any(rec.state != "draft" or rec.request_type == "base" for rec in self._filter_unmanaged()):
+            raise ValidationError(
+                _("Las solicitudes de teletrabajo se crean en borrador y las aprueba el responsable.")
+            )
+
+    def _check_user_write(self, vals):
+        unmanaged = self._filter_unmanaged()
+        if not unmanaged:
+            return
+        if "state" in vals or vals.get("request_type") == "base":
             raise ValidationError(_("El estado de una solicitud solo cambia mediante los botones de la ficha."))
-        if REQUEST_FIELDS & vals.keys() and any(rec.state != "draft" for rec in self):
-            raise ValidationError(_("Solo se pueden modificar las solicitudes en borrador."))
-        if "rejection_reason" in vals and not all(self.env.user._can_manage_telework(rec.employee_id) for rec in self):
+        if REQUEST_FIELDS & vals.keys() and any(rec.state in ("approved", "rejected") for rec in unmanaged):
+            raise ValidationError(_("No puedes modificar una solicitud ya aprobada o rechazada."))
+        if "rejection_reason" in vals:
             raise ValidationError(_("Solo el responsable puede indicar el motivo de la denegación."))
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_approved(self):
-        if self.env.su:
-            return
-        for rec in self:
-            if rec.state == "approved" and not self.env.user._can_manage_telework(rec.employee_id):
-                raise ValidationError(_("Solo el responsable puede cancelar un día de teletrabajo aprobado."))
+        if any(rec.state == "approved" for rec in self._filter_unmanaged()):
+            raise ValidationError(_("Solo el responsable puede cancelar un día de teletrabajo aprobado."))
 
     def _send_notification_email(self, template_xmlid):
         self.ensure_one()
@@ -249,24 +254,6 @@ class TeletrabajoCalendario(models.Model):
         if self.state != "requested":
             raise ValidationError(_("Solo se pueden aprobar o denegar solicitudes pendientes."))
 
-    def _check_weekly_quota(self):
-        self.ensure_one()
-        monday = self.date - timedelta(days=self.date.weekday())
-        approved = self.sudo().search_count(
-            [
-                ("employee_id", "=", self.employee_id.id),
-                ("date", ">=", monday),
-                ("date", "<", monday + timedelta(days=7)),
-                ("state", "=", "approved"),
-            ]
-        )
-        limit = self._get_telework_config().max_telework_days
-        if approved >= limit:
-            raise ValidationError(
-                _("%(employee)s ya ha alcanzado su máximo de %(limit)s días de teletrabajo en esa semana.")
-                % {"employee": self.employee_id.name, "limit": limit}
-            )
-
     def action_approve(self):
         for rec in self:
             rec._check_can_process()
@@ -275,8 +262,6 @@ class TeletrabajoCalendario(models.Model):
             rec._check_replacement_required()
             if rec.request_type == "swap":
                 rec.sudo().swap_calendar_record_id.unlink()
-            if rec.request_type != "pattern_change":
-                rec._check_weekly_quota()
             rec.sudo().state = "approved"
             if rec.request_type == "pattern_change":
                 rec._process_pattern_change_approval()
@@ -289,9 +274,7 @@ class TeletrabajoCalendario(models.Model):
         old_code = self.day_to_replace_id.code or get_active_weekday_codes(config)[0]
         new_code = str(self.date.weekday())
         config.write({CODE_TO_FIELD[old_code]: False, CODE_TO_FIELD[new_code]: True})
-        # Desde el lunes de esa semana, para no sumar el día antiguo y el nuevo, pero sin tocar días pasados.
-        monday = self.date - timedelta(days=self.date.weekday())
-        config._apply_validation(max(monday, fields.Date.context_today(self)))
+        config._apply_validation(self.date)
 
     reason = fields.Text(string="Motivo de la solicitud", tracking=True)
 

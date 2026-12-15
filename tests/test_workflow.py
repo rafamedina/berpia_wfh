@@ -52,33 +52,27 @@ class TestRequestWorkflow(TeletrabajoCommon):
         record.with_user(self.user_manager).action_approve()
         self.assertEqual(record.activity_ids.user_id, self.user_admin)
 
-    def test_weekly_quota_blocks_approval(self):
-        self._request(MONDAY, state="approved")
-        self._request(TUESDAY, state="approved")
-        record = self._request(FRIDAY, state="requested").with_user(self.user_manager)
-        with self.assertRaises(ValidationError):
-            record.action_approve()
-        self.assertEqual(record.state, "requested")
+    def test_extra_day_can_exceed_weekly_limit(self):
+        self._base_day(MONDAY)
+        self._base_day(TUESDAY)
+        extras = self._request(THURSDAY, state="requested") + self._request(FRIDAY, state="requested")
+        extras.with_user(self.user_manager).action_approve()
+        self.assertEqual(self._days(state="approved"), [MONDAY, TUESDAY, THURSDAY, FRIDAY])
 
-    def test_weekly_quota_is_per_week(self):
-        self._request(MONDAY, state="approved")
-        self._request(TUESDAY, state="approved")
-        record = self._request(MONDAY + WEEK, state="requested").with_user(self.user_manager)
-        record.action_approve()
-        self.assertEqual(record.state, "approved")
-
-    def test_batch_approval_counts_previous_records(self):
-        records = self.Calendar.union(*(self._request(d, state="requested") for d in (MONDAY, TUESDAY, WEDNESDAY)))
-        with self.assertRaises(ValidationError):
-            records.with_user(self.user_manager).action_approve()
-
-    def test_swap_replaces_day_without_consuming_quota(self):
-        target = self._request(MONDAY, state="approved")
-        self._request(TUESDAY, state="approved")
+    def test_swap_replaces_day(self):
+        target = self._base_day(MONDAY)
+        self._base_day(TUESDAY)
         record = self._swap(target, state="requested")
         record.with_user(self.user_manager).action_approve()
         self.assertFalse(target.exists())
         self.assertEqual(self._days(state="approved"), [TUESDAY, WEDNESDAY])
+
+    def test_swap_to_full_week_is_up_to_the_manager(self):
+        target = self._base_day(MONDAY + WEEK)
+        self._base_day(MONDAY)
+        self._base_day(TUESDAY)
+        self._swap(target, state="requested").with_user(self.user_manager).action_approve()
+        self.assertEqual(self._days(state="approved"), [MONDAY, TUESDAY, WEDNESDAY])
 
     def test_swap_rejects_foreign_day(self):
         target = self._request(employee=self.coworker, state="approved")
@@ -126,7 +120,7 @@ class TestRequestWorkflow(TeletrabajoCommon):
         self.assertEqual(record.state, "approved")
         self.assertEqual((self.config.telework_mon, self.config.telework_wed), (False, True))
         self.assertEqual(self.config.telework_state, "validated")
-        self.assertEqual(self._days()[:3], [WEDNESDAY, WEDNESDAY + WEEK, WEDNESDAY + 2 * WEEK])
+        self.assertEqual(self._days()[:3], [MONDAY, WEDNESDAY, WEDNESDAY + WEEK])
 
     def test_pattern_change_keeps_other_base_days(self):
         self.config.write({"telework_tue": True})
@@ -138,15 +132,7 @@ class TestRequestWorkflow(TeletrabajoCommon):
             day_to_replace_id=self.env.ref("Teletrabajo2.weekday_0").id,
         )
         record.with_user(self.user_manager).action_approve()
-        self.assertEqual(self._days()[:4], [TUESDAY, THURSDAY, TUESDAY + WEEK, THURSDAY + WEEK])
-
-    def test_pattern_change_never_rewrites_the_past(self):
-        today = fields.Date.context_today(self.config)
-        old_monday = today - timedelta(days=today.weekday() + 70)
-        past = self._request(old_monday, employee=self.employee, request_type="base", state="approved")
-        record = self._request(old_monday + timedelta(days=2), request_type="pattern_change", state="requested")
-        record.with_user(self.user_manager).action_approve()
-        self.assertTrue(past.exists())
+        self.assertEqual(self._days()[:5], [MONDAY, TUESDAY, THURSDAY, TUESDAY + WEEK, THURSDAY + WEEK])
 
     def test_pattern_change_validations(self):
         with self.assertRaises(ValidationError):  # martes no es día base
@@ -210,12 +196,13 @@ class TestBaseCalendar(TeletrabajoCommon):
         self.config._apply_validation(MONDAY + WEEK)
         self.assertEqual(self._days(), [MONDAY])
 
-    def test_midweek_validation_counts_elapsed_days(self):
+    def test_approved_swap_consumes_quota(self):
         self.config.write({"max_telework_days": 1})
+        target = self._base_day(MONDAY)
+        self._request(WEDNESDAY, request_type="swap", swap_calendar_record_id=target.id, state="approved")
+        target.unlink()
         self.config._apply_validation(MONDAY)
-        self.config.write({"telework_mon": False, "telework_thu": True})
-        self.config._apply_validation(WEDNESDAY)
-        self.assertEqual(self._days()[:2], [MONDAY, THURSDAY + WEEK])
+        self.assertEqual(self._days(request_type="base")[0], MONDAY + WEEK)
 
     def test_validation_respects_existing_requests(self):
         self._request(MONDAY, state="rejected")

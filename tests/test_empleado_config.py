@@ -109,8 +109,8 @@ class TestEmpleadoConfig(TransactionCase):
         config_sub.with_user(self.user_manager).write({"max_telework_days": 4})
         self.assertEqual(config_sub.max_telework_days, 4)
 
-    def test_06_extra_days_consume_weekly_quota(self):
-        """Los días 'extra' aprobados deben descontarse del cupo semanal al revalidar."""
+    def test_06_extra_days_keep_base_days(self):
+        """Los días 'extra' aprobados no quitan días base al revalidar."""
         config = self.env["teletrabajo.empleado.config"].search([("employee_id", "=", self.employee.id)], limit=1)
         # Max 1 día semanal, lunes como base
         config.with_user(self.user_manager).write(
@@ -131,7 +131,7 @@ class TestEmpleadoConfig(TransactionCase):
             }
         )
         config._apply_validation(Date.to_date("2026-05-04"))
-        # No debe existir un registro 'base' para el lunes 2026-05-04
+        # Se mantiene el registro 'base' para el lunes 2026-05-04
         base_mon = self.env["teletrabajo.calendario"].search(
             [
                 ("employee_id", "=", self.employee.id),
@@ -139,4 +139,4 @@ class TestEmpleadoConfig(TransactionCase):
                 ("request_type", "=", "base"),
             ]
         )
-        self.assertFalse(base_mon, "El cupo semanal debe contar el día extra ya aprobado")
+        self.assertTrue(base_mon, "Un día extra no consume el cupo semanal")

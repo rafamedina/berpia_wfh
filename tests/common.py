@@ -67,6 +67,9 @@ class TeletrabajoCommon(TransactionCase):
             {"employee_id": (employee or self.employee).id, "date": day, "reason": "Motivo", **values}
         )
 
+    def _base_day(self, day):
+        return self._request(day, request_type="base", state="approved")
+
     def _days(self, employee=None, **criteria):
         domain = [("employee_id", "=", (employee or self.employee).id)]
         domain += [(field, "=", value) for field, value in criteria.items()]

@@ -8,8 +8,8 @@ A diferencia de otros sistemas de gestión de ausencias, Teletrabajo2 se basa en
 
 Cuando se valida la configuración base de un empleado, el sistema ocupa parte de ese cupo con jornadas recurrentes. Sin embargo, el sistema es flexible:
 
-- Si un empleado solicita una **Excepción** para un martes (que no es su día base), el sistema comprueba si el total de días aprobados para esa semana específica es inferior al límite.
-- Si el cupo está lleno, la aprobación será bloqueada automáticamente para evitar incumplir la política de empresa.
+- Un **día extra** es una excepción: si el responsable lo aprueba, puede superar el máximo de esa semana y no desplaza los días base.
+- El máximo limita los días base. Los **intercambios** los decide el responsable al aprobarlos y cuentan para el cupo cuando se vuelve a validar la configuración.
 
 ## Flujo de Validación Jerárquica
 
@@ -28,8 +28,8 @@ Se ha diseñado un rol híbrido entre "Usuario" y "Administrador" para perfiles 
 ## Estados del Calendario
 
 1. **Draft/Borrador**: Solicitud editable por el empleado.
-2. **Requested**: Contenido bloqueado; solo el responsable puede resolverla. El empleado puede retirarla eliminándola.
-3. **Approved/Rejected**: Estado final. Un registro aprobado consume 1 unidad del cupo semanal y solo el responsable puede cancelarlo.
+2. **Requested**: Solo el responsable puede resolverla. El empleado puede retirarla eliminándola.
+3. **Approved/Rejected**: Estado final. Un registro aprobado consume 1 unidad del cupo semanal, salvo los días extra, y solo el responsable puede modificarlo o cancelarlo.
 
 Los días base se crean ya aprobados. Para volver a pedir una fecha rechazada, elimina antes la solicitud rechazada.
 
@@ -37,3 +37,4 @@ Los días base se crean ya aprobados. Para volver a pedir una fecha rechazada, e
 
 - Los días base cubren un año desde la validación. No se renuevan solos: hay que cambiar o volver a validar la configuración.
 - Al volver a validar se recalculan los días base desde el patrón semanal, por lo que un día cedido en un intercambio puede reaparecer si queda cupo esa semana.
+- Si se valida a mitad de semana, los días de teletrabajo ya pasados de esa semana no se descuentan del cupo.

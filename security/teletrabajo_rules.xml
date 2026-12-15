@@ -39,6 +39,18 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
+        <!-- Responsable: además crea y elimina las de sus subordinados, nunca la suya -->
+        <record id="rule_config_manager" model="ir.rule">
+            <field name="name">Teletrabajo Config: Responsable de Teletrabajo</field>
+            <field name="model_id" ref="model_teletrabajo_empleado_config"/>
+            <field name="domain_force">[('parent_user_id', '=', user.id), ('user_id', '!=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_teletrabajo_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
         <!-- Admin ve todas las configuraciones -->
         <record id="rule_config_admin" model="ir.rule">
             <field name="name">Teletrabajo Config: Admin</field>
