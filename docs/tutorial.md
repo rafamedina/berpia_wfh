@@ -1,4 +1,4 @@
-# Tutorial: Primeros pasos con Teletrabajo2
+# Tutorial: Primeros pasos con berpia-wfh
 
 Este tutorial te guiará a través de la configuración inicial del sistema de teletrabajo para un nuevo empleado. Al finalizar, el empleado tendrá su calendario de teletrabajo generado para el próximo año.
 
@@ -9,15 +9,15 @@ Este tutorial te guiará a través de la configuración inicial del sistema de t
 
 ## Requisitos previos
 
-- El módulo `Teletrabajo2` debe estar instalado.
+- El módulo `berpia-wfh` debe estar instalado.
 - Los empleados deben tener un usuario de Odoo vinculado y un responsable asignado en su ficha de empleado.
 
 ## Paso 1: Establecer los límites semanales
 
 El sistema controla que nadie teletrabaje más días de los permitidos por política de empresa.
 
-1. Ve a **Teletrabajo > Configuración > Configuración Empleados**.
-2. Busca la ficha del empleado o crea una nueva.
+1. Abre la app **Empleados** y entra en la ficha del empleado.
+2. Pulsa el botón **Config Teletrabajo**. Si el empleado no tiene configuración, se crea en ese momento.
 3. En el campo **Días Máximos de Teletrabajo**, introduce el número (ej. `2`).
 4. Guarda el registro.
 
@@ -38,4 +38,4 @@ Para que los días sean efectivos, la configuración debe ser validada por un re
 
 ## Conclusión
 
-¡Listo! Si vas a **Teletrabajo > Calendario**, verás que el empleado ya tiene sus jornadas asignadas. A partir de ahora, el empleado podrá gestionar sus días o solicitar cambios sobre esta base.
+¡Listo! Si vas a **Teletrabajo > Calendario del Equipo**, verás que el empleado ya tiene sus jornadas asignadas. A partir de ahora, el empleado podrá gestionar sus días o solicitar cambios sobre esta base.

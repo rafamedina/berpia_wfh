@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grupos de seguridad del módulo: Responsable y Administrador. -->
+<odoo>
+    <data noupdate="0">
+        <!-- Categoría del Módulo -->
+        <record id="module_category_wfh" model="ir.module.category">
+            <field name="name">Teletrabajo</field>
+            <field name="description">Gestión de días de teletrabajo para empleados.</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- Grupos de Seguridad -->
+        <!-- No existe grupo "Usuario": cualquier usuario interno (base.group_user) tiene acceso base. -->
+
+        <record id="group_wfh_manager" model="res.groups">
+            <field name="name">Responsable</field>
+            <field name="category_id" ref="module_category_wfh"/>
+        </record>
+
+        <record id="group_wfh_admin" model="res.groups">
+            <field name="name">Administrador</field>
+            <field name="category_id" ref="module_category_wfh"/>
+            <field name="implied_ids" eval="[(4, ref('group_wfh_manager'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>
