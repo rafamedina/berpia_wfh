@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Catálogo de los siete días de la semana. -->
 <odoo>
     <data noupdate="1">
         <record id="weekday_0" model="berpia.wfh.weekday">

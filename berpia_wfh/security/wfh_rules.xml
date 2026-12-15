@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Reglas de registro: qué registros ve y modifica cada usuario.
+     Los permisos por modelo están en ir.model.access.csv, que no admite comentarios. -->
 <odoo>
     <data noupdate="0">
-        <!-- Reglas de Registro (ir.rule) para berpia.wfh.calendar -->
-
         <!-- Usuario interno: puede gestionar sus propios registros y los de sus subordinados -->
         <record id="rule_wfh_calendar_hierarchy" model="ir.rule">
             <field name="name">Calendario Teletrabajo: Usuario y subordinados</field>
