@@ -1,9 +1,13 @@
-from datetime import date
+"""Usuarios, empleados y utilidades comunes a todos los tests."""
+
+from datetime import date, timedelta
 
 from odoo.tests import TransactionCase
 
 # Lunes lejano: evita que los tests dependan de la fecha de ejecución.
 MONDAY = date(2035, 3, 5)
+TUESDAY, WEDNESDAY, THURSDAY, FRIDAY = (MONDAY + timedelta(days=n) for n in range(1, 5))
+WEEK = timedelta(days=7)
 
 
 class WfhCommon(TransactionCase):
@@ -66,6 +70,9 @@ class WfhCommon(TransactionCase):
         return self.Calendar.create(
             {"employee_id": (employee or self.employee).id, "date": day, "reason": "Motivo", **values}
         )
+
+    def _swap(self, target, day=WEDNESDAY, **values):
+        return self._request(day, request_type="swap", swap_calendar_record_id=target.id, **values)
 
     def _base_day(self, day):
         return self._request(day, request_type="base", state="approved")

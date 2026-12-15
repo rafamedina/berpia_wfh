@@ -1,7 +1,10 @@
+"""Carga de los tests del módulo."""
+
 from . import (
-    test_calendario,
-    test_empleado_config,
-    test_mail_notifications,
-    test_security,
-    test_workflow,
+    test_calendar,
+    test_calendar_access,
+    test_calendar_flow,
+    test_employee_config,
+    test_hr_employee,
+    test_mail,
 )
