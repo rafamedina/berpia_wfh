@@ -1,3 +1,5 @@
+"""Usuario: rol de administrador de teletrabajo y regla que decide quién gestiona a cada empleado."""
+
 from odoo import fields, models
 
 
