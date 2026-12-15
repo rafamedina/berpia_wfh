@@ -26,7 +26,7 @@ Si necesitas teletrabajar un día que te corresponde ir a la oficina, a cambio d
 
 Si eres responsable de un equipo:
 
-1. Verás las solicitudes pendientes en tu tablero de **Actividades**.
+1. Recibirás un correo por cada solicitud. Las pendientes están en **Teletrabajo > Calendario del Equipo**.
 2. Al abrir una solicitud, revisa la fecha y el motivo.
 3. Haz clic en **Aprobar** o **Rechazar**.
    - Nota: El sistema validará automáticamente que el empleado no exceda su cupo semanal.
@@ -37,4 +37,4 @@ Si tienes asignado el rol "Administrador" en tu ficha de usuario (Settings > Use
 
 1. **Auto-aprobación**: Puedes hacer clic en **Aprobar** en tus propias solicitudes de calendario.
 2. **Auto-validación**: Puedes validar tu propia configuración base sin esperar a un gerente.
-3. **Gestión Total**: Verás los botones de aprobación en todos los registros del sistema.
+3. **Alcance**: El rol solo afecta a tus registros y a los de tu equipo. Para gestionar toda la empresa hace falta el grupo **Teletrabajo / Administrador**.

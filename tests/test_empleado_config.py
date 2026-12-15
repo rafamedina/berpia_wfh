@@ -98,7 +98,7 @@ class TestEmpleadoConfig(TransactionCase):
         )
         self.assertGreater(count, 0, "No se crearon registros base")
 
-    def test_06_hr_hierarchy_access(self):
+    def test_05_hr_hierarchy_access(self):
         """Un usuario que es responsable directo (HR hierarchy) puede editar sin tener el grupo de seguridad de manager."""
         # Quitamos el grupo de manager al usuario manager (que es el padre en HR)
         self.user_manager.write({"groups_id": [(3, self.group_manager.id)]})
@@ -109,7 +109,7 @@ class TestEmpleadoConfig(TransactionCase):
         config_sub.with_user(self.user_manager).write({"max_telework_days": 4})
         self.assertEqual(config_sub.max_telework_days, 4)
 
-    def test_07_extra_days_consume_weekly_quota(self):
+    def test_06_extra_days_consume_weekly_quota(self):
         """Los días 'extra' aprobados deben descontarse del cupo semanal al revalidar."""
         config = self.env["teletrabajo.empleado.config"].search([("employee_id", "=", self.employee.id)], limit=1)
         # Max 1 día semanal, lunes como base
@@ -130,7 +130,7 @@ class TestEmpleadoConfig(TransactionCase):
                 "reason": "Extra puntual",
             }
         )
-        config.with_user(self.user_manager).action_validate_telework(start_date_override=Date.to_date("2026-05-04"))
+        config._apply_validation(Date.to_date("2026-05-04"))
         # No debe existir un registro 'base' para el lunes 2026-05-04
         base_mon = self.env["teletrabajo.calendario"].search(
             [

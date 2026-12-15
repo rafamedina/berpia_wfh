@@ -16,50 +16,34 @@ name: teletrabajo-dev
 
 services:
   db:
-    image: postgres:15
-    ports:
-      - "5433:5432"
+    image: postgres:${POSTGRES_VERSION:-16}
     environment:
-      POSTGRES_USER: odoo
-      POSTGRES_PASSWORD: odoo
+      POSTGRES_USER: odoo #pragma: allowlist secret
+      POSTGRES_PASSWORD: odoo #pragma: allowlist secret
       POSTGRES_DB: postgres
+    ports:
+      - "${DB_PORT:-5433}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U odoo"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
+      - db-data:/var/lib/postgresql/data
 
   odoo:
-    build:
-      context: ..
-      dockerfile: scripts/Dockerfile
-      target: test
-    ports:
-      - "8069:8069"
-      - "8072:8072"
+    image: odoo:${ODOO_VERSION:-18}
     depends_on:
-      db:
-        condition: service_healthy
+      - db
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
     environment:
-      - HOST=db
-      - PORT=5432
-      - USER=odoo
-      - PASSWORD=odoo
+      HOST: db #pragma: allowlist secret
+      USER: odoo #pragma: allowlist secret
+      PASSWORD: odoo #pragma: allowlist secret
     volumes:
-      # Módulo montado como volumen → cambios en código sin rebuild
-      - ..:/mnt/extra-addons/Teletrabajo2
-      # Persistir filestore de Odoo
+      # Every folder in the repo root with a __manifest__.py is an addon
+      - .:/mnt/extra-addons:z
       - odoo-data:/var/lib/odoo
-    command: >
-      odoo
-        --db_host=db
-        --db_port=5432
-        --db_user=odoo
-        --db_password=odoo
-        --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons/Teletrabajo2
+    command:
+      odoo -d ${ODOO_DB:-odoo} -i ${ODOO_MODULES:-base} -u ${ODOO_MODULES:-base}
+      --load-language=${ODOO_LANG:-es_ES} --dev=reload,qweb,xml
 
 volumes:
-  pgdata:
+  db-data:
   odoo-data:

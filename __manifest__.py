@@ -1,6 +1,6 @@
 {
     "name": "Teletrabajo2",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "summary": "Gestión de días de teletrabajo por empleado",
     "author": "Wavext",
     "website": "https://wavext.com",
@@ -17,11 +17,6 @@
         "views/hr_employee_views.xml",
         "views/calendario_teletrabajo_views.xml",
     ],
-    "assets": {
-        "web.assets_backend": [
-            "Teletrabajo2/static/src/**/*",
-        ],
-    },
     "application": True,
     "installable": True,
     "auto_install": False,

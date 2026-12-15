@@ -229,6 +229,8 @@ class TestCalendario(TransactionCase):
             }
         )
 
+        self.env["teletrabajo.empleado.config"].search([("employee_id", "=", employee.id)]).max_telework_days = 1
+
         # El usuario con rol admin debería poder aprobarse a sí mismo sin error
         rec.with_user(user_admin_role).action_approve()
         self.assertEqual(rec.state, "approved", "El usuario con rol admin debería poder aprobar su propia solicitud")

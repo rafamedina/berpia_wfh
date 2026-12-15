@@ -15,13 +15,12 @@ WEEKDAY_FIELDS = (
 )
 
 CODE_TO_FIELD = {code: field for field, code in WEEKDAY_FIELDS}
-FIELD_TO_CODE = {field: code for field, code in WEEKDAY_FIELDS}
 
 
 def get_active_weekday_codes(config):
     """Devuelve los códigos ISO activos en una config.
 
-    :param config: recordset singleton de teletrabajo.empleado.config
+    :param config: recordset vacío o singleton de teletrabajo.empleado.config
     :return: lista de str (['0', '2', '4'] por ejemplo)
     """
     return [code for field, code in WEEKDAY_FIELDS if config[field]]

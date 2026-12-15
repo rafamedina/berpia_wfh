@@ -30,7 +30,7 @@
                             type="object"
                             class="oe_highlight"
                             invisible="telework_state == 'validated'"/>
-                    <field name="telework_state" widget="statusbar"/>
+                    <field name="telework_state" widget="statusbar" readonly="1"/>
                 </header>
                 <sheet>
                     <group>
@@ -66,21 +66,6 @@
                 </sheet>
                 <chatter/>
             </form>
-        </field>
-    </record>
-
-
-    <!-- Acción: Mi Configuración -->
-
-    <record id="action_teletrabajo_config_propia" model="ir.actions.act_window">
-        <field name="name">Mi Configuración de Teletrabajo</field>
-        <field name="res_model">teletrabajo.empleado.config</field>
-        <field name="view_mode">form</field>
-        <field name="domain">[('user_id', '=', uid)]</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                Aquí puedes ver y gestionar tu configuración de teletrabajo.
-            </p>
         </field>
     </record>
 
