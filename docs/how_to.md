@@ -29,7 +29,7 @@ Si eres responsable de un equipo:
 1. Recibirás un correo por cada solicitud. Las pendientes están en **Teletrabajo > Calendario del Equipo**.
 2. Al abrir una solicitud, revisa la fecha y el motivo.
 3. Haz clic en **Aprobar** o **Rechazar**.
-   - Nota: El sistema validará automáticamente que el empleado no exceda su cupo semanal.
+   - Nota: Puedes aprobar días que superen el máximo semanal del empleado. El máximo solo limita los días base.
 
 ## Cómo usar el Rol Administrador-Wavext
 

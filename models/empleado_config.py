@@ -102,9 +102,14 @@ class TeletrabajoEmpleadoConfig(models.Model):
 
     def _check_user_write(self, vals):
         """Limita lo que un usuario puede modificar; la validación escribe con sudo() y no pasa por aquí."""
-        if "telework_state" in vals or "employee_id" in vals:
-            raise ValidationError(_("El empleado y el estado de la configuración no se pueden modificar directamente."))
+        if "employee_id" in vals and not self.env.user._is_teletrabajo_admin():
+            raise ValidationError(_("No se puede cambiar el empleado de una configuración."))
         for rec in self:
+            if "telework_state" in vals and not rec.can_edit_telework_limit:
+                raise ValidationError(
+                    _("Solo el responsable directo puede validar la configuración de teletrabajo de %s.")
+                    % rec.employee_id.name
+                )
             if "max_telework_days" in vals and not rec.can_edit_telework_limit:
                 raise ValidationError(
                     _("Solo un responsable puede modificar el número máximo de días de teletrabajo de %s.")
@@ -139,21 +144,13 @@ class TeletrabajoEmpleadoConfig(models.Model):
         """
         self.ensure_one()
         Calendar = self.env["teletrabajo.calendario"].sudo()
-        # Desde el lunes: los días ya transcurridos de la semana también consumen cupo.
-        records = Calendar.search(
-            [
-                ("employee_id", "=", self.employee_id.id),
-                ("date", ">=", start_date - timedelta(days=start_date.weekday())),
-            ]
-        )
-        base_records = records.filtered(
-            lambda r: r.request_type == "base" and r.state == "approved" and r.date >= start_date
-        )
-        other_records = records - base_records
-        base_dates = self._get_base_dates(start_date, end_date, other_records)
-        missing_dates = base_dates - set(base_records.mapped("date"))
+        records = Calendar.search([("employee_id", "=", self.employee_id.id), ("date", ">=", start_date)])
+        base_records = records.filtered(lambda r: r.request_type == "base" and r.state != "rejected")
+        base_dates = self._get_base_dates(start_date, end_date, records - base_records)
+        kept_records = base_records.filtered(lambda r: r.state == "approved" and r.date in base_dates)
+        missing_dates = base_dates - set(kept_records.mapped("date"))
 
-        base_records.filtered(lambda r: r.date not in base_dates).unlink()
+        (base_records - kept_records).unlink()
         # Creados directamente como aprobados: no emiten notificación de correo (diseño intencional).
         Calendar.with_context(mail_create_nosubscribe=True).create(
             [
@@ -167,7 +164,12 @@ class TeletrabajoEmpleadoConfig(models.Model):
         self.ensure_one()
         active_codes = get_active_weekday_codes(self)
         occupied = set(other_records.mapped("date"))
-        used = Counter(rec.date.isocalendar()[:2] for rec in other_records if rec.state == "approved")
+        # Los días extra son excepciones: no consumen cupo ni desplazan días base.
+        used = Counter(
+            rec.date.isocalendar()[:2]
+            for rec in other_records
+            if rec.state == "approved" and rec.request_type != "extra"
+        )
         base_dates = set()
         for offset in range((end_date - start_date).days + 1):
             day = start_date + timedelta(days=offset)

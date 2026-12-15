@@ -30,30 +30,47 @@ class TestCalendarSecurity(TeletrabajoCommon):
         with self.assertRaises(ValidationError):
             self._create_as_employee(request_type="base")
 
-    def test_state_only_changes_through_actions(self):
+    def test_employee_cannot_write_state(self):
         for state in ("draft", "requested", "rejected"):
             record = self._request(state=state)
-            for user in (self.user_employee, self.user_manager, self.user_admin):
-                with self.subTest(state=state, user=user.login), self.assertRaises(ValidationError):
-                    record.with_user(user).write({"state": "approved"})
+            with self.subTest(state=state), self.assertRaises(ValidationError):
+                record.with_user(self.user_employee).write({"state": "approved"})
             record.unlink()
+
+    def test_manager_and_admin_keep_full_control(self):
+        """Quien gestiona al empleado crea, mueve y corrige registros en cualquier estado."""
+        for user in (self.user_manager, self.user_admin):
+            record = self.Calendar.with_user(user).create(
+                {"employee_id": self.employee.id, "date": MONDAY, "reason": "Motivo", "state": "approved"}
+            )
+            record.write({"date": MONDAY + timedelta(days=1)})
+            record.write({"state": "draft"})
+            self.assertEqual((record.state, record.date), ("draft", MONDAY + timedelta(days=1)))
+            record.unlink()
+
+    def test_manager_cannot_take_approved_day_from_team(self):
+        record = self._request(state="approved").with_user(self.user_manager)
+        with self.assertRaises(ValidationError):
+            record.write({"employee_id": self.manager.id})
 
     def test_cannot_turn_request_into_base_day(self):
         with self.assertRaises(ValidationError):
             self._request().with_user(self.user_employee).write({"request_type": "base"})
 
-    def test_request_content_locked_after_draft(self):
-        for state in ("requested", "approved", "rejected"):
+    def test_employee_cannot_edit_resolved_request(self):
+        for state in ("approved", "rejected"):
             record = self._request(state=state)
             for values in ({"date": MONDAY + timedelta(days=1)}, {"reason": "Otro"}, {"request_type": "swap"}):
                 with self.subTest(state=state, values=values), self.assertRaises(ValidationError):
                     record.with_user(self.user_employee).write(values)
             record.unlink()
 
-    def test_draft_is_editable_by_employee(self):
-        record = self._request().with_user(self.user_employee)
-        record.write({"date": MONDAY + timedelta(days=1), "reason": "Otro"})
-        self.assertEqual(record.reason, "Otro")
+    def test_employee_edits_unresolved_request(self):
+        for state in ("draft", "requested"):
+            record = self._request(state=state).with_user(self.user_employee)
+            record.write({"date": MONDAY + timedelta(days=1), "reason": "Otro"})
+            self.assertEqual((record.state, record.reason), (state, "Otro"))
+            record.unlink()
 
     def test_cannot_reassign_to_other_employee(self):
         with self.assertRaises(AccessError):
@@ -168,15 +185,30 @@ class TestConfigSecurity(TeletrabajoCommon):
         with self.assertRaises(ValidationError):
             self.config.with_user(self.user_employee).write({"employee_id": target.id})
 
-    def test_only_admin_creates_or_deletes_configs(self):
-        self.user_employee.groups_id += self.env.ref("Teletrabajo2.group_teletrabajo_manager")
+    def test_admin_can_change_config_employee(self):
+        target = self.env["hr.employee"].create({"name": "Sin config"})
+        self._config(target).unlink()
+        self.config.with_user(self.user_admin).write({"employee_id": target.id})
+        self.assertEqual(self.config.employee_id, target)
+
+    def test_manager_group_handles_team_configs_but_not_own(self):
+        self.user_manager.groups_id += self.env.ref("Teletrabajo2.group_teletrabajo_manager")
+        Config = self.Config.with_user(self.user_manager)
+        self.config.with_user(self.user_manager).unlink()
+        self.assertTrue(Config.create({"employee_id": self.employee.id, "max_telework_days": 1}))
+        own = self._config(self.manager)
+        with self.assertRaises(AccessError):
+            own.with_user(self.user_manager).unlink()
+        own.unlink()
+        with self.assertRaises(AccessError):
+            Config.create({"employee_id": self.manager.id, "max_telework_days": 7})
+
+    def test_employee_cannot_create_or_delete_configs(self):
         with self.assertRaises(AccessError):
             self.config.with_user(self.user_employee).unlink()
         self.config.unlink()
         with self.assertRaises(AccessError):
             self.Config.with_user(self.user_employee).create({"employee_id": self.employee.id, "max_telework_days": 7})
-        config = self.Config.with_user(self.user_admin).create({"employee_id": self.employee.id})
-        self.assertTrue(config)
 
     def test_outsiders_cannot_validate(self):
         for user in (self.user_coworker, self.user_role):
