@@ -9,7 +9,7 @@
     "depends": ["hr", "mail"],
     "data": [
         "security/wfh_groups.xml",
-        "security/ir.model.access.csv",
+        "security/wfh_access.xml",
         "security/wfh_rules.xml",
         "data/wfh_weekday_data.xml",
         "data/mail_template_data.xml",

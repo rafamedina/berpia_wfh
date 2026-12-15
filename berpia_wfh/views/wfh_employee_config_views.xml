@@ -62,7 +62,7 @@
                         * Al validar la configuración, se generarán automáticamente los registros de teletrabajo para el próximo año.
                     </p>
                     <p class="text-warning" invisible="wfh_state == 'draft'">
-                        * Cualquier cambio en los días base o el límite devolverá la configuración a estado 'Borrador' y requerirá nueva validación.
+                        * Cualquier cambio en los días base o el límite devolverá la configuración a estado 'Pendiente de Validación' y requerirá nueva validación.
                     </p>
                 </sheet>
                 <chatter/>
