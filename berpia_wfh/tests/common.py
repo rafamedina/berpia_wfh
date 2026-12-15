@@ -6,20 +6,20 @@ from odoo.tests import TransactionCase
 MONDAY = date(2035, 3, 5)
 
 
-class TeletrabajoCommon(TransactionCase):
+class WfhCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.Calendar = cls.env["teletrabajo.calendario"]
-        cls.Config = cls.env["teletrabajo.empleado.config"]
-        cls.group_admin = cls.env.ref("Teletrabajo2.group_teletrabajo_admin")
+        cls.Calendar = cls.env["berpia.wfh.calendar"]
+        cls.Config = cls.env["berpia.wfh.employee.config"]
+        cls.group_admin = cls.env.ref("berpia_wfh.group_wfh_admin")
 
         # El responsable no tiene el grupo "Responsable": le basta la jerarquía de RRHH.
         cls.user_manager = cls._create_user("tt_manager")
         cls.user_employee = cls._create_user("tt_employee")
         cls.user_coworker = cls._create_user("tt_coworker")
         cls.user_admin = cls._create_user("tt_admin", cls.group_admin)
-        cls.user_role = cls._create_user("tt_role", teletrabajo_role="admin")
+        cls.user_role = cls._create_user("tt_role", wfh_role="admin")
 
         cls.manager = cls._create_employee(cls.user_manager)
         cls.employee = cls._create_employee(cls.user_employee, cls.manager)
@@ -27,7 +27,7 @@ class TeletrabajoCommon(TransactionCase):
         cls.role_employee = cls._create_employee(cls.user_role)
 
         cls.config = cls._config(cls.employee)
-        cls.config.write({"max_telework_days": 2, "telework_mon": True})
+        cls.config.write({"max_wfh_days": 2, "wfh_mon": True})
 
     @classmethod
     def _create_user(cls, login, groups=None, **values):

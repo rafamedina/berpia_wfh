@@ -15,8 +15,8 @@ REQUEST_FIELDS = {
 }
 
 
-class TeletrabajoWeekday(models.Model):
-    _name = "teletrabajo.weekday"
+class BerpiaWfhWeekday(models.Model):
+    _name = "berpia.wfh.weekday"
     _description = "Día de la Semana"
     _order = "code"
 
@@ -24,8 +24,8 @@ class TeletrabajoWeekday(models.Model):
     code = fields.Char(string="Código", required=True, help="0 para Lunes, 6 para Domingo")
 
 
-class TeletrabajoCalendario(models.Model):
-    _name = "teletrabajo.calendario"
+class BerpiaWfhCalendar(models.Model):
+    _name = "berpia.wfh.calendar"
     _description = "Teletrabajo Calendario"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _rec_name = "name"
@@ -62,7 +62,7 @@ class TeletrabajoCalendario(models.Model):
 
     @api.depends_context("uid")
     def _compute_can_edit_employee_id(self):
-        is_manager = self.env.user.has_group("Teletrabajo2.group_teletrabajo_manager")
+        is_manager = self.env.user.has_group("berpia_wfh.group_wfh_manager")
         for rec in self:
             rec.can_edit_employee_id = is_manager
 
@@ -75,7 +75,7 @@ class TeletrabajoCalendario(models.Model):
     @api.depends("employee_id.parent_id.user_id", "employee_id.user_id")
     def _compute_display_approve_buttons(self):
         for rec in self:
-            rec.display_approve_buttons = self.env.user._can_manage_telework(rec.employee_id)
+            rec.display_approve_buttons = self.env.user._can_manage_wfh(rec.employee_id)
 
     date = fields.Date(string="Fecha", required=True, tracking=True)
     state = fields.Selection(
@@ -140,7 +140,7 @@ class TeletrabajoCalendario(models.Model):
                 rec.request_type = rec.manual_request_type
 
     day_to_replace_id = fields.Many2one(
-        "teletrabajo.weekday",
+        "berpia.wfh.weekday",
         string="Día Base a Cambiar",
         ondelete="restrict",
         help="Para 'Cambio de Día Base', indica qué día de tu patrón semanal quieres cambiar.",
@@ -148,19 +148,19 @@ class TeletrabajoCalendario(models.Model):
     )
 
     swap_calendar_record_id = fields.Many2one(
-        "teletrabajo.calendario",
+        "berpia.wfh.calendar",
         string="Día que quieres cancelar",
         ondelete="set null",
         help="Selecciona el día de teletrabajo aprobado que vas a devolver a cambio de la nueva fecha.",
         tracking=True,
     )
 
-    available_weekday_ids = fields.Many2many("teletrabajo.weekday", compute="_compute_available_weekdays", store=False)
+    available_weekday_ids = fields.Many2many("berpia.wfh.weekday", compute="_compute_available_weekdays", store=False)
 
     @api.constrains("request_type", "day_to_replace_id", "employee_id")
     def _check_replacement_required(self):
         for rec in self.filtered(lambda r: r.request_type == "pattern_change"):
-            days_selected = get_active_weekday_codes(rec._get_telework_config())
+            days_selected = get_active_weekday_codes(rec._get_wfh_config())
             if not days_selected:
                 raise ValidationError(
                     _(
@@ -182,10 +182,10 @@ class TeletrabajoCalendario(models.Model):
             if target.employee_id != rec.employee_id or target.state != "approved":
                 raise ValidationError(_("Debes seleccionar qué día aprobado del mismo empleado quieres sustituir."))
 
-    def _get_telework_config(self):
+    def _get_wfh_config(self):
         """Configuración del empleado; vacía si todavía no tiene."""
         self.ensure_one()
-        return self.env["teletrabajo.empleado.config"].sudo().search([("employee_id", "=", self.employee_id.id)])
+        return self.env["berpia.wfh.employee.config"].sudo().search([("employee_id", "=", self.employee_id.id)])
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -210,7 +210,7 @@ class TeletrabajoCalendario(models.Model):
         """
         if self.env.su:
             return self.browse()
-        return self.filtered(lambda rec: not self.env.user._can_manage_telework(rec.employee_id))
+        return self.filtered(lambda rec: not self.env.user._can_manage_wfh(rec.employee_id))
 
     def _check_unmanaged_is_pending(self):
         if any(rec.state != "draft" or rec.request_type == "base" for rec in self._filter_unmanaged()):
@@ -257,7 +257,7 @@ class TeletrabajoCalendario(models.Model):
         """Solo el responsable directo o un administrador resuelven una solicitud pendiente."""
         self.ensure_one()
         self.check_access("write")
-        if not self.env.user._can_manage_telework(self.employee_id):
+        if not self.env.user._can_manage_wfh(self.employee_id):
             raise ValidationError(
                 _("No puedes aprobar ni denegar esta solicitud de teletrabajo. Debe hacerlo el responsable directo.")
             )
@@ -275,12 +275,12 @@ class TeletrabajoCalendario(models.Model):
             rec.sudo().state = "approved"
             if rec.request_type == "pattern_change":
                 rec._process_pattern_change_approval()
-            rec._send_notification_email("Teletrabajo2.mail_template_teletrabajo_approved")
+            rec._send_notification_email("berpia_wfh.mail_template_wfh_approved")
             rec._feedback_activities()
 
     def _process_pattern_change_approval(self):
         self.ensure_one()
-        config = self._get_telework_config()
+        config = self._get_wfh_config()
         old_code = self.day_to_replace_id.code or get_active_weekday_codes(config)[0]
         new_code = str(self.date.weekday())
         config.write({CODE_TO_FIELD[old_code]: False, CODE_TO_FIELD[new_code]: True})
@@ -311,8 +311,8 @@ class TeletrabajoCalendario(models.Model):
     @api.depends("employee_id")
     def _compute_available_weekdays(self):
         for rec in self:
-            codes = get_active_weekday_codes(rec._get_telework_config())
-            rec.available_weekday_ids = self.env["teletrabajo.weekday"].search([("code", "in", codes)])
+            codes = get_active_weekday_codes(rec._get_wfh_config())
+            rec.available_weekday_ids = self.env["berpia.wfh.weekday"].search([("code", "in", codes)])
 
     _sql_constraints = [
         (
@@ -332,7 +332,7 @@ class TeletrabajoCalendario(models.Model):
             rec._check_swap_target()
             rec.sudo().state = "requested"
             rec._message_log(body=_("Solicitud de teletrabajo enviada para el día %s.") % rec.date)
-            rec._send_notification_email("Teletrabajo2.mail_template_teletrabajo_requested")
+            rec._send_notification_email("berpia_wfh.mail_template_wfh_requested")
 
     def action_reject(self):
         for rec in self:
@@ -340,7 +340,7 @@ class TeletrabajoCalendario(models.Model):
             if not rec.rejection_reason:
                 raise ValidationError(_("Debes indicar un motivo de denegación antes de rechazar la solicitud."))
             rec.sudo().state = "rejected"
-            rec._send_notification_email("Teletrabajo2.mail_template_teletrabajo_rejected")
+            rec._send_notification_email("berpia_wfh.mail_template_wfh_rejected")
             rec._feedback_activities()
 
     def _feedback_activities(self):

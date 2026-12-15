@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista List mejorada para Managers -->
+    <record id="wfh_employee_config_view_tree" model="ir.ui.view">
+        <field name="name">berpia.wfh.employee.config.view.tree</field>
+        <field name="model">berpia.wfh.employee.config</field>
+        <field name="arch" type="xml">
+            <list string="Configuración de Teletrabajo">
+                <field name="employee_id"/>
+                <field name="max_wfh_days" string="Máx Semanal"/>
+                <field name="wfh_mon" string="L"/>
+                <field name="wfh_tue" string="M"/>
+                <field name="wfh_wed" string="X"/>
+                <field name="wfh_thu" string="J"/>
+                <field name="wfh_fri" string="V"/>
+                <field name="wfh_state" widget="badge" decoration-info="wfh_state == 'draft'" decoration-success="wfh_state == 'validated'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista Form -->
+    <record id="wfh_employee_config_view_form" model="ir.ui.view">
+        <field name="name">berpia.wfh.employee.config.view.form</field>
+        <field name="model">berpia.wfh.employee.config</field>
+        <field name="arch" type="xml">
+            <form string="Configuración de Teletrabajo">
+                <header>
+                    <button name="action_validate_wfh"
+                            string="Validar Configuración"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="wfh_state == 'validated'"/>
+                    <field name="wfh_state" widget="statusbar" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group name="info_empleado" string="Empleado">
+                            <field name="employee_id" readonly="1"/>
+                            <field name="user_id" invisible="1"/>
+                            <field name="can_edit_wfh_limit" invisible="1"/>
+                            <field name="can_edit_wfh_days" invisible="1"/>
+                        </group>
+                        <group name="limites" string="Límites">
+                            <field name="max_wfh_days" readonly="not can_edit_wfh_limit"/>
+                        </group>
+                    </group>
+                    <group name="dias_base" string="Días Base de Teletrabajo">
+                        <group>
+                            <field name="wfh_mon" readonly="not can_edit_wfh_days"/>
+                            <field name="wfh_tue" readonly="not can_edit_wfh_days"/>
+                            <field name="wfh_wed" readonly="not can_edit_wfh_days"/>
+                            <field name="wfh_thu" readonly="not can_edit_wfh_days"/>
+                        </group>
+                        <group>
+                            <field name="wfh_fri" readonly="not can_edit_wfh_days"/>
+                            <field name="wfh_sat" readonly="not can_edit_wfh_days"/>
+                            <field name="wfh_sun" readonly="not can_edit_wfh_days"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="wfh_state == 'validated'">
+                        * Al validar la configuración, se generarán automáticamente los registros de teletrabajo para el próximo año.
+                    </p>
+                    <p class="text-warning" invisible="wfh_state == 'draft'">
+                        * Cualquier cambio en los días base o el límite devolverá la configuración a estado 'Borrador' y requerirá nueva validación.
+                    </p>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción: Configuraciones del Equipo -->
+    <record id="action_wfh_config_team" model="ir.actions.act_window">
+        <field name="name">Configuraciones del Equipo</field>
+        <field name="res_model">berpia.wfh.employee.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Gestiona las configuraciones de teletrabajo de tu equipo.
+            </p>
+        </field>
+    </record>
+
+</odoo>

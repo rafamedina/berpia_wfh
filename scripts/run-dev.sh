@@ -1,5 +1,5 @@
 #!/bin/bash
-# Entorno de desarrollo local de Teletrabajo2.
+# Entorno de desarrollo local de berpia_wfh.
 #
 #   ./scripts/run-dev.sh           Inicia Odoo con el módulo instalado
 #   ./scripts/run-dev.sh update    Reinicia Odoo y actualiza el módulo

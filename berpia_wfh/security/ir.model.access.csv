@@ -1,0 +1,10 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_wfh_calendar_user,wfh_calendar_user,berpia_wfh.model_berpia_wfh_calendar,base.group_user,1,1,1,1
+access_wfh_calendar_manager,wfh_calendar_manager,berpia_wfh.model_berpia_wfh_calendar,berpia_wfh.group_wfh_manager,1,1,1,1
+access_wfh_calendar_admin,wfh_calendar_admin,berpia_wfh.model_berpia_wfh_calendar,berpia_wfh.group_wfh_admin,1,1,1,1
+access_wfh_weekday_user,wfh_weekday_user,berpia_wfh.model_berpia_wfh_weekday,base.group_user,1,0,0,0
+access_wfh_weekday_manager,wfh_weekday_manager,berpia_wfh.model_berpia_wfh_weekday,berpia_wfh.group_wfh_manager,1,0,0,0
+access_wfh_weekday_admin,wfh_weekday_admin,berpia_wfh.model_berpia_wfh_weekday,berpia_wfh.group_wfh_admin,1,1,1,1
+access_wfh_config_user,wfh_config_user,berpia_wfh.model_berpia_wfh_employee_config,base.group_user,1,1,0,0
+access_wfh_config_manager,wfh_config_manager,berpia_wfh.model_berpia_wfh_employee_config,berpia_wfh.group_wfh_manager,1,1,1,1
+access_wfh_config_admin,wfh_config_admin,berpia_wfh.model_berpia_wfh_employee_config,berpia_wfh.group_wfh_admin,1,1,1,1
