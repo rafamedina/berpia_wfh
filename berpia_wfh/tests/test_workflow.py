@@ -7,14 +7,14 @@ from odoo.tests import tagged
 from odoo.tools import mute_logger
 from psycopg2 import IntegrityError
 
-from .common import MONDAY, TeletrabajoCommon
+from .common import MONDAY, WfhCommon
 
 TUESDAY, WEDNESDAY, THURSDAY, FRIDAY = (MONDAY + timedelta(days=n) for n in range(1, 5))
 WEEK = timedelta(days=7)
 
 
 @tagged("post_install", "-at_install")
-class TestRequestWorkflow(TeletrabajoCommon):
+class TestRequestWorkflow(WfhCommon):
     def _swap(self, target, day=WEDNESDAY, **values):
         return self._request(day, request_type="swap", swap_calendar_record_id=target.id, **values)
 
@@ -113,40 +113,40 @@ class TestRequestWorkflow(TeletrabajoCommon):
         self.assertEqual(record.state, "approved")
 
     def test_pattern_change_moves_base_day(self):
-        self.config.write({"max_telework_days": 1})
+        self.config.write({"max_wfh_days": 1})
         self.config._apply_validation(MONDAY)
         record = self._request(WEDNESDAY, request_type="pattern_change", state="requested")
         record.with_user(self.user_manager).action_approve()
         self.assertEqual(record.state, "approved")
-        self.assertEqual((self.config.telework_mon, self.config.telework_wed), (False, True))
-        self.assertEqual(self.config.telework_state, "validated")
+        self.assertEqual((self.config.wfh_mon, self.config.wfh_wed), (False, True))
+        self.assertEqual(self.config.wfh_state, "validated")
         self.assertEqual(self._days()[:3], [MONDAY, WEDNESDAY, WEDNESDAY + WEEK])
 
     def test_pattern_change_keeps_other_base_days(self):
-        self.config.write({"telework_tue": True})
+        self.config.write({"wfh_tue": True})
         self.config._apply_validation(MONDAY)
         record = self._request(
             THURSDAY,
             request_type="pattern_change",
             state="requested",
-            day_to_replace_id=self.env.ref("Teletrabajo2.weekday_0").id,
+            day_to_replace_id=self.env.ref("berpia_wfh.weekday_0").id,
         )
         record.with_user(self.user_manager).action_approve()
         self.assertEqual(self._days()[:5], [MONDAY, TUESDAY, THURSDAY, TUESDAY + WEEK, THURSDAY + WEEK])
 
     def test_pattern_change_validations(self):
         with self.assertRaises(ValidationError):  # martes no es día base
-            self._request(request_type="pattern_change", day_to_replace_id=self.env.ref("Teletrabajo2.weekday_1").id)
-        self.config.write({"telework_tue": True})
+            self._request(request_type="pattern_change", day_to_replace_id=self.env.ref("berpia_wfh.weekday_1").id)
+        self.config.write({"wfh_tue": True})
         with self.assertRaises(ValidationError):  # hay varios y no se indica cuál
             self._request(request_type="pattern_change")
-        self.config.write({"telework_mon": False, "telework_tue": False})
+        self.config.write({"wfh_mon": False, "wfh_tue": False})
         with self.assertRaises(ValidationError):  # sin días base
             self._request(request_type="pattern_change")
 
     def test_pattern_change_rechecked_on_approval(self):
         record = self._request(WEDNESDAY, request_type="pattern_change", state="requested")
-        self.config.write({"telework_mon": False})
+        self.config.write({"wfh_mon": False})
         with self.assertRaises(ValidationError):
             record.with_user(self.user_manager).action_approve()
 
@@ -191,7 +191,7 @@ class TestRequestWorkflow(TeletrabajoCommon):
         self.assertEqual(record.with_context(show_date=True).display_name, MONDAY.strftime("%d/%m/%Y"))
         self.assertEqual(self.Calendar.new({}).with_context(show_date=True).display_name, False)
         self.assertEqual(record.manual_request_type, "extra")
-        self.assertEqual(record.available_weekday_ids, self.env.ref("Teletrabajo2.weekday_0"))
+        self.assertEqual(record.available_weekday_ids, self.env.ref("berpia_wfh.weekday_0"))
         self.assertFalse(record.with_user(self.user_manager).can_edit_employee_id)
         self.assertTrue(record.with_user(self.user_admin).can_edit_employee_id)
         base = self._request(TUESDAY, request_type="base", reason=False)
@@ -201,7 +201,7 @@ class TestRequestWorkflow(TeletrabajoCommon):
 
 
 @tagged("post_install", "-at_install")
-class TestBaseCalendar(TeletrabajoCommon):
+class TestBaseCalendar(WfhCommon):
     def test_validation_is_idempotent(self):
         self.config._apply_validation(MONDAY)
         records = self.Calendar.search([("employee_id", "=", self.employee.id)])
@@ -211,12 +211,12 @@ class TestBaseCalendar(TeletrabajoCommon):
 
     def test_validation_without_days_clears_future(self):
         self.config._apply_validation(MONDAY)
-        self.config.write({"telework_mon": False})
+        self.config.write({"wfh_mon": False})
         self.config._apply_validation(MONDAY + WEEK)
         self.assertEqual(self._days(), [MONDAY])
 
     def test_approved_swap_consumes_quota(self):
-        self.config.write({"max_telework_days": 1})
+        self.config.write({"max_wfh_days": 1})
         target = self._base_day(MONDAY)
         self._request(WEDNESDAY, request_type="swap", swap_calendar_record_id=target.id, state="approved")
         target.unlink()
@@ -229,12 +229,12 @@ class TestBaseCalendar(TeletrabajoCommon):
         self.assertEqual(self._days(request_type="base")[0], MONDAY + WEEK)
 
     def test_public_validation_starts_today(self):
-        self.config.with_user(self.user_manager).action_validate_telework()
-        self.assertEqual(self.config.telework_state, "validated")
+        self.config.with_user(self.user_manager).action_validate_wfh()
+        self.assertEqual(self.config.wfh_state, "validated")
         self.assertGreaterEqual(self._days()[0], fields.Date.context_today(self.config))
 
     def test_limits(self):
         with self.assertRaises(ValidationError):
-            self.config.write({"max_telework_days": -1})
+            self.config.write({"max_wfh_days": -1})
         with self.assertRaises(ValidationError):
-            self.config.write({"max_telework_days": 0})
+            self.config.write({"max_wfh_days": 0})

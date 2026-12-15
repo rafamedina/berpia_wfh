@@ -2,9 +2,9 @@
 <odoo>
 
     <!-- Calendar View -->
-    <record id="view_teletrabajo_calendario_calendar" model="ir.ui.view">
-        <field name="name">teletrabajo.calendario.calendar</field>
-        <field name="model">teletrabajo.calendario</field>
+    <record id="view_wfh_calendar_calendar" model="ir.ui.view">
+        <field name="name">berpia.wfh.calendar.calendar</field>
+        <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
             <calendar string="Teletrabajo"
                       date_start="date"
@@ -21,9 +21,9 @@
     </record>
 
     <!-- List View -->
-    <record id="view_teletrabajo_calendario_list" model="ir.ui.view">
-        <field name="name">teletrabajo.calendario.list</field>
-        <field name="model">teletrabajo.calendario</field>
+    <record id="view_wfh_calendar_list" model="ir.ui.view">
+        <field name="name">berpia.wfh.calendar.list</field>
+        <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
             <list string="Teletrabajo" decoration-info="state == 'requested'" decoration-muted="state == 'rejected'">
                 <field name="employee_id"/>
@@ -39,9 +39,9 @@
     </record>
 
     <!-- Form View -->
-    <record id="view_teletrabajo_calendario_form" model="ir.ui.view">
-        <field name="name">teletrabajo.calendario.form</field>
-        <field name="model">teletrabajo.calendario</field>
+    <record id="view_wfh_calendar_form" model="ir.ui.view">
+        <field name="name">berpia.wfh.calendar.form</field>
+        <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
             <form string="Teletrabajo">
                 <header>
@@ -101,9 +101,9 @@
     </record>
 
     <!-- Action: Mis Días (usuario base, filtrado por empleado propio) -->
-    <record id="action_teletrabajo_mis_dias" model="ir.actions.act_window">
+    <record id="action_wfh_my_days" model="ir.actions.act_window">
         <field name="name">Mis Días de Teletrabajo</field>
-        <field name="res_model">teletrabajo.calendario</field>
+        <field name="res_model">berpia.wfh.calendar</field>
         <field name="view_mode">calendar,list,form</field>
         <field name="domain">[('employee_id.user_id', '=', uid)]</field>
         <field name="help" type="html">
@@ -114,9 +114,9 @@
     </record>
 
     <!-- Action: Calendario del Equipo (solo managers, ir.rule filtra por subordinados/admin ve todo) -->
-    <record id="action_teletrabajo_equipo" model="ir.actions.act_window">
+    <record id="action_wfh_team" model="ir.actions.act_window">
         <field name="name">Calendario del Equipo</field>
-        <field name="res_model">teletrabajo.calendario</field>
+        <field name="res_model">berpia.wfh.calendar</field>
         <field name="view_mode">calendar,list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -126,36 +126,36 @@
     </record>
 
     <!-- Menu items -->
-    <menuitem id="menu_teletrabajo_calendario_root"
+    <menuitem id="menu_wfh_calendar_root"
               name="Teletrabajo"
               sequence="10"
               groups="base.group_user"/>
 
-    <menuitem id="menu_teletrabajo_mis_dias"
+    <menuitem id="menu_wfh_my_days"
               name="Mis Días"
-              parent="menu_teletrabajo_calendario_root"
-              action="action_teletrabajo_mis_dias"
+              parent="menu_wfh_calendar_root"
+              action="action_wfh_my_days"
               sequence="10"
               groups="base.group_user"/>
 
-    <menuitem id="menu_teletrabajo_equipo"
+    <menuitem id="menu_wfh_team"
               name="Calendario del Equipo"
-              parent="menu_teletrabajo_calendario_root"
-              action="action_teletrabajo_equipo"
+              parent="menu_wfh_calendar_root"
+              action="action_wfh_team"
               sequence="20"
               groups="base.group_user"/>
 
 
-    <menuitem id="menu_teletrabajo_config_root"
+    <menuitem id="menu_wfh_config_root"
               name="Gestión de Mi Equipo"
-              parent="menu_teletrabajo_calendario_root"
+              parent="menu_wfh_calendar_root"
               sequence="40"
               groups="base.group_user"/>
 
-    <menuitem id="menu_teletrabajo_config_equipo"
+    <menuitem id="menu_wfh_config_team"
               name="Configuraciones de Teletrabajo"
-              parent="menu_teletrabajo_config_root"
-              action="action_teletrabajo_config_equipo"
+              parent="menu_wfh_config_root"
+              action="action_wfh_config_team"
               sequence="10"
               groups="base.group_user"/>
 </odoo>

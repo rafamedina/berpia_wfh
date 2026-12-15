@@ -3,11 +3,11 @@ from datetime import timedelta
 from odoo.addons.mail.tests.common import MailCase
 from odoo.tests import tagged
 
-from .common import MONDAY, TeletrabajoCommon
+from .common import MONDAY, WfhCommon
 
 
 @tagged("post_install", "-at_install")
-class TestMailNotifications(TeletrabajoCommon, MailCase):
+class TestMailNotifications(WfhCommon, MailCase):
     def _run(self, record, user, action):
         with self.mock_mail_gateway():
             getattr(record.with_user(user), action)()
@@ -34,7 +34,7 @@ class TestMailNotifications(TeletrabajoCommon, MailCase):
 
     def test_04_base_records_no_email(self):
         with self.mock_mail_gateway():
-            self.config.with_user(self.user_manager).action_validate_telework()
+            self.config.with_user(self.user_manager).action_validate_wfh()
         self.assertFalse(self._new_mails)
 
     def test_05_approver_without_email(self):
@@ -64,7 +64,7 @@ class TestMailNotifications(TeletrabajoCommon, MailCase):
         self.assertTrue(record.message_ids.filtered(lambda m: "No se ha enviado el aviso" in m.body))
 
     def test_08_missing_template_does_not_block(self):
-        self.env.ref("Teletrabajo2.mail_template_teletrabajo_approved").unlink()
+        self.env.ref("berpia_wfh.mail_template_wfh_approved").unlink()
         record = self._request(MONDAY + timedelta(days=1), state="requested")
         self.assertFalse(self._run(record, self.user_manager, "action_approve"))
         self.assertEqual(record.state, "approved")

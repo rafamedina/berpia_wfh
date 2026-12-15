@@ -3,11 +3,11 @@ from datetime import timedelta
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form, tagged
 
-from .common import MONDAY, TeletrabajoCommon
+from .common import MONDAY, WfhCommon
 
 
 @tagged("post_install", "-at_install")
-class TestCalendarSecurity(TeletrabajoCommon):
+class TestCalendarSecurity(WfhCommon):
     def _create_as_employee(self, context=None, **values):
         return (
             self.Calendar.with_user(self.user_employee)
@@ -160,24 +160,24 @@ class TestCalendarSecurity(TeletrabajoCommon):
 
 
 @tagged("post_install", "-at_install")
-class TestConfigSecurity(TeletrabajoCommon):
+class TestConfigSecurity(WfhCommon):
     def test_employee_cannot_validate(self):
         config = self.config.with_user(self.user_employee)
         with self.assertRaises(ValidationError):
-            config.action_validate_telework()
+            config.action_validate_wfh()
         with self.assertRaises(ValidationError):
-            config.write({"telework_state": "validated"})
+            config.write({"wfh_state": "validated"})
         with self.assertRaises(ValidationError):
-            config.write({"telework_tue": True, "telework_state": "validated"})
+            config.write({"wfh_tue": True, "wfh_state": "validated"})
 
     def test_employee_change_requires_new_validation(self):
-        self.config.telework_state = "validated"
-        self.config.with_user(self.user_employee).write({"telework_mon": False, "telework_fri": True})
-        self.assertEqual(self.config.telework_state, "draft")
+        self.config.wfh_state = "validated"
+        self.config.with_user(self.user_employee).write({"wfh_mon": False, "wfh_fri": True})
+        self.assertEqual(self.config.wfh_state, "draft")
 
     def test_employee_cannot_raise_limit(self):
         with self.assertRaises(ValidationError):
-            self.config.with_user(self.user_employee).write({"max_telework_days": 7})
+            self.config.with_user(self.user_employee).write({"max_wfh_days": 7})
 
     def test_config_cannot_be_moved_to_other_employee(self):
         target = self.env["hr.employee"].create({"name": "Sin config"})
@@ -192,28 +192,28 @@ class TestConfigSecurity(TeletrabajoCommon):
         self.assertEqual(self.config.employee_id, target)
 
     def test_manager_group_handles_team_configs_but_not_own(self):
-        self.user_manager.groups_id += self.env.ref("Teletrabajo2.group_teletrabajo_manager")
+        self.user_manager.groups_id += self.env.ref("berpia_wfh.group_wfh_manager")
         Config = self.Config.with_user(self.user_manager)
         self.config.with_user(self.user_manager).unlink()
-        self.assertTrue(Config.create({"employee_id": self.employee.id, "max_telework_days": 1}))
+        self.assertTrue(Config.create({"employee_id": self.employee.id, "max_wfh_days": 1}))
         own = self._config(self.manager)
         with self.assertRaises(AccessError):
             own.with_user(self.user_manager).unlink()
         own.unlink()
         with self.assertRaises(AccessError):
-            Config.create({"employee_id": self.manager.id, "max_telework_days": 7})
+            Config.create({"employee_id": self.manager.id, "max_wfh_days": 7})
 
     def test_employee_cannot_create_or_delete_configs(self):
         with self.assertRaises(AccessError):
             self.config.with_user(self.user_employee).unlink()
         self.config.unlink()
         with self.assertRaises(AccessError):
-            self.Config.with_user(self.user_employee).create({"employee_id": self.employee.id, "max_telework_days": 7})
+            self.Config.with_user(self.user_employee).create({"employee_id": self.employee.id, "max_wfh_days": 7})
 
     def test_outsiders_cannot_validate(self):
         for user in (self.user_coworker, self.user_role):
             with self.subTest(user=user.login), self.assertRaises(AccessError):
-                self.config.with_user(user).action_validate_telework()
+                self.config.with_user(user).action_validate_wfh()
 
     def test_edit_flags(self):
         expected = {
@@ -224,7 +224,7 @@ class TestConfigSecurity(TeletrabajoCommon):
         for user, flags in expected.items():
             config = self.config.with_user(user)
             with self.subTest(user=user.login):
-                self.assertEqual((config.can_edit_telework_limit, config.can_edit_telework_days), flags)
+                self.assertEqual((config.can_edit_wfh_limit, config.can_edit_wfh_days), flags)
 
     def test_days_locked_for_non_managers(self):
         """Quien lee la ficha sin ser dueño, responsable ni administrador no la edita."""
@@ -232,22 +232,22 @@ class TestConfigSecurity(TeletrabajoCommon):
         self.env["ir.rule"].create(
             {
                 "name": "Lectura ampliada",
-                "model_id": self.env["ir.model"]._get_id("teletrabajo.empleado.config"),
+                "model_id": self.env["ir.model"]._get_id("berpia.wfh.employee.config"),
                 "domain_force": "[(1, '=', 1)]",
                 "groups": [(4, self.env.ref("base.group_user").id)],
             }
         )
         with self.assertRaises(ValidationError):
-            self.config.with_user(reader).write({"telework_tue": True})
+            self.config.with_user(reader).write({"wfh_tue": True})
 
     def test_manager_edits_from_form(self):
         with Form(self.config.with_user(self.user_manager)) as form:
-            form.max_telework_days = 3
-        self.assertEqual(self.config.max_telework_days, 3)
+            form.max_wfh_days = 3
+        self.assertEqual(self.config.max_wfh_days, 3)
 
 
 @tagged("post_install", "-at_install")
-class TestEmployeeConfigCreation(TeletrabajoCommon):
+class TestEmployeeConfigCreation(WfhCommon):
     def test_hr_officer_creates_employee(self):
         user_hr = self._create_user("tt_hr", self.env.ref("hr.group_hr_user"))
         employee = self.env["hr.employee"].with_user(user_hr).create({"name": "Nuevo"})
@@ -255,21 +255,21 @@ class TestEmployeeConfigCreation(TeletrabajoCommon):
 
     def test_config_button_opens_own_config(self):
         for record in (self.employee, self.env["hr.employee.public"].browse(self.employee.id)):
-            action = record.with_user(self.user_employee).action_view_telework_config()
+            action = record.with_user(self.user_employee).action_view_wfh_config()
             self.assertEqual(action["res_id"], self.config.id)
 
     def test_config_button_recreates_missing_config_with_safe_defaults(self):
         self.config.unlink()
         public = self.env["hr.employee.public"].browse(self.employee.id).with_user(self.user_employee)
         public.with_context(
-            default_max_telework_days=7, default_telework_state="validated"
-        ).action_view_telework_config()
+            default_max_wfh_days=7, default_wfh_state="validated"
+        ).action_view_wfh_config()
         config = self._config(self.employee)
-        self.assertEqual((config.max_telework_days, config.telework_state), (0, "draft"))
+        self.assertEqual((config.max_wfh_days, config.wfh_state), (0, "draft"))
 
     def test_config_button_denied_for_other_employee(self):
         self.config.unlink()
         public = self.env["hr.employee.public"].browse(self.employee.id)
         with self.assertRaises(AccessError):
-            public.with_user(self.user_coworker).action_view_telework_config()
+            public.with_user(self.user_coworker).action_view_wfh_config()
         self.assertFalse(self._config(self.employee))

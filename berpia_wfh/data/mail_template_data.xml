@@ -3,9 +3,9 @@
     <data noupdate="0">
 
         <!-- Template: solicitud enviada — notifica al responsable directo -->
-        <record id="mail_template_teletrabajo_requested" model="mail.template">
+        <record id="mail_template_wfh_requested" model="mail.template">
             <field name="name">Teletrabajo: Nueva solicitud pendiente</field>
-            <field name="model_id" ref="model_teletrabajo_calendario"/>
+            <field name="model_id" ref="model_berpia_wfh_calendar"/>
             <field name="subject">Nueva solicitud de teletrabajo de {{ object.employee_id.name }}</field>
             <field name="email_from">{{ object.employee_id.work_email or user.email_formatted or user.company_id.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.parent_id.user_id.email_formatted or '' }}</field>
@@ -25,9 +25,9 @@
         </record>
 
         <!-- Template: solicitud aprobada — notifica al empleado -->
-        <record id="mail_template_teletrabajo_approved" model="mail.template">
+        <record id="mail_template_wfh_approved" model="mail.template">
             <field name="name">Teletrabajo: Solicitud aprobada</field>
-            <field name="model_id" ref="model_teletrabajo_calendario"/>
+            <field name="model_id" ref="model_berpia_wfh_calendar"/>
             <field name="subject">Tu solicitud de teletrabajo del {{ format_date(object.date) }} ha sido aprobada</field>
             <field name="email_from">{{ user.email_formatted or user.company_id.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
@@ -41,9 +41,9 @@
         </record>
 
         <!-- Template: solicitud rechazada — notifica al empleado con motivo -->
-        <record id="mail_template_teletrabajo_rejected" model="mail.template">
+        <record id="mail_template_wfh_rejected" model="mail.template">
             <field name="name">Teletrabajo: Solicitud rechazada</field>
-            <field name="model_id" ref="model_teletrabajo_calendario"/>
+            <field name="model_id" ref="model_berpia_wfh_calendar"/>
             <field name="subject">Tu solicitud de teletrabajo del {{ format_date(object.date) }} ha sido rechazada</field>
             <field name="email_from">{{ user.email_formatted or user.company_id.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
