@@ -1,10 +1,10 @@
 # Arquitectura y Flujos de Aprobación
 
-Este documento explica los conceptos fundamentales detrás del diseño de Teletrabajo2.
+Este documento explica los conceptos fundamentales detrás del diseño de berpia_wfh.
 
 ## El Concepto de "Cupo Semanal"
 
-A diferencia de otros sistemas de gestión de ausencias, Teletrabajo2 se basa en un límite dinámico de días por semana (`max_telework_days`).
+A diferencia de otros sistemas de gestión de ausencias, berpia_wfh se basa en un límite dinámico de días por semana (`max_wfh_days`).
 
 Cuando se valida la configuración base de un empleado, el sistema ocupa parte de ese cupo con jornadas recurrentes. Sin embargo, el sistema es flexible:
 
@@ -23,7 +23,7 @@ El módulo utiliza la estructura organizativa de Odoo (`hr.employee > parent_id`
 Se ha diseñado un rol híbrido entre "Usuario" y "Administrador" para perfiles de alto nivel o gerencia.
 
 - **Problema**: Los directivos a menudo no tienen un responsable que les apruebe sus propios cambios técnicos en el día a día.
-- **Solución**: El campo `teletrabajo_role` en el usuario permite que este grupo de personas actúe como administradores funcionales sobre sus propios registros, permitiendo la auto-aprobación sin necesidad de otorgarles permisos totales de Administrador de Sistema en Odoo.
+- **Solución**: El campo `wfh_role` en el usuario permite que este grupo de personas actúe como administradores funcionales sobre sus propios registros, permitiendo la auto-aprobación sin necesidad de otorgarles permisos totales de Administrador de Sistema en Odoo.
 
 ## Estados del Calendario
 

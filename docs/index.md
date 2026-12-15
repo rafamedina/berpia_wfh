@@ -1,4 +1,4 @@
-# Documentación del Módulo de Teletrabajo2
+# Documentación del Módulo de berpia_wfh
 
 Bienvenido a la documentación oficial del módulo de Teletrabajo para Odoo 18. Esta documentación está organizada siguiendo el marco Diátaxis para cubrir todas las necesidades de los usuarios.
 
