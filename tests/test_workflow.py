@@ -165,6 +165,25 @@ class TestRequestWorkflow(TeletrabajoCommon):
         self.employee.parent_id = self.role_employee
         self.assertEqual(record.manager_id, self.role_employee)
 
+    def test_calendar_style_by_state(self):
+        """Mismo criterio que Ausencias: aprobado sólido, pendiente rayado, rechazado tachado."""
+        expected = {
+            "draft": (True, False),
+            "requested": (True, False),
+            "approved": (False, False),
+            "rejected": (False, True),
+        }
+        record = self._request()
+        for state, style in expected.items():
+            record.state = state
+            with self.subTest(state=state):
+                self.assertEqual((record.is_hatched, record.is_striked), style)
+
+    def test_calendar_view_loads_style_fields(self):
+        arch = self.Calendar.get_view(view_type="calendar")["arch"]
+        self.assertIn('name="is_hatched"', arch)
+        self.assertIn('name="is_striked"', arch)
+
     def test_computed_helpers(self):
         record = self._request(manual_request_type="extra")
         self.assertEqual(record.name, self.employee.name)
