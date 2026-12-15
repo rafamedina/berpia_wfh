@@ -6,7 +6,7 @@ from odoo.tests import tagged
 from .common import WfhCommon
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "berpia_wfh")
 class TestHrEmployee(WfhCommon):
     def test_hr_officer_creates_employee(self):
         user_hr = self._create_user("tt_hr", self.env.ref("hr.group_hr_user"))

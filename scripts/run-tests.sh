@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ejecuta todos los tests de berpia_wfh en contenedores que se eliminan al terminar.
+# Ejecuta todos los tests de berpia-wfh en contenedores que se eliminan al terminar.
 # Devuelve un código distinto de 0 si algún test falla.
 
 compose() {

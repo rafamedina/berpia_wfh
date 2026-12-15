@@ -1,5 +1,5 @@
 #!/bin/bash
-# Entorno de desarrollo local de berpia_wfh.
+# Entorno de desarrollo local de berpia-wfh.
 #
 #   ./scripts/run-dev.sh           Inicia Odoo con el módulo instalado
 #   ./scripts/run-dev.sh update    Reinicia Odoo y actualiza el módulo

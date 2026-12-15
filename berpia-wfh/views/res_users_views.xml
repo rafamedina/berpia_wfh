@@ -7,7 +7,7 @@
         <field name="inherit_id" ref="base.view_users_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="Teletrabajo-Wavext" groups="berpia_wfh.group_wfh_admin">
+                <page string="Teletrabajo-Wavext" groups="berpia-wfh.group_wfh_admin">
                     <group>
                         <field name="wfh_role"/>
                     </group>

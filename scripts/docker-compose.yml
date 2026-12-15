@@ -1,4 +1,4 @@
-# Entorno de desarrollo: Odoo 18 con el módulo berpia_wfh instalado.
+# Entorno de desarrollo: Odoo 18 con el módulo berpia-wfh instalado.
 #
 #   docker compose -f scripts/docker-compose.yml up -d
 #
@@ -30,10 +30,10 @@ services:
       USER: odoo
       PASSWORD: odoo #pragma: allowlist secret
     volumes:
-      - ../berpia_wfh:/mnt/extra-addons/berpia_wfh:ro
+      - ../berpia-wfh:/mnt/extra-addons/berpia-wfh:ro
       - odoo-data:/var/lib/odoo
     # -i lo instala la primera vez; -u lo actualiza en cada arranque.
-    command: odoo -d odoo -i berpia_wfh -u berpia_wfh --load-language=es_ES
+    command: odoo -d odoo -i berpia-wfh -u berpia-wfh --load-language=es_ES
 
 volumes:
   db-data:

@@ -43,7 +43,7 @@ Instala el módulo en contenedores temporales, ejecuta todos los tests y los eli
 
 ## 📂 Estructura del Proyecto
 
-El módulo de Odoo es la carpeta `berpia_wfh/`, lo único que se despliega en producción:
+El módulo de Odoo es la carpeta `berpia-wfh/`, lo único que se despliega en producción:
 
 - `models/wfh_calendar.py`: campos, cálculos y validaciones de cada día de teletrabajo.
 - `models/wfh_calendar_access.py`: qué puede hacer cada usuario.

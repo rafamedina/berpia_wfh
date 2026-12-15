@@ -6,7 +6,7 @@ from odoo.tests import tagged
 from .common import WfhCommon
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "berpia_wfh")
 class TestMail(WfhCommon, MailCase):
     def _run(self, record, user, action):
         with self.mock_mail_gateway():
@@ -64,7 +64,7 @@ class TestMail(WfhCommon, MailCase):
         self.assertTrue(record.message_ids.filtered(lambda m: "No se ha enviado el aviso" in m.body))
 
     def test_missing_template_does_not_block(self):
-        self.env.ref("berpia_wfh.mail_template_wfh_approved").unlink()
+        self.env.ref("berpia-wfh.mail_template_wfh_approved").unlink()
         record = self._request(state="requested")
         self.assertFalse(self._run(record, self.user_manager, "action_approve"))
         self.assertEqual(record.state, "approved")

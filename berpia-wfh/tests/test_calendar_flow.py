@@ -6,7 +6,7 @@ from odoo.tests import tagged
 from .common import FRIDAY, MONDAY, THURSDAY, TUESDAY, WEDNESDAY, WEEK, WfhCommon
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "berpia_wfh")
 class TestCalendarFlow(WfhCommon):
     def test_full_cycle(self):
         record = self._request().with_user(self.user_employee)
@@ -96,7 +96,7 @@ class TestCalendarFlow(WfhCommon):
             THURSDAY,
             request_type="pattern_change",
             state="requested",
-            day_to_replace_id=self.env.ref("berpia_wfh.weekday_0").id,
+            day_to_replace_id=self.env.ref("berpia-wfh.weekday_0").id,
         )
         record.with_user(self.user_manager).action_approve()
         self.assertEqual(self._days()[:5], [MONDAY, TUESDAY, THURSDAY, TUESDAY + WEEK, THURSDAY + WEEK])

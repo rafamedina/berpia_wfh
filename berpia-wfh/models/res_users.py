@@ -15,7 +15,7 @@ class ResUsers(models.Model):
     def _is_wfh_admin(self):
         """Devuelve True si el usuario tiene rol admin de teletrabajo o pertenece al grupo admin."""
         self.ensure_one()
-        return self.sudo().wfh_role == "admin" or self.has_group("berpia_wfh.group_wfh_admin")
+        return self.sudo().wfh_role == "admin" or self.has_group("berpia-wfh.group_wfh_admin")
 
     def _can_manage_wfh(self, employee):
         """Devuelve True si el usuario resuelve el teletrabajo del empleado: administrador o responsable directo."""

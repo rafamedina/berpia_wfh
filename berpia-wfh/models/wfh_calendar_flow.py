@@ -17,7 +17,7 @@ class BerpiaWfhCalendar(models.Model):
             rec._check_swap_target()
             rec.sudo().state = "requested"
             rec._message_log(body=_("Solicitud de teletrabajo enviada para el día %s.") % rec.date)
-            rec._send_notification_email("berpia_wfh.mail_template_wfh_requested")
+            rec._send_notification_email("berpia-wfh.mail_template_wfh_requested")
 
     def action_approve(self):
         for rec in self:
@@ -30,7 +30,7 @@ class BerpiaWfhCalendar(models.Model):
             rec.sudo().state = "approved"
             if rec.request_type == "pattern_change":
                 rec._apply_pattern_change()
-            rec._send_notification_email("berpia_wfh.mail_template_wfh_approved")
+            rec._send_notification_email("berpia-wfh.mail_template_wfh_approved")
             rec._close_own_activities()
 
     def action_reject(self):
@@ -39,7 +39,7 @@ class BerpiaWfhCalendar(models.Model):
             if not rec.rejection_reason:
                 raise ValidationError(_("Debes indicar un motivo de denegación antes de rechazar la solicitud."))
             rec.sudo().state = "rejected"
-            rec._send_notification_email("berpia_wfh.mail_template_wfh_rejected")
+            rec._send_notification_email("berpia-wfh.mail_template_wfh_rejected")
             rec._close_own_activities()
 
     def _apply_pattern_change(self):

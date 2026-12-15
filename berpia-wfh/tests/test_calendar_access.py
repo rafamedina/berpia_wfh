@@ -6,7 +6,7 @@ from odoo.tests import Form, tagged
 from .common import MONDAY, TUESDAY, WfhCommon
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "berpia_wfh")
 class TestCalendarAccess(WfhCommon):
     def _create_as_employee(self, context=None, **values):
         return (
