@@ -1,51 +1,27 @@
+"""Día de teletrabajo: campos, cálculos y validaciones.
+
+Los permisos están en wfh_calendar_access.py y las acciones en wfh_calendar_flow.py.
+"""
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-from .weekday_utils import CODE_TO_FIELD, get_active_weekday_codes
+from .wfh_weekday import get_active_weekday_codes
 
-# Contenido de la solicitud: el empleado no lo modifica una vez resuelta.
-REQUEST_FIELDS = {
-    "employee_id",
-    "date",
-    "request_type",
-    "manual_request_type",
-    "reason",
-    "day_to_replace_id",
-    "swap_calendar_record_id",
-}
-
-
-class BerpiaWfhWeekday(models.Model):
-    _name = "berpia.wfh.weekday"
-    _description = "Día de la Semana"
-    _order = "code"
-
-    name = fields.Char(string="Día", required=True)
-    code = fields.Char(string="Código", required=True, help="0 para Lunes, 6 para Domingo")
+# Tipos que se pueden solicitar a mano. Los días base solo los genera la configuración.
+MANUAL_REQUEST_TYPES = [
+    ("extra", "Día Extra de Teletrabajo"),
+    ("swap", "Cambio de Día de Teletrabajo"),
+    ("pattern_change", "Cambio de Día Base"),
+]
 
 
 class BerpiaWfhCalendar(models.Model):
     _name = "berpia.wfh.calendar"
     _description = "Teletrabajo Calendario"
     _inherit = ["mail.thread", "mail.activity.mixin"]
-    _rec_name = "name"
 
     name = fields.Char(string="Nombre", compute="_compute_name", store=True)
-
-    @api.depends("employee_id")
-    def _compute_name(self):
-        for rec in self:
-            rec.name = rec.employee_id.name
-
-    @api.depends("date")
-    @api.depends_context("show_date")
-    def _compute_display_name(self):
-        if self.env.context.get("show_date"):
-            for rec in self:
-                rec.display_name = rec.date.strftime("%d/%m/%Y") if rec.date else rec.name
-        else:
-            super()._compute_display_name()
-
     employee_id = fields.Many2one(
         "hr.employee",
         string="Empleado",
@@ -54,29 +30,12 @@ class BerpiaWfhCalendar(models.Model):
         default=lambda self: self.env.user.employee_id,
         tracking=True,
     )
-
-    can_edit_employee_id = fields.Boolean(
-        compute="_compute_can_edit_employee_id",
-        string="Puede cambiar empleado",
+    manager_id = fields.Many2one(
+        "hr.employee",
+        string="Responsable",
+        compute="_compute_manager_id",
+        store=True,
     )
-
-    @api.depends_context("uid")
-    def _compute_can_edit_employee_id(self):
-        is_manager = self.env.user.has_group("berpia_wfh.group_wfh_manager")
-        for rec in self:
-            rec.can_edit_employee_id = is_manager
-
-    display_approve_buttons = fields.Boolean(
-        compute="_compute_display_approve_buttons",
-        string="Mostrar botones de aprobación",
-    )
-
-    @api.depends_context("uid")
-    @api.depends("employee_id.parent_id.user_id", "employee_id.user_id")
-    def _compute_display_approve_buttons(self):
-        for rec in self:
-            rec.display_approve_buttons = self.env.user._can_manage_wfh(rec.employee_id)
-
     date = fields.Date(string="Fecha", required=True, tracking=True)
     state = fields.Selection(
         [
@@ -90,55 +49,21 @@ class BerpiaWfhCalendar(models.Model):
         copy=False,
         tracking=True,
     )
-
-    # Nombres que reconoce la vista calendario de Odoo, con el mismo criterio que Ausencias (hr.leave).
-    is_hatched = fields.Boolean(string="Rayado", compute="_compute_calendar_style")
-    is_striked = fields.Boolean(string="Tachado", compute="_compute_calendar_style")
-
-    @api.depends("state")
-    def _compute_calendar_style(self):
-        for rec in self:
-            rec.is_striked = rec.state == "rejected"
-            rec.is_hatched = rec.state not in ("approved", "rejected")
-
     request_type = fields.Selection(
-        [
-            ("base", "Día Base (Automático)"),
-            ("extra", "Día Extra de Teletrabajo"),
-            ("swap", "Cambio de Día de Teletrabajo"),
-            ("pattern_change", "Cambio de Día Base"),
-        ],
+        [("base", "Día Base (Automático)"), *MANUAL_REQUEST_TYPES],
         string="Tipo de Solicitud",
         default="extra",
         required=True,
         tracking=True,
     )
-
     manual_request_type = fields.Selection(
-        [
-            ("extra", "Día Extra de Teletrabajo"),
-            ("swap", "Cambio de Día de Teletrabajo"),
-            ("pattern_change", "Cambio de Día Base"),
-        ],
+        MANUAL_REQUEST_TYPES,
         string="Tipo de Solicitud Manual",
         compute="_compute_manual_request_type",
         inverse="_inverse_manual_request_type",
-        store=False,
     )
-
-    @api.depends("request_type")
-    def _compute_manual_request_type(self):
-        for rec in self:
-            if rec.request_type in ["extra", "swap", "pattern_change"]:
-                rec.manual_request_type = rec.request_type
-            else:
-                rec.manual_request_type = False
-
-    def _inverse_manual_request_type(self):
-        for rec in self:
-            if rec.manual_request_type:
-                rec.request_type = rec.manual_request_type
-
+    reason = fields.Text(string="Motivo de la solicitud", tracking=True)
+    rejection_reason = fields.Text(string="Motivo de la denegación", tracking=True)
     day_to_replace_id = fields.Many2one(
         "berpia.wfh.weekday",
         string="Día Base a Cambiar",
@@ -146,7 +71,7 @@ class BerpiaWfhCalendar(models.Model):
         help="Para 'Cambio de Día Base', indica qué día de tu patrón semanal quieres cambiar.",
         tracking=True,
     )
-
+    available_weekday_ids = fields.Many2many("berpia.wfh.weekday", compute="_compute_available_weekdays")
     swap_calendar_record_id = fields.Many2one(
         "berpia.wfh.calendar",
         string="Día que quieres cancelar",
@@ -154,165 +79,17 @@ class BerpiaWfhCalendar(models.Model):
         help="Selecciona el día de teletrabajo aprobado que vas a devolver a cambio de la nueva fecha.",
         tracking=True,
     )
-
-    available_weekday_ids = fields.Many2many("berpia.wfh.weekday", compute="_compute_available_weekdays", store=False)
-
-    @api.constrains("request_type", "day_to_replace_id", "employee_id")
-    def _check_replacement_required(self):
-        for rec in self.filtered(lambda r: r.request_type == "pattern_change"):
-            days_selected = get_active_weekday_codes(rec._get_wfh_config())
-            if not days_selected:
-                raise ValidationError(
-                    _(
-                        "No puedes solicitar un Cambio de Día Base porque actualmente tienes 0 días de teletrabajo configurados."
-                    )
-                )
-            if len(days_selected) > 1 and not rec.day_to_replace_id:
-                raise ValidationError(
-                    _("Tienes varios días base configurados. Debes seleccionar cuál de ellos quieres cambiar.")
-                )
-            if rec.day_to_replace_id and rec.day_to_replace_id.code not in days_selected:
-                raise ValidationError(_("El día que quieres cambiar no es uno de tus días base."))
-
-    @api.constrains("request_type", "swap_calendar_record_id", "employee_id")
-    def _check_swap_target(self):
-        # sudo: el día indicado puede ser de otro empleado y no ser legible por el usuario.
-        for rec in self.sudo().filtered(lambda r: r.request_type == "swap"):
-            target = rec.swap_calendar_record_id
-            if target.employee_id != rec.employee_id or target.state != "approved":
-                raise ValidationError(_("Debes seleccionar qué día aprobado del mismo empleado quieres sustituir."))
-
-    def _get_wfh_config(self):
-        """Configuración del empleado; vacía si todavía no tiene."""
-        self.ensure_one()
-        return self.env["berpia.wfh.employee.config"].sudo().search([("employee_id", "=", self.employee_id.id)])
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        records = super().create(vals_list)
-        # Se comprueba el resultado y no los valores: el contexto también puede fijar valores por defecto.
-        records._check_unmanaged_is_pending()
-        return records
-
-    def write(self, vals):
-        self._check_user_write(vals)
-        result = super().write(vals)
-        if "employee_id" in vals:
-            # Permisos y reglas deben cumplirse también con el empleado nuevo.
-            self.check_access("write")
-            self._check_unmanaged_is_pending()
-        return result
-
-    def _filter_unmanaged(self):
-        """Registros cuyo empleado no depende del usuario: solo puede solicitar, no resolver.
-
-        Las acciones validan permisos y escriben con sudo(), por lo que quedan fuera.
-        """
-        if self.env.su:
-            return self.browse()
-        return self.filtered(lambda rec: not self.env.user._can_manage_wfh(rec.employee_id))
-
-    def _check_unmanaged_is_pending(self):
-        if any(rec.state != "draft" or rec.request_type == "base" for rec in self._filter_unmanaged()):
-            raise ValidationError(
-                _("Las solicitudes de teletrabajo se crean en borrador y las aprueba el responsable.")
-            )
-
-    def _check_user_write(self, vals):
-        unmanaged = self._filter_unmanaged()
-        if not unmanaged:
-            return
-        if "state" in vals or vals.get("request_type") == "base":
-            raise ValidationError(_("El estado de una solicitud solo cambia mediante los botones de la ficha."))
-        if REQUEST_FIELDS & vals.keys() and any(rec.state in ("approved", "rejected") for rec in unmanaged):
-            raise ValidationError(_("No puedes modificar una solicitud ya aprobada o rechazada."))
-        if "rejection_reason" in vals:
-            raise ValidationError(_("Solo el responsable puede indicar el motivo de la denegación."))
-
-    @api.ondelete(at_uninstall=False)
-    def _unlink_except_approved(self):
-        if any(rec.state == "approved" for rec in self._filter_unmanaged()):
-            raise ValidationError(_("Solo el responsable puede cancelar un día de teletrabajo aprobado."))
-
-    def _send_notification_email(self, template_xmlid):
-        self.ensure_one()
-        template = self.env.ref(template_xmlid, raise_if_not_found=False)
-        if not template:
-            return
-        addresses = [template._render_field(field, self.ids)[self.id] for field in ("email_from", "email_to")]
-        if not all(addresses):
-            self._message_log(
-                body=_("No se ha enviado el aviso por correo: falta el email del remitente o del destinatario.")
-            )
-            return
-        self.with_context(
-            mail_notify_force_send=True,
-            mail_auto_subscribe_notify=False,
-        ).message_post_with_source(
-            template,
-            subtype_xmlid="mail.mt_comment",
-        )
-
-    def _check_can_process(self):
-        """Solo el responsable directo o un administrador resuelven una solicitud pendiente."""
-        self.ensure_one()
-        self.check_access("write")
-        if not self.env.user._can_manage_wfh(self.employee_id):
-            raise ValidationError(
-                _("No puedes aprobar ni denegar esta solicitud de teletrabajo. Debe hacerlo el responsable directo.")
-            )
-        if self.state != "requested":
-            raise ValidationError(_("Solo se pueden aprobar o denegar solicitudes pendientes."))
-
-    def action_approve(self):
-        for rec in self:
-            rec._check_can_process()
-            # Las condiciones pueden haber cambiado desde que se creó la solicitud.
-            rec._check_swap_target()
-            rec._check_replacement_required()
-            if rec.request_type == "swap":
-                rec.sudo().swap_calendar_record_id.unlink()
-            rec.sudo().state = "approved"
-            if rec.request_type == "pattern_change":
-                rec._process_pattern_change_approval()
-            rec._send_notification_email("berpia_wfh.mail_template_wfh_approved")
-            rec._feedback_activities()
-
-    def _process_pattern_change_approval(self):
-        self.ensure_one()
-        config = self._get_wfh_config()
-        old_code = self.day_to_replace_id.code or get_active_weekday_codes(config)[0]
-        new_code = str(self.date.weekday())
-        config.write({CODE_TO_FIELD[old_code]: False, CODE_TO_FIELD[new_code]: True})
-        config._apply_validation(self.date)
-
-    reason = fields.Text(string="Motivo de la solicitud", tracking=True)
-
-    @api.constrains("reason", "request_type")
-    def _check_reason_required(self):
-        for rec in self:
-            if rec.request_type != "base" and not rec.reason:
-                raise ValidationError(_("El campo 'Motivo de la solicitud' es obligatorio."))
-
-    rejection_reason = fields.Text(string="Motivo de la denegación", tracking=True)
-
-    manager_id = fields.Many2one(
-        "hr.employee",
-        string="Responsable",
-        compute="_compute_manager_id",
-        store=True,
+    can_edit_employee_id = fields.Boolean(
+        string="Puede cambiar empleado",
+        compute="_compute_can_edit_employee_id",
     )
-
-    @api.depends("employee_id.parent_id")
-    def _compute_manager_id(self):
-        for request in self:
-            request.manager_id = request.employee_id.parent_id
-
-    @api.depends("employee_id")
-    def _compute_available_weekdays(self):
-        for rec in self:
-            codes = get_active_weekday_codes(rec._get_wfh_config())
-            rec.available_weekday_ids = self.env["berpia.wfh.weekday"].search([("code", "in", codes)])
+    display_approve_buttons = fields.Boolean(
+        string="Mostrar botones de aprobación",
+        compute="_compute_display_approve_buttons",
+    )
+    # Nombres que reconoce la vista calendario de Odoo, con el mismo criterio que Ausencias (hr.leave).
+    is_hatched = fields.Boolean(string="Rayado", compute="_compute_calendar_style")
+    is_striked = fields.Boolean(string="Tachado", compute="_compute_calendar_style")
 
     _sql_constraints = [
         (
@@ -324,25 +101,96 @@ class BerpiaWfhCalendar(models.Model):
         ),
     ]
 
-    def action_requested(self):
-        for rec in self:
-            rec.check_access("write")
-            if rec.state != "draft":
-                raise ValidationError(_("Solo se pueden enviar solicitudes en borrador."))
-            rec._check_swap_target()
-            rec.sudo().state = "requested"
-            rec._message_log(body=_("Solicitud de teletrabajo enviada para el día %s.") % rec.date)
-            rec._send_notification_email("berpia_wfh.mail_template_wfh_requested")
+    # Cálculos
 
-    def action_reject(self):
+    @api.depends("employee_id")
+    def _compute_name(self):
         for rec in self:
-            rec._check_can_process()
-            if not rec.rejection_reason:
-                raise ValidationError(_("Debes indicar un motivo de denegación antes de rechazar la solicitud."))
-            rec.sudo().state = "rejected"
-            rec._send_notification_email("berpia_wfh.mail_template_wfh_rejected")
-            rec._feedback_activities()
+            rec.name = rec.employee_id.name
 
-    def _feedback_activities(self):
-        activities = self.activity_ids.filtered(lambda a: a.user_id == self.env.user)
-        activities.action_feedback(feedback=_("Procesado por el responsable."))
+    @api.depends("date")
+    @api.depends_context("show_date")
+    def _compute_display_name(self):
+        """Muestra la fecha en lugar del empleado al elegir el día que se cancela en un intercambio."""
+        if self.env.context.get("show_date"):
+            for rec in self:
+                rec.display_name = rec.date.strftime("%d/%m/%Y") if rec.date else rec.name
+        else:
+            super()._compute_display_name()
+
+    @api.depends("employee_id.parent_id")
+    def _compute_manager_id(self):
+        for rec in self:
+            rec.manager_id = rec.employee_id.parent_id
+
+    @api.depends("request_type")
+    def _compute_manual_request_type(self):
+        for rec in self:
+            rec.manual_request_type = rec.request_type if rec.request_type != "base" else False
+
+    def _inverse_manual_request_type(self):
+        for rec in self:
+            if rec.manual_request_type:
+                rec.request_type = rec.manual_request_type
+
+    @api.depends("employee_id")
+    def _compute_available_weekdays(self):
+        for rec in self:
+            codes = get_active_weekday_codes(rec._get_wfh_config())
+            rec.available_weekday_ids = self.env["berpia.wfh.weekday"].search([("code", "in", codes)])
+
+    @api.depends_context("uid")
+    def _compute_can_edit_employee_id(self):
+        self.can_edit_employee_id = self.env.user.has_group("berpia_wfh.group_wfh_manager")
+
+    @api.depends_context("uid")
+    @api.depends("employee_id.parent_id.user_id", "employee_id.user_id")
+    def _compute_display_approve_buttons(self):
+        for rec in self:
+            rec.display_approve_buttons = self.env.user._can_manage_wfh(rec.employee_id)
+
+    @api.depends("state")
+    def _compute_calendar_style(self):
+        for rec in self:
+            rec.is_striked = rec.state == "rejected"
+            rec.is_hatched = rec.state not in ("approved", "rejected")
+
+    # Validaciones
+
+    @api.constrains("reason", "request_type")
+    def _check_reason_required(self):
+        for rec in self:
+            if rec.request_type != "base" and not rec.reason:
+                raise ValidationError(_("El campo 'Motivo de la solicitud' es obligatorio."))
+
+    @api.constrains("request_type", "day_to_replace_id", "employee_id")
+    def _check_replacement_required(self):
+        for rec in self.filtered(lambda r: r.request_type == "pattern_change"):
+            active_codes = get_active_weekday_codes(rec._get_wfh_config())
+            if not active_codes:
+                raise ValidationError(
+                    _(
+                        "No puedes solicitar un Cambio de Día Base porque actualmente tienes 0 días de teletrabajo configurados."
+                    )
+                )
+            if len(active_codes) > 1 and not rec.day_to_replace_id:
+                raise ValidationError(
+                    _("Tienes varios días base configurados. Debes seleccionar cuál de ellos quieres cambiar.")
+                )
+            if rec.day_to_replace_id and rec.day_to_replace_id.code not in active_codes:
+                raise ValidationError(_("El día que quieres cambiar no es uno de tus días base."))
+
+    @api.constrains("request_type", "swap_calendar_record_id", "employee_id")
+    def _check_swap_target(self):
+        # sudo: el día indicado puede ser de otro empleado y no ser legible por el usuario.
+        for rec in self.sudo().filtered(lambda r: r.request_type == "swap"):
+            target = rec.swap_calendar_record_id
+            if target.employee_id != rec.employee_id or target.state != "approved":
+                raise ValidationError(_("Debes seleccionar qué día aprobado del mismo empleado quieres sustituir."))
+
+    # Utilidades
+
+    def _get_wfh_config(self):
+        """Configuración del empleado; vacía si todavía no tiene."""
+        self.ensure_one()
+        return self.env["berpia.wfh.employee.config"].sudo().search([("employee_id", "=", self.employee_id.id)])

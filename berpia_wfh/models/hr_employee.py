@@ -1,3 +1,5 @@
+"""Empleado: contador, accesos a su teletrabajo y creación automática de su configuración."""
+
 from odoo import _, api, fields, models
 
 
