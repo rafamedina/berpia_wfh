@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Grupos de seguridad del módulo: Responsable y Administrador. -->
 <odoo>
     <data noupdate="0">
         <!-- Categoría del Módulo -->

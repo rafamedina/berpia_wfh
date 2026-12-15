@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ficha del usuario: pestaña para asignar el rol de administrador de teletrabajo. -->
 <odoo>
     <record id="view_users_form_wfh" model="ir.ui.view">
         <field name="name">res.users.form.wfh</field>

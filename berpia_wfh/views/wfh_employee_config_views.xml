@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Configuración de teletrabajo por empleado: vistas lista y formulario, y acción del equipo. -->
 <odoo>
-    <!-- Vista List mejorada para Managers -->
-    <record id="wfh_employee_config_view_tree" model="ir.ui.view">
-        <field name="name">berpia.wfh.employee.config.view.tree</field>
+    <!-- Vista lista -->
+    <record id="view_wfh_employee_config_list" model="ir.ui.view">
+        <field name="name">berpia.wfh.employee.config.list</field>
         <field name="model">berpia.wfh.employee.config</field>
         <field name="arch" type="xml">
             <list string="Configuración de Teletrabajo">
@@ -18,9 +19,9 @@
         </field>
     </record>
 
-    <!-- Vista Form -->
-    <record id="wfh_employee_config_view_form" model="ir.ui.view">
-        <field name="name">berpia.wfh.employee.config.view.form</field>
+    <!-- Vista formulario -->
+    <record id="view_wfh_employee_config_form" model="ir.ui.view">
+        <field name="name">berpia.wfh.employee.config.form</field>
         <field name="model">berpia.wfh.employee.config</field>
         <field name="arch" type="xml">
             <form string="Configuración de Teletrabajo">
@@ -34,17 +35,17 @@
                 </header>
                 <sheet>
                     <group>
-                        <group name="info_empleado" string="Empleado">
+                        <group name="employee_info" string="Empleado">
                             <field name="employee_id" readonly="1"/>
                             <field name="user_id" invisible="1"/>
                             <field name="can_edit_wfh_limit" invisible="1"/>
                             <field name="can_edit_wfh_days" invisible="1"/>
                         </group>
-                        <group name="limites" string="Límites">
+                        <group name="limits" string="Límites">
                             <field name="max_wfh_days" readonly="not can_edit_wfh_limit"/>
                         </group>
                     </group>
-                    <group name="dias_base" string="Días Base de Teletrabajo">
+                    <group name="base_days" string="Días Base de Teletrabajo">
                         <group>
                             <field name="wfh_mon" readonly="not can_edit_wfh_days"/>
                             <field name="wfh_tue" readonly="not can_edit_wfh_days"/>
@@ -69,7 +70,7 @@
         </field>
     </record>
 
-    <!-- Acción: Configuraciones del Equipo -->
+    <!-- Acción "Configuraciones del Equipo" -->
     <record id="action_wfh_config_team" model="ir.actions.act_window">
         <field name="name">Configuraciones del Equipo</field>
         <field name="res_model">berpia.wfh.employee.config</field>
@@ -80,5 +81,4 @@
             </p>
         </field>
     </record>
-
 </odoo>
