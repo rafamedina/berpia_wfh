@@ -1,4 +1,7 @@
-"""Flujo de una solicitud de teletrabajo: enviar, aprobar, denegar y avisar por correo."""
+"""Flujo de una solicitud de teletrabajo: enviar, aprobar y denegar.
+
+Los avisos por correo de cada paso están en wfh_calendar_mail.py.
+"""
 
 from odoo import _, models
 from odoo.exceptions import ValidationError
@@ -50,26 +53,6 @@ class BerpiaWfhCalendar(models.Model):
         new_code = str(self.date.weekday())
         config.write({WEEKDAY_FIELDS[old_code]: False, WEEKDAY_FIELDS[new_code]: True})
         config._apply_validation(self.date)
-
-    def _send_notification_email(self, template_xmlid):
-        """Envía el aviso; si falta una dirección lo anota en la ficha, sin bloquear la acción."""
-        self.ensure_one()
-        template = self.env.ref(template_xmlid, raise_if_not_found=False)
-        if not template:
-            return
-        addresses = [template._render_field(field, self.ids)[self.id] for field in ("email_from", "email_to")]
-        if not all(addresses):
-            self._message_log(
-                body=_("No se ha enviado el aviso por correo: falta el email del remitente o del destinatario.")
-            )
-            return
-        self.with_context(
-            mail_notify_force_send=True,
-            mail_auto_subscribe_notify=False,
-        ).message_post_with_source(
-            template,
-            subtype_xmlid="mail.mt_comment",
-        )
 
     def _close_own_activities(self):
         activities = self.activity_ids.filtered(lambda activity: activity.user_id == self.env.user)

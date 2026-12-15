@@ -1,6 +1,7 @@
 """Día de teletrabajo: campos, cálculos y validaciones.
 
-Los permisos están en wfh_calendar_access.py y las acciones en wfh_calendar_flow.py.
+Los permisos están en wfh_calendar_access.py, las acciones en wfh_calendar_flow.py
+y los avisos por correo en wfh_calendar_mail.py.
 """
 
 from odoo import _, api, fields, models
