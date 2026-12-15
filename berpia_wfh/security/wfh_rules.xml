@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Reglas de registro: qué registros ve y modifica cada usuario.
-     Los permisos por modelo están en ir.model.access.csv, que no admite comentarios. -->
+     Los permisos por modelo están en wfh_access.xml. -->
 <odoo>
     <data noupdate="0">
         <!-- Usuario interno: puede gestionar sus propios registros y los de sus subordinados -->
@@ -15,7 +15,7 @@
             <field name="perm_unlink" eval="True"/>
         </record>
 
-        <!-- Administrador: acceso total sin restricciones -->
+        <!-- Administrador: todos los registros de sus compañías activas -->
         <record id="rule_wfh_calendar_admin" model="ir.rule">
             <field name="name">Calendario Teletrabajo: Administrador</field>
             <field name="model_id" ref="model_berpia_wfh_calendar"/>
@@ -51,7 +51,7 @@
             <field name="perm_unlink" eval="True"/>
         </record>
 
-        <!-- Admin ve todas las configuraciones -->
+        <!-- Administrador: todas las configuraciones de sus compañías activas -->
         <record id="rule_config_admin" model="ir.rule">
             <field name="name">Teletrabajo Config: Admin</field>
             <field name="model_id" ref="model_berpia_wfh_employee_config"/>

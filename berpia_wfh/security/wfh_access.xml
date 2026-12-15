@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Permisos por modelo: qué grupos pueden leer, modificar, crear y borrar en cada uno.
+     Los registros concretos que alcanza cada usuario se limitan en wfh_rules.xml. -->
+<odoo>
+    <!-- Días de teletrabajo -->
+    <record id="access_wfh_calendar_user" model="ir.model.access">
+        <field name="name">wfh_calendar_user</field>
+        <field name="model_id" ref="model_berpia_wfh_calendar"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="access_wfh_calendar_manager" model="ir.model.access">
+        <field name="name">wfh_calendar_manager</field>
+        <field name="model_id" ref="model_berpia_wfh_calendar"/>
+        <field name="group_id" ref="group_wfh_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="access_wfh_calendar_admin" model="ir.model.access">
+        <field name="name">wfh_calendar_admin</field>
+        <field name="model_id" ref="model_berpia_wfh_calendar"/>
+        <field name="group_id" ref="group_wfh_admin"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Días de la semana: solo los modifica el administrador -->
+    <record id="access_wfh_weekday_user" model="ir.model.access">
+        <field name="name">wfh_weekday_user</field>
+        <field name="model_id" ref="model_berpia_wfh_weekday"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_wfh_weekday_manager" model="ir.model.access">
+        <field name="name">wfh_weekday_manager</field>
+        <field name="model_id" ref="model_berpia_wfh_weekday"/>
+        <field name="group_id" ref="group_wfh_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_wfh_weekday_admin" model="ir.model.access">
+        <field name="name">wfh_weekday_admin</field>
+        <field name="model_id" ref="model_berpia_wfh_weekday"/>
+        <field name="group_id" ref="group_wfh_admin"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Configuración por empleado: el usuario interno no la crea ni la borra -->
+    <record id="access_wfh_config_user" model="ir.model.access">
+        <field name="name">wfh_config_user</field>
+        <field name="model_id" ref="model_berpia_wfh_employee_config"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_wfh_config_manager" model="ir.model.access">
+        <field name="name">wfh_config_manager</field>
+        <field name="model_id" ref="model_berpia_wfh_employee_config"/>
+        <field name="group_id" ref="group_wfh_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="access_wfh_config_admin" model="ir.model.access">
+        <field name="name">wfh_config_admin</field>
+        <field name="model_id" ref="model_berpia_wfh_employee_config"/>
+        <field name="group_id" ref="group_wfh_admin"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

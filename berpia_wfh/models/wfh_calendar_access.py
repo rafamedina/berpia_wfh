@@ -1,7 +1,7 @@
 """Permisos sobre los días de teletrabajo: qué puede crear, modificar, resolver y borrar cada usuario.
 
 El responsable directo y el administrador tienen control completo. El empleado solo solicita.
-Las acciones de wfh_calendar_flow.py validan permisos y escriben con sudo(), por lo que no pasan por aquí.
+Las acciones de wfh_calendar_flow.py comprueban _check_can_process y escriben con sudo(), sin estos límites.
 """
 
 from odoo import _, api, models
