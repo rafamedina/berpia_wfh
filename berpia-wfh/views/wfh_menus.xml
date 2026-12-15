@@ -32,4 +32,12 @@
               action="action_wfh_config_team"
               sequence="10"
               groups="base.group_user"/>
+
+    <!-- Solo para quien puede guardar cambios. Ese grupo edita todas las plantillas de Odoo: no se da por defecto. -->
+    <menuitem id="menu_wfh_mail_templates"
+              name="Plantillas de Correo"
+              parent="menu_wfh_config_root"
+              action="action_wfh_mail_templates"
+              sequence="20"
+              groups="mail.group_mail_template_editor"/>
 </odoo>

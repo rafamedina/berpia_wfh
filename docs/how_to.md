@@ -38,3 +38,17 @@ Si tienes asignado el rol "Administrador" en tu ficha de usuario (Settings > Use
 1. **Auto-aprobación**: Puedes hacer clic en **Aceptar** en tus propias solicitudes de calendario.
 2. **Auto-validación**: Puedes validar tu propia configuración base sin esperar a un gerente.
 3. **Alcance**: El rol solo afecta a tus registros y a los de tu equipo. Para gestionar toda la empresa hace falta el grupo **Teletrabajo / Administrador**.
+
+## Cómo editar los correos
+
+Hay tres plantillas: solicitud enviada, aprobada y rechazada. Se puede cambiar el asunto, el texto, el remitente y el destinatario.
+
+1. Ve a **Teletrabajo > Gestión de Mi Equipo > Plantillas de Correo**.
+2. Abre la plantilla, haz los cambios y guarda.
+
+- **Quién puede hacerlo**: los administradores de Odoo y los usuarios del grupo **Mail Template Editor**. Ese grupo permite editar todas las plantillas de Odoo, no solo las de teletrabajo.
+- **Actualizaciones**: al actualizar el módulo se conservan tus cambios.
+- **Volver al original**: usa el botón de restaurar de la propia plantilla.
+- **Si una plantilla tiene un error**: al enviar el aviso se restaura la original, el correo sale igualmente y se avisa a los administradores de teletrabajo y a quien la editó. El texto editado se pierde.
+
+La cabecera y la firma son comunes a los tres correos y están en `data/mail_layout_data.xml`. Para que los correos salgan hace falta un servidor de correo saliente configurado en Odoo.

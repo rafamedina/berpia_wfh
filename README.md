@@ -47,7 +47,8 @@ El módulo de Odoo es la carpeta `berpia-wfh/`, lo único que se despliega en pr
 
 - `models/wfh_calendar.py`: campos, cálculos y validaciones de cada día de teletrabajo.
 - `models/wfh_calendar_access.py`: qué puede hacer cada usuario.
-- `models/wfh_calendar_flow.py`: enviar, aprobar, denegar y avisar por correo.
+- `models/wfh_calendar_flow.py`: enviar, aprobar y denegar.
+- `models/wfh_calendar_mail.py`: avisos por correo y restauración de plantillas rotas.
 - `models/wfh_employee_config.py`: máximo semanal y días base de cada empleado.
 - `models/wfh_weekday.py`: días de la semana.
 - `models/hr_employee.py`, `models/res_users.py`: extensiones de Odoo.
