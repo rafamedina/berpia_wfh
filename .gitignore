@@ -1,3 +1,4 @@
 .gemini/
 __pycache__/
 .gemini_security
+.env
