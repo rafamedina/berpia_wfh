@@ -25,7 +25,7 @@ Este proyecto incluye un entorno pre-configurado con Docker.
 ./scripts/run-dev.sh start
 ```
 
-El sistema estará disponible en `http://localhost:8073`.
+El sistema estará disponible en `http://localhost:8069`.
 
 ### Comandos útiles
 
