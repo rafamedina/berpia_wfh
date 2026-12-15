@@ -1,9 +1,12 @@
+from collections import Counter
 from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 from .weekday_utils import WEEKDAY_FIELDS, get_active_weekday_codes
+
+WEEKDAY_NAMES = [field for field, _code in WEEKDAY_FIELDS]
 
 
 class TeletrabajoEmpleadoConfig(models.Model):
@@ -73,176 +76,117 @@ class TeletrabajoEmpleadoConfig(models.Model):
     ]
 
     @api.depends_context("uid")
-    @api.depends("employee_id", "employee_id.parent_id.user_id", "user_id")
+    @api.depends("employee_id.parent_id.user_id", "user_id")
     def _compute_can_edit_telework_limit(self):
         for rec in self:
-            is_admin = self.env.user._is_teletrabajo_admin()
-            is_subordinate = rec.employee_id.parent_id.user_id == self.env.user
-            rec.can_edit_telework_limit = is_admin or is_subordinate
+            rec.can_edit_telework_limit = self.env.user._can_manage_telework(rec.employee_id)
 
     @api.depends_context("uid")
-    @api.depends("employee_id", "employee_id.parent_id.user_id", "user_id")
+    @api.depends("employee_id.parent_id.user_id", "user_id")
     def _compute_can_edit_telework_days(self):
         for rec in self:
-            is_admin = self.env.user._is_teletrabajo_admin()
             is_own = rec.user_id == self.env.user
-            is_subordinate = rec.employee_id.parent_id.user_id == self.env.user
-            rec.can_edit_telework_days = is_admin or is_own or is_subordinate
+            rec.can_edit_telework_days = is_own or self.env.user._can_manage_telework(rec.employee_id)
+
+    @api.model
+    def _create_default(self, employees):
+        """Crea la configuración inicial sin depender de los permisos ni del contexto de quien llama."""
+        return self.sudo().with_context({}).create([{"employee_id": employee.id} for employee in employees])
 
     def write(self, vals):
-        weekday_fields = [
-            "telework_mon",
-            "telework_tue",
-            "telework_wed",
-            "telework_thu",
-            "telework_fri",
-            "telework_sat",
-            "telework_sun",
-        ]
+        if not self.env.su:
+            self._check_user_write(vals)
+        if "telework_state" not in vals and not vals.keys().isdisjoint(["max_telework_days", *WEEKDAY_NAMES]):
+            vals = {**vals, "telework_state": "draft"}
+        return super().write(vals)
 
+    def _check_user_write(self, vals):
+        """Limita lo que un usuario puede modificar; la validación escribe con sudo() y no pasa por aquí."""
+        if "telework_state" in vals or "employee_id" in vals:
+            raise ValidationError(_("El empleado y el estado de la configuración no se pueden modificar directamente."))
         for rec in self:
-            is_teletrabajo_admin = self.env.user._is_teletrabajo_admin()
-            is_own = rec.user_id == self.env.user
-            is_subordinate = rec.employee_id.parent_id.user_id == self.env.user
+            if "max_telework_days" in vals and not rec.can_edit_telework_limit:
+                raise ValidationError(
+                    _("Solo un responsable puede modificar el número máximo de días de teletrabajo de %s.")
+                    % rec.employee_id.name
+                )
+            if not vals.keys().isdisjoint(WEEKDAY_NAMES) and not rec.can_edit_telework_days:
+                raise ValidationError(
+                    _("No puedes modificar los días base de teletrabajo de %s.") % rec.employee_id.name
+                )
 
-            if "max_telework_days" in vals:
-                if not (is_teletrabajo_admin or is_subordinate):
-                    raise ValidationError(
-                        _("Solo un responsable puede modificar el número máximo de días de teletrabajo de %s.")
-                        % rec.employee_id.name
-                    )
-
-            if any(field in vals for field in weekday_fields):
-                if not (is_teletrabajo_admin or is_own or is_subordinate):
-                    raise ValidationError(
-                        _("No puedes modificar los días base de teletrabajo de %s.") % rec.employee_id.name
-                    )
-
-        all_telework_fields = ["max_telework_days"] + weekday_fields
-        if any(field in vals for field in all_telework_fields) and "telework_state" not in vals:
-            vals["telework_state"] = "draft"
-
-        return super(TeletrabajoEmpleadoConfig, self).write(vals)
-
-    def action_validate_telework(self, start_date_override=False):
+    def action_validate_telework(self):
         self.ensure_one()
-        is_admin = self.env.user._is_teletrabajo_admin()
-        is_subordinate = self.employee_id.parent_id.user_id == self.env.user
-        if not (is_admin or is_subordinate or self.env.su):
+        self.check_access("write")
+        if not self.env.user._can_manage_telework(self.employee_id):
             raise ValidationError(
                 _("Solo el responsable directo puede validar la configuración de teletrabajo de %s.")
                 % self.employee_id.name
             )
-
-        self.telework_state = "validated"
-        start_date = start_date_override or fields.Date.today()
-        end_date = start_date + timedelta(days=365)
-
-        self._clear_future_base_records(start_date)
-
-        active_days = [int(code) for code in get_active_weekday_codes(self)]
-        if not active_days:
-            return True
-
-        exception_counts = self._load_exception_counts(start_date, end_date)
-        self._generate_base_records(start_date, end_date, active_days, exception_counts)
+        self._apply_validation(fields.Date.context_today(self))
         return True
 
-    def _clear_future_base_records(self, start_date):
+    def _apply_validation(self, start_date):
+        """Marca la configuración como validada y ajusta los días base de un año desde start_date."""
         self.ensure_one()
-        self.env["teletrabajo.calendario"].search(
+        self.sudo().telework_state = "validated"
+        self._sync_base_records(start_date, start_date + timedelta(days=365))
+
+    def _sync_base_records(self, start_date, end_date):
+        """Crea los días base que faltan y elimina los que sobran.
+
+        Los que no cambian se conservan, para no romper los intercambios pendientes que los referencian.
+        """
+        self.ensure_one()
+        Calendar = self.env["teletrabajo.calendario"].sudo()
+        # Desde el lunes: los días ya transcurridos de la semana también consumen cupo.
+        records = Calendar.search(
             [
                 ("employee_id", "=", self.employee_id.id),
-                ("date", ">=", start_date),
-                ("request_type", "=", "base"),
-                ("state", "not in", ["rejected"]),
+                ("date", ">=", start_date - timedelta(days=start_date.weekday())),
             ]
-        ).unlink()
+        )
+        base_records = records.filtered(
+            lambda r: r.request_type == "base" and r.state == "approved" and r.date >= start_date
+        )
+        other_records = records - base_records
+        base_dates = self._get_base_dates(start_date, end_date, other_records)
+        missing_dates = base_dates - set(base_records.mapped("date"))
 
-    def _load_exception_counts(self, start_date, end_date):
-        self.ensure_one()
-        exceptions = self.env["teletrabajo.calendario"].search(
+        base_records.filtered(lambda r: r.date not in base_dates).unlink()
+        # Creados directamente como aprobados: no emiten notificación de correo (diseño intencional).
+        Calendar.with_context(mail_create_nosubscribe=True).create(
             [
-                ("employee_id", "=", self.employee_id.id),
-                ("date", ">=", start_date),
-                ("date", "<=", end_date),
-                # Los registros 'base' nunca deben contarse como excepciones.
-                ("request_type", "in", ("extra", "swap", "pattern_change")),
-                ("state", "=", "approved"),
+                {"employee_id": self.employee_id.id, "date": day, "state": "approved", "request_type": "base"}
+                for day in sorted(missing_dates)
             ]
         )
-        counts = {}
-        for ex in exceptions:
-            isoweek = ex.date.isocalendar()[:2]
-            counts[isoweek] = counts.get(isoweek, 0) + 1
-        return counts
 
-    def _generate_base_records(self, start_date, end_date, active_days, exception_counts):
+    def _get_base_dates(self, start_date, end_date, other_records):
+        """Fechas que deben ser día base, respetando el cupo semanal y las fechas ya ocupadas."""
         self.ensure_one()
-        existing_dates = set(
-            self.env["teletrabajo.calendario"]
-            .search(
-                [
-                    ("employee_id", "=", self.employee_id.id),
-                    ("date", ">=", start_date),
-                    ("date", "<=", end_date),
-                ]
-            )
-            .mapped("date")
-        )
+        active_codes = get_active_weekday_codes(self)
+        occupied = set(other_records.mapped("date"))
+        used = Counter(rec.date.isocalendar()[:2] for rec in other_records if rec.state == "approved")
+        base_dates = set()
+        for offset in range((end_date - start_date).days + 1):
+            day = start_date + timedelta(days=offset)
+            week = day.isocalendar()[:2]
+            if str(day.weekday()) in active_codes and day not in occupied and used[week] < self.max_telework_days:
+                base_dates.add(day)
+                used[week] += 1
+        return base_dates
 
-        vals_list = []
-        current = start_date
-        while current <= end_date:
-            if current.weekday() in active_days:
-                isoweek = current.isocalendar()[:2]
-                if exception_counts.get(isoweek, 0) < self.max_telework_days:
-                    if current not in existing_dates:
-                        vals_list.append(
-                            {
-                                "employee_id": self.employee_id.id,
-                                "date": current,
-                                "state": "approved",
-                                "request_type": "base",
-                            }
-                        )
-                        exception_counts[isoweek] = exception_counts.get(isoweek, 0) + 1
-            current += timedelta(days=1)
-
-        if vals_list:
-            # Registros base: creados directamente como 'approved' sin pasar por action_approve,
-            # por tanto NO emiten notificación de correo (diseño intencional).
-            self.env["teletrabajo.calendario"].with_context(
-                mail_notify_force_send=False,
-                mail_auto_subscribe_notify=False,
-                mail_create_nosubscribe=True,
-            ).create(vals_list)
-
-    @api.constrains(
-        "max_telework_days",
-        "telework_mon",
-        "telework_tue",
-        "telework_wed",
-        "telework_thu",
-        "telework_fri",
-        "telework_sat",
-        "telework_sun",
-    )
+    @api.constrains("max_telework_days", *WEEKDAY_NAMES)
     def _check_telework_days_count(self):
         for rec in self:
             if rec.max_telework_days < 0:
                 raise ValidationError(_("El número máximo de días de teletrabajo no puede ser negativo."))
-
-            count = sum(1 for field, _ in WEEKDAY_FIELDS if rec[field])
+            count = len(get_active_weekday_codes(rec))
             if count > rec.max_telework_days:
-                if rec.max_telework_days == 1:
-                    raise ValidationError(
-                        _(
-                            "El empleado %s solo tiene permitido 1 día de teletrabajo. Por favor, selecciona solo un día base."
-                        )
-                        % rec.employee_id.name
-                    )
                 raise ValidationError(
-                    _("No puedes seleccionar %s días base porque el máximo permitido para %s es %s.")
-                    % (count, rec.employee_id.name, rec.max_telework_days)
+                    _(
+                        "No puedes seleccionar %(count)s días base porque el máximo permitido para %(employee)s es %(limit)s."
+                    )
+                    % {"count": count, "employee": rec.employee_id.name, "limit": rec.max_telework_days}
                 )

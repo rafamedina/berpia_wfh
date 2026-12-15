@@ -28,10 +28,9 @@ class TeletrabajoEmployeeMixin(models.AbstractModel):
 
     def action_view_telework_config(self):
         self.ensure_one()
-        Config = self.env["teletrabajo.empleado.config"].sudo()
-        config = Config.search([("employee_id", "=", self.id)], limit=1)
-        if not config:
-            config = Config.create({"employee_id": self.id})
+        Config = self.env["teletrabajo.empleado.config"]
+        config = Config.sudo().search([("employee_id", "=", self.id)]) or Config._create_default(self)
+        config.with_env(self.env).check_access("read")
         return {
             "type": "ir.actions.act_window",
             "name": _("Configuración de Teletrabajo"),
@@ -49,8 +48,7 @@ class HrEmployee(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         employees = super().create(vals_list)
-        for employee in employees:
-            self.env["teletrabajo.empleado.config"].create({"employee_id": employee.id})
+        self.env["teletrabajo.empleado.config"]._create_default(employees)
         return employees
 
 

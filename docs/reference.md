@@ -12,7 +12,10 @@ Registra cada jornada de teletrabajo (base, excepción o intercambio).
 - `request_type`: `base` (recurrente), `extra` (puntual), `swap` (intercambio de día), `pattern_change` (cambio de día base).
 - `state`: `draft` (borrador), `requested` (solicitado), `approved` (aprobado), `rejected` (rechazado).
 - `reason`: Motivo obligatorio para excepciones y swaps.
-- `swap_date_id`: Relación al día base que se compensa en un swap.
+- `swap_calendar_record_id`: Día aprobado del mismo empleado que se cancela en un swap.
+- `day_to_replace_id`: Día base que se sustituye en un `pattern_change`.
+
+`state` solo cambia mediante las acciones (`action_requested`, `action_approve`, `action_reject`). El contenido de la solicitud solo es editable en borrador.
 
 ### `teletrabajo.empleado.config`
 
@@ -30,14 +33,15 @@ Configuración maestra por empleado.
 
 ### Grupos de Odoo
 
-1. **Usuario (`group_teletrabajo_user`)**: Puede ver y crear sus propios registros.
-2. **Responsable (`group_teletrabajo_manager`)**: Puede ver y aprobar registros de sus subordinados (HR Hierarchy).
-3. **Administrador (`group_teletrabajo_admin`)**: Acceso total a todos los registros y configuraciones.
+1. **Usuario interno (`base.group_user`)**: Ve y crea sus propios registros. Si es responsable directo en RRHH, también ve, aprueba y deniega los de sus subordinados.
+2. **Responsable (`group_teletrabajo_manager`)**: Además, puede elegir el empleado al crear una solicitud en su equipo.
+3. **Administrador (`group_teletrabajo_admin`)**: Acceso a todos los registros y configuraciones de sus compañías activas.
 
 ### Reglas de Registro (Record Rules)
 
-- `calendario_user_rule`: `['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]`
-- `config_user_rule`: Filtra configuraciones por usuario actual o subordinados directos.
+- `rule_teletrabajo_calendario_hierarchy`: `['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]`
+- `rule_config_user_hierarchy`: Filtra configuraciones por usuario actual o subordinados directos. Solo el administrador crea o elimina configuraciones a mano.
+- `rule_teletrabajo_calendario_company` y `rule_config_company`: Limitan a todos los usuarios a sus compañías activas.
 
 ## Helper Methods
 
@@ -46,7 +50,11 @@ Configuración maestra por empleado.
 Método en `res.users` que centraliza la lógica de permisos:
 
 ```python
-return self.teletrabajo_role == "admin" or self.has_group("Teletrabajo2.group_teletrabajo_admin")
+return self.sudo().teletrabajo_role == "admin" or self.has_group("Teletrabajo2.group_teletrabajo_admin")
 ```
 
-Este método permite que el rol funcional y el grupo técnico compartan privilegios de aprobación.
+Este método permite que el rol funcional y el grupo técnico compartan privilegios de aprobación. El rol no amplía los registros visibles: eso solo lo hace el grupo.
+
+### `_can_manage_telework(employee)`
+
+Método en `res.users`. Devuelve `True` para administradores y para el responsable directo del empleado, nunca para el propio empleado.

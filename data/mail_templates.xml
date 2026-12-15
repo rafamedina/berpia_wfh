@@ -7,7 +7,7 @@
             <field name="name">Teletrabajo: Nueva solicitud pendiente</field>
             <field name="model_id" ref="model_teletrabajo_calendario"/>
             <field name="subject">Nueva solicitud de teletrabajo de {{ object.employee_id.name }}</field>
-            <field name="email_from">{{ (object.employee_id.work_email or user.email_formatted) }}</field>
+            <field name="email_from">{{ object.employee_id.work_email or user.email_formatted or user.company_id.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.parent_id.user_id.email_formatted or '' }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html">
@@ -28,8 +28,8 @@
         <record id="mail_template_teletrabajo_approved" model="mail.template">
             <field name="name">Teletrabajo: Solicitud aprobada</field>
             <field name="model_id" ref="model_teletrabajo_calendario"/>
-            <field name="subject">Tu solicitud de teletrabajo del <t t-out="format_date(object.date)"/> ha sido aprobada</field>
-            <field name="email_from">{{ user.email_formatted }}</field>
+            <field name="subject">Tu solicitud de teletrabajo del {{ format_date(object.date) }} ha sido aprobada</field>
+            <field name="email_from">{{ user.email_formatted or user.company_id.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html">
@@ -44,8 +44,8 @@
         <record id="mail_template_teletrabajo_rejected" model="mail.template">
             <field name="name">Teletrabajo: Solicitud rechazada</field>
             <field name="model_id" ref="model_teletrabajo_calendario"/>
-            <field name="subject">Tu solicitud de teletrabajo del <t t-out="format_date(object.date)"/> ha sido rechazada</field>
-            <field name="email_from">{{ user.email_formatted }}</field>
+            <field name="subject">Tu solicitud de teletrabajo del {{ format_date(object.date) }} ha sido rechazada</field>
+            <field name="email_from">{{ user.email_formatted or user.company_id.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html">

@@ -44,9 +44,9 @@
             <form string="Teletrabajo">
                 <header>
                     <button name="action_requested" string="Solicitar Aprobación" type="object" class="oe_highlight" invisible="state != 'draft'"/>
-                    <button name="action_approve" string="Aceptar" type="object" class="btn-success" invisible="state != 'requested' or not display_approve_buttons" groups="Teletrabajo2.group_teletrabajo_manager"/>
-                    <button name="action_reject" string="Denegar" type="object" class="btn-danger" invisible="state != 'requested' or not display_approve_buttons" groups="Teletrabajo2.group_teletrabajo_manager"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved,rejected"/>
+                    <button name="action_approve" string="Aceptar" type="object" class="btn-success" invisible="state != 'requested' or not display_approve_buttons"/>
+                    <button name="action_reject" string="Denegar" type="object" class="btn-danger" invisible="state != 'requested' or not display_approve_buttons"/>
+                    <field name="state" widget="statusbar" readonly="1" statusbar_visible="draft,requested,approved,rejected"/>
                 </header>
                 <sheet>
                     <group>
@@ -57,7 +57,7 @@
                                    readonly="state != 'draft' or not can_edit_employee_id"/>
                             <field name="manager_id"/>
                             <field name="request_type" readonly="1" invisible="state == 'draft'"/>
-                            <field name="manual_request_type" required="state == 'draft'" invisible="state != 'draft'"/>
+                            <field name="manual_request_type" string="Tipo de Solicitud" required="state == 'draft'" invisible="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="date" string="Nueva Fecha (Día libre)" readonly="state != 'draft'"/>
@@ -104,7 +104,6 @@
         <field name="res_model">teletrabajo.calendario</field>
         <field name="view_mode">calendar,list,form</field>
         <field name="domain">[('employee_id.user_id', '=', uid)]</field>
-        <field name="context">{'search_default_employee_id': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Crea una nueva solicitud de teletrabajo.
