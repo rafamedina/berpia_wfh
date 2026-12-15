@@ -1,13 +1,13 @@
-from datetime import timedelta
+"""Permisos sobre los días de teletrabajo, probados con usuarios reales."""
 
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form, tagged
 
-from .common import MONDAY, WfhCommon
+from .common import MONDAY, TUESDAY, WfhCommon
 
 
 @tagged("post_install", "-at_install")
-class TestCalendarSecurity(WfhCommon):
+class TestCalendarAccess(WfhCommon):
     def _create_as_employee(self, context=None, **values):
         return (
             self.Calendar.with_user(self.user_employee)
@@ -43,9 +43,9 @@ class TestCalendarSecurity(WfhCommon):
             record = self.Calendar.with_user(user).create(
                 {"employee_id": self.employee.id, "date": MONDAY, "reason": "Motivo", "state": "approved"}
             )
-            record.write({"date": MONDAY + timedelta(days=1)})
+            record.write({"date": TUESDAY})
             record.write({"state": "draft"})
-            self.assertEqual((record.state, record.date), ("draft", MONDAY + timedelta(days=1)))
+            self.assertEqual((record.state, record.date), ("draft", TUESDAY))
             record.unlink()
 
     def test_manager_cannot_take_approved_day_from_team(self):
@@ -60,7 +60,7 @@ class TestCalendarSecurity(WfhCommon):
     def test_employee_cannot_edit_resolved_request(self):
         for state in ("approved", "rejected"):
             record = self._request(state=state)
-            for values in ({"date": MONDAY + timedelta(days=1)}, {"reason": "Otro"}, {"request_type": "swap"}):
+            for values in ({"date": TUESDAY}, {"reason": "Otro"}, {"request_type": "swap"}):
                 with self.subTest(state=state, values=values), self.assertRaises(ValidationError):
                     record.with_user(self.user_employee).write(values)
             record.unlink()
@@ -68,7 +68,7 @@ class TestCalendarSecurity(WfhCommon):
     def test_employee_edits_unresolved_request(self):
         for state in ("draft", "requested"):
             record = self._request(state=state).with_user(self.user_employee)
-            record.write({"date": MONDAY + timedelta(days=1), "reason": "Otro"})
+            record.write({"date": TUESDAY, "reason": "Otro"})
             self.assertEqual((record.state, record.reason), (state, "Otro"))
             record.unlink()
 
@@ -121,7 +121,7 @@ class TestCalendarSecurity(WfhCommon):
                 with self.subTest(user=user.login, action=action), self.assertRaises(AccessError):
                     getattr(record.with_user(user), action)()
         with self.assertRaises(AccessError):
-            self._request(MONDAY + timedelta(days=1)).with_user(self.user_coworker).action_requested()
+            self._request(TUESDAY).with_user(self.user_coworker).action_requested()
 
     def test_direct_manager_sees_buttons_without_group(self):
         record = self._request(state="requested").with_user(self.user_manager)
@@ -158,118 +158,32 @@ class TestCalendarSecurity(WfhCommon):
         self.assertTrue(self.Calendar.with_user(admin).with_context(**allowed).search([("id", "=", record.id)]))
         self.assertTrue(self.Config.with_user(admin).with_context(**allowed).search([("id", "=", config.id)]))
 
-
-@tagged("post_install", "-at_install")
-class TestConfigSecurity(WfhCommon):
-    def test_employee_cannot_validate(self):
-        config = self.config.with_user(self.user_employee)
-        with self.assertRaises(ValidationError):
-            config.action_validate_wfh()
-        with self.assertRaises(ValidationError):
-            config.write({"wfh_state": "validated"})
-        with self.assertRaises(ValidationError):
-            config.write({"wfh_tue": True, "wfh_state": "validated"})
-
-    def test_employee_change_requires_new_validation(self):
-        self.config.wfh_state = "validated"
-        self.config.with_user(self.user_employee).write({"wfh_mon": False, "wfh_fri": True})
-        self.assertEqual(self.config.wfh_state, "draft")
-
-    def test_employee_cannot_raise_limit(self):
-        with self.assertRaises(ValidationError):
-            self.config.with_user(self.user_employee).write({"max_wfh_days": 7})
-
-    def test_config_cannot_be_moved_to_other_employee(self):
-        target = self.env["hr.employee"].create({"name": "Sin config"})
-        self._config(target).unlink()
-        with self.assertRaises(ValidationError):
-            self.config.with_user(self.user_employee).write({"employee_id": target.id})
-
-    def test_admin_can_change_config_employee(self):
-        target = self.env["hr.employee"].create({"name": "Sin config"})
-        self._config(target).unlink()
-        self.config.with_user(self.user_admin).write({"employee_id": target.id})
-        self.assertEqual(self.config.employee_id, target)
-
-    def test_manager_group_handles_team_configs_but_not_own(self):
-        self.user_manager.groups_id += self.env.ref("berpia_wfh.group_wfh_manager")
-        Config = self.Config.with_user(self.user_manager)
-        self.config.with_user(self.user_manager).unlink()
-        self.assertTrue(Config.create({"employee_id": self.employee.id, "max_wfh_days": 1}))
-        own = self._config(self.manager)
-        with self.assertRaises(AccessError):
-            own.with_user(self.user_manager).unlink()
-        own.unlink()
-        with self.assertRaises(AccessError):
-            Config.create({"employee_id": self.manager.id, "max_wfh_days": 7})
-
-    def test_employee_cannot_create_or_delete_configs(self):
-        with self.assertRaises(AccessError):
-            self.config.with_user(self.user_employee).unlink()
-        self.config.unlink()
-        with self.assertRaises(AccessError):
-            self.Config.with_user(self.user_employee).create({"employee_id": self.employee.id, "max_wfh_days": 7})
-
-    def test_outsiders_cannot_validate(self):
-        for user in (self.user_coworker, self.user_role):
-            with self.subTest(user=user.login), self.assertRaises(AccessError):
-                self.config.with_user(user).action_validate_wfh()
-
-    def test_edit_flags(self):
-        expected = {
-            self.user_employee: (False, True),
-            self.user_manager: (True, True),
-            self.user_admin: (True, True),
-        }
-        for user, flags in expected.items():
-            config = self.config.with_user(user)
-            with self.subTest(user=user.login):
-                self.assertEqual((config.can_edit_wfh_limit, config.can_edit_wfh_days), flags)
-
-    def test_days_locked_for_non_managers(self):
-        """Quien lee la ficha sin ser dueño, responsable ni administrador no la edita."""
-        reader = self._create_user("tt_reader")
-        self.env["ir.rule"].create(
-            {
-                "name": "Lectura ampliada",
-                "model_id": self.env["ir.model"]._get_id("berpia.wfh.employee.config"),
-                "domain_force": "[(1, '=', 1)]",
-                "groups": [(4, self.env.ref("base.group_user").id)],
-            }
+    def test_visibility(self):
+        """El empleado ve lo suyo, el responsable lo suyo y lo de su equipo, y el administrador todo."""
+        own, coworker, manager, outsider = (
+            self._request(employee=employee)
+            for employee in (self.employee, self.coworker, self.manager, self.role_employee)
         )
-        with self.assertRaises(ValidationError):
-            self.config.with_user(reader).write({"wfh_tue": True})
+        everything = own + coworker + manager + outsider
+        expected = {
+            self.user_employee: own,
+            self.user_manager: own + coworker + manager,
+            self.user_role: outsider,
+            self.user_admin: everything,
+        }
+        for user, records in expected.items():
+            with self.subTest(user=user.login):
+                visible = self.Calendar.with_user(user).search([("id", "in", everything.ids)])
+                self.assertEqual(visible, records)
 
-    def test_manager_edits_from_form(self):
-        with Form(self.config.with_user(self.user_manager)) as form:
-            form.max_wfh_days = 3
-        self.assertEqual(self.config.max_wfh_days, 3)
-
-
-@tagged("post_install", "-at_install")
-class TestEmployeeConfigCreation(WfhCommon):
-    def test_hr_officer_creates_employee(self):
-        user_hr = self._create_user("tt_hr", self.env.ref("hr.group_hr_user"))
-        employee = self.env["hr.employee"].with_user(user_hr).create({"name": "Nuevo"})
-        self.assertTrue(self._config(employee))
-
-    def test_config_button_opens_own_config(self):
-        for record in (self.employee, self.env["hr.employee.public"].browse(self.employee.id)):
-            action = record.with_user(self.user_employee).action_view_wfh_config()
-            self.assertEqual(action["res_id"], self.config.id)
-
-    def test_config_button_recreates_missing_config_with_safe_defaults(self):
-        self.config.unlink()
-        public = self.env["hr.employee.public"].browse(self.employee.id).with_user(self.user_employee)
-        public.with_context(
-            default_max_wfh_days=7, default_wfh_state="validated"
-        ).action_view_wfh_config()
-        config = self._config(self.employee)
-        self.assertEqual((config.max_wfh_days, config.wfh_state), (0, "draft"))
-
-    def test_config_button_denied_for_other_employee(self):
-        self.config.unlink()
-        public = self.env["hr.employee.public"].browse(self.employee.id)
+    def test_cannot_touch_other_employee(self):
         with self.assertRaises(AccessError):
-            public.with_user(self.user_coworker).action_view_wfh_config()
-        self.assertFalse(self._config(self.employee))
+            self._create_as_employee(employee_id=self.coworker.id)
+        with self.assertRaises(AccessError):
+            self._request(employee=self.coworker).with_user(self.user_employee).write({"reason": "Otro"})
+
+    def test_role_admin_approves_own_request(self):
+        record = self._request(employee=self.role_employee, state="requested").with_user(self.user_role)
+        self.assertTrue(record.display_approve_buttons)
+        record.action_approve()
+        self.assertEqual(record.state, "approved")
