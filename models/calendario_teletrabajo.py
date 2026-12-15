@@ -91,6 +91,16 @@ class TeletrabajoCalendario(models.Model):
         tracking=True,
     )
 
+    # Nombres que reconoce la vista calendario de Odoo, con el mismo criterio que Ausencias (hr.leave).
+    is_hatched = fields.Boolean(string="Rayado", compute="_compute_calendar_style")
+    is_striked = fields.Boolean(string="Tachado", compute="_compute_calendar_style")
+
+    @api.depends("state")
+    def _compute_calendar_style(self):
+        for rec in self:
+            rec.is_striked = rec.state == "rejected"
+            rec.is_hatched = rec.state not in ("approved", "rejected")
+
     request_type = fields.Selection(
         [
             ("base", "Día Base (Automático)"),
