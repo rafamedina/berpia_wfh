@@ -7,7 +7,7 @@ from odoo.tests import Form, tagged
 from .common import MONDAY, TUESDAY, WEDNESDAY, WEEK, WfhCommon
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "berpia_wfh")
 class TestEmployeeConfig(WfhCommon):
     def test_limits(self):
         with self.assertRaises(ValidationError):
@@ -54,7 +54,7 @@ class TestEmployeeConfig(WfhCommon):
         self.assertEqual(self._days()[:2], [MONDAY, TUESDAY])
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "berpia_wfh")
 class TestEmployeeConfigAccess(WfhCommon):
     def test_employee_cannot_validate(self):
         config = self.config.with_user(self.user_employee)
@@ -87,7 +87,7 @@ class TestEmployeeConfigAccess(WfhCommon):
         self.assertEqual(self.config.employee_id, target)
 
     def test_manager_group_handles_team_configs_but_not_own(self):
-        self.user_manager.groups_id += self.env.ref("berpia_wfh.group_wfh_manager")
+        self.user_manager.groups_id += self.env.ref("berpia-wfh.group_wfh_manager")
         Config = self.Config.with_user(self.user_manager)
         self.config.with_user(self.user_manager).unlink()
         self.assertTrue(Config.create({"employee_id": self.employee.id, "max_wfh_days": 1}))

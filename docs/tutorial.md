@@ -1,4 +1,4 @@
-# Tutorial: Primeros pasos con berpia_wfh
+# Tutorial: Primeros pasos con berpia-wfh
 
 Este tutorial te guiará a través de la configuración inicial del sistema de teletrabajo para un nuevo empleado. Al finalizar, el empleado tendrá su calendario de teletrabajo generado para el próximo año.
 
@@ -9,7 +9,7 @@ Este tutorial te guiará a través de la configuración inicial del sistema de t
 
 ## Requisitos previos
 
-- El módulo `berpia_wfh` debe estar instalado.
+- El módulo `berpia-wfh` debe estar instalado.
 - Los empleados deben tener un usuario de Odoo vinculado y un responsable asignado en su ficha de empleado.
 
 ## Paso 1: Establecer los límites semanales

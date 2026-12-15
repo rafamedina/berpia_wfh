@@ -1,4 +1,4 @@
-# Especificación Técnica: berpia_wfh
+# Especificación Técnica: berpia-wfh
 
 Este documento detalla la estructura de datos, seguridad y métodos técnicos del módulo.
 
@@ -50,7 +50,7 @@ Configuración maestra por empleado.
 Método en `res.users` que centraliza la lógica de permisos:
 
 ```python
-return self.sudo().wfh_role == "admin" or self.has_group("berpia_wfh.group_wfh_admin")
+return self.sudo().wfh_role == "admin" or self.has_group("berpia-wfh.group_wfh_admin")
 ```
 
 Este método permite que el rol funcional y el grupo técnico compartan privilegios de aprobación. El rol no amplía los registros visibles: eso solo lo hace el grupo.
