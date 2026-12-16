@@ -1,10 +1,10 @@
 # Arquitectura y Flujos de Aprobación
 
-Este documento explica los conceptos fundamentales detrás del diseño de berpia-wfh.
+Este documento explica los conceptos fundamentales detrás del diseño de berpia_wfh.
 
 ## El Concepto de "Cupo Semanal"
 
-A diferencia de otros sistemas de gestión de ausencias, berpia-wfh se basa en un límite dinámico de días por semana (`max_wfh_days`).
+A diferencia de otros sistemas de gestión de ausencias, berpia_wfh se basa en un límite dinámico de días por semana (`max_wfh_days`).
 
 Cuando se valida la configuración base de un empleado, el sistema ocupa parte de ese cupo con jornadas recurrentes. Sin embargo, el sistema es flexible:
 

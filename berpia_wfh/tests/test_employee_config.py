@@ -87,7 +87,7 @@ class TestEmployeeConfigAccess(WfhCommon):
         self.assertEqual(self.config.employee_id, target)
 
     def test_manager_group_handles_team_configs_but_not_own(self):
-        self.user_manager.groups_id += self.env.ref("berpia-wfh.group_wfh_manager")
+        self.user_manager.groups_id += self.env.ref("berpia_wfh.group_wfh_manager")
         Config = self.Config.with_user(self.user_manager)
         self.config.with_user(self.user_manager).unlink()
         self.assertTrue(Config.create({"employee_id": self.employee.id, "max_wfh_days": 1}))

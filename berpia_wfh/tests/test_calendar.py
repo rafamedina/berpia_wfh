@@ -36,7 +36,7 @@ class TestCalendar(WfhCommon):
 
     def test_pattern_change_validations(self):
         with self.assertRaises(ValidationError):  # martes no es día base
-            self._request(request_type="pattern_change", day_to_replace_id=self.env.ref("berpia-wfh.weekday_1").id)
+            self._request(request_type="pattern_change", day_to_replace_id=self.env.ref("berpia_wfh.weekday_1").id)
         self.config.write({"wfh_tue": True})
         with self.assertRaises(ValidationError):  # hay varios y no se indica cuál
             self._request(request_type="pattern_change")
@@ -85,7 +85,7 @@ class TestCalendar(WfhCommon):
         self.assertEqual(record.with_context(show_date=True).display_name, MONDAY.strftime("%d/%m/%Y"))
         self.assertEqual(self.Calendar.new({}).with_context(show_date=True).display_name, False)
         self.assertEqual(record.manual_request_type, "extra")
-        self.assertEqual(record.available_weekday_ids, self.env.ref("berpia-wfh.weekday_0"))
+        self.assertEqual(record.available_weekday_ids, self.env.ref("berpia_wfh.weekday_0"))
         self.assertFalse(record.with_user(self.user_manager).can_edit_employee_id)
         self.assertTrue(record.with_user(self.user_admin).can_edit_employee_id)
         base = self._request(TUESDAY, request_type="base", reason=False)

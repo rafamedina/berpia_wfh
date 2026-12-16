@@ -1,8 +1,8 @@
-# Entorno efímero para los tests de berpia-wfh: no guarda datos ni publica puertos.
+# Entorno efímero para los tests de berpia_wfh: no guarda datos ni publica puertos.
 #
 # Uso: ./scripts/run-tests.sh
 
-name: berpia-wfh-test
+name: berpia_wfh-test
 
 services:
   db:
@@ -23,6 +23,5 @@ services:
       USER: odoo
       PASSWORD: odoo #pragma: allowlist secret
     volumes:
-      - ../berpia-wfh:/mnt/extra-addons/berpia-wfh:ro
-    # Las etiquetas de tests no admiten guiones: las clases llevan la etiqueta berpia_wfh.
-    command: odoo -d test -i berpia-wfh --test-tags=berpia_wfh --stop-after-init --no-http --max-cron-threads=0
+      - ../berpia_wfh:/mnt/extra-addons/berpia_wfh:ro
+    command: odoo -d test -i berpia_wfh --test-tags=berpia_wfh --stop-after-init --no-http --max-cron-threads=0

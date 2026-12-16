@@ -12,7 +12,7 @@
             <field name="email_from">{{ object.employee_id.company_id.email_formatted or user.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.parent_id.user_id.email_formatted or '' }}</field>
             <field name="auto_delete" eval="True"/>
-            <field name="email_layout_xmlid">berpia-wfh.wfh_mail_layout</field>
+            <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
             <field name="body_html" type="html">
                 <div style="margin:0px;padding:0px;font-size:14px;">
                     <p>Hola <t t-out="object.employee_id.parent_id.name or ''"/>,</p>
@@ -36,7 +36,7 @@
             <field name="email_from">{{ object.employee_id.company_id.email_formatted or user.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
             <field name="auto_delete" eval="True"/>
-            <field name="email_layout_xmlid">berpia-wfh.wfh_mail_layout</field>
+            <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
             <field name="body_html" type="html">
                 <div style="margin:0px;padding:0px;font-size:14px;">
                     <p>Hola <t t-out="object.employee_id.name or ''"/>,</p>
@@ -54,7 +54,7 @@
             <field name="email_from">{{ object.employee_id.company_id.email_formatted or user.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
             <field name="auto_delete" eval="True"/>
-            <field name="email_layout_xmlid">berpia-wfh.wfh_mail_layout</field>
+            <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
             <field name="body_html" type="html">
                 <div style="margin:0px;padding:0px;font-size:14px;">
                     <p>Hola <t t-out="object.employee_id.name or ''"/>,</p>

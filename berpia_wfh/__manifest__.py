@@ -1,6 +1,6 @@
 # Manifiesto: nombre, dependencias y archivos de datos, en el orden en que se cargan.
 {
-    "name": "berpia-wfh",
+    "name": "berpia_wfh",
     "version": "18.0.1.0.0",
     "summary": "Gestión de días de teletrabajo por empleado",
     "author": "Wavext",

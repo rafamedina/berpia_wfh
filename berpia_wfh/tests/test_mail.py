@@ -15,7 +15,7 @@ class TestMail(WfhCommon, MailCase):
         super().setUpClass()
         cls.env.company.email = "empresa@test.example"
         cls.user_editor = cls._create_user("tt_editor", cls.env.ref("mail.group_mail_template_editor"))
-        cls.template = cls.env.ref("berpia-wfh.mail_template_wfh_approved")
+        cls.template = cls.env.ref("berpia_wfh.mail_template_wfh_approved")
 
     def _run(self, record, user, action):
         with self.mock_mail_gateway():
@@ -76,16 +76,16 @@ class TestMail(WfhCommon, MailCase):
     def test_updates_keep_edited_templates(self):
         for name in ("requested", "approved", "rejected"):
             data = self.env["ir.model.data"].search(
-                [("module", "=", "berpia-wfh"), ("name", "=", f"mail_template_wfh_{name}")]
+                [("module", "=", "berpia_wfh"), ("name", "=", f"mail_template_wfh_{name}")]
             )
             self.assertTrue(data.noupdate, name)
 
     def test_only_template_editors_see_the_menu(self):
-        action = self.env.ref("berpia-wfh.action_wfh_mail_templates")
+        action = self.env.ref("berpia_wfh.action_wfh_mail_templates")
         templates = self.env["mail.template"].with_user(self.user_editor).search(safe_eval(action.domain))
         self.assertEqual(len(templates), 3)
         self.assertIn(self.template, templates)
-        menu = self.env.ref("berpia-wfh.menu_wfh_mail_templates")
+        menu = self.env.ref("berpia_wfh.menu_wfh_mail_templates")
         self.assertIn(menu.id, menu.with_user(self.user_editor)._visible_menu_ids())
         for user in (self.user_admin, self.user_employee):
             self.assertNotIn(menu.id, menu.with_user(user)._visible_menu_ids())
@@ -109,7 +109,7 @@ class TestMail(WfhCommon, MailCase):
             with (
                 self.subTest(field=field),
                 mute_logger(
-                    "odoo.addons.mail.models.mail_render_mixin", "odoo.addons.berpia-wfh.models.wfh_calendar_mail"
+                    "odoo.addons.mail.models.mail_render_mixin", "odoo.addons.berpia_wfh.models.wfh_calendar_mail"
                 ),
             ):
                 self.template.with_user(self.user_editor).write({field: value})
@@ -141,7 +141,7 @@ class TestMail(WfhCommon, MailCase):
         self.assertTrue(record.message_ids.filtered(lambda m: "No se ha enviado el aviso" in m.body))
 
     def test_missing_template_does_not_block(self):
-        self.env.ref("berpia-wfh.mail_template_wfh_approved").unlink()
+        self.env.ref("berpia_wfh.mail_template_wfh_approved").unlink()
         record = self._request(state="requested")
         self.assertFalse(self._run(record, self.user_manager, "action_approve"))
         self.assertEqual(record.state, "approved")

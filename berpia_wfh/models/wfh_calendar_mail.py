@@ -48,7 +48,7 @@ class BerpiaWfhCalendar(models.Model):
 
     def _notify_template_restored(self, template, editor, error):
         """Avisa a los administradores de teletrabajo y a quien editó la plantilla."""
-        users = self.env.ref("berpia-wfh.group_wfh_admin").sudo().users | editor
+        users = self.env.ref("berpia_wfh.group_wfh_admin").sudo().users | editor
         body = Markup("<p>%s</p><p><code>%s</code></p>") % (
             _(
                 "La plantilla «%s» tenía un error y se ha restaurado la original para poder enviar el aviso. "

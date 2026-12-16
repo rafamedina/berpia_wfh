@@ -16,7 +16,7 @@ class WfhCommon(TransactionCase):
         super().setUpClass()
         cls.Calendar = cls.env["berpia.wfh.calendar"]
         cls.Config = cls.env["berpia.wfh.employee.config"]
-        cls.group_admin = cls.env.ref("berpia-wfh.group_wfh_admin")
+        cls.group_admin = cls.env.ref("berpia_wfh.group_wfh_admin")
 
         # El responsable no tiene el grupo "Responsable": le basta la jerarquía de RRHH.
         cls.user_manager = cls._create_user("tt_manager")

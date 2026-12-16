@@ -142,7 +142,7 @@ class BerpiaWfhCalendar(models.Model):
 
     @api.depends_context("uid")
     def _compute_can_edit_employee_id(self):
-        self.can_edit_employee_id = self.env.user.has_group("berpia-wfh.group_wfh_manager")
+        self.can_edit_employee_id = self.env.user.has_group("berpia_wfh.group_wfh_manager")
 
     @api.depends_context("uid")
     @api.depends("employee_id.parent_id.user_id", "employee_id.user_id")

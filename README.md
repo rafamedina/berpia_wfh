@@ -1,4 +1,4 @@
-# berpia-wfh
+# berpia_wfh
 
 Módulo de Odoo 18 para gestionar el teletrabajo de los empleados.
 
@@ -39,11 +39,11 @@ Para que salgan los correos, configura un servidor de correo saliente en Odoo.
 
 ## Instalarlo en producción
 
-Copia la carpeta `berpia-wfh/` en la carpeta de addons de tu Odoo e instala el módulo desde **Aplicaciones**. El resto del repositorio no hace falta.
+Copia la carpeta `berpia_wfh/` en la carpeta de addons de tu Odoo e instala el módulo desde **Aplicaciones**. El resto del repositorio no hace falta.
 
 ## Qué hay en cada carpeta
 
-- `berpia-wfh/`: el módulo.
+- `berpia_wfh/`: el módulo.
 - `scripts/`: Docker y los comandos de arriba.
 - `docs/`: documentación.
 
