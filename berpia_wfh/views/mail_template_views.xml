@@ -2,7 +2,7 @@
 <!-- Acción que abre las plantillas de correo de teletrabajo, para editarlas sin pasar por los ajustes técnicos. -->
 <odoo>
     <record id="action_wfh_mail_templates" model="ir.actions.act_window">
-        <field name="name">Email Templates</field>
+        <field name="name">Email templates</field>
         <field name="res_model">mail.template</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('model', '=', 'berpia.wfh.calendar')]</field>

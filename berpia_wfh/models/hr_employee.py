@@ -14,7 +14,7 @@ class BerpiaWfhEmployeeMixin(models.AbstractModel):
 
     wfh_count = fields.Integer(
         compute="_compute_wfh_count",
-        string="Remote Work Records",
+        string="Remote work records",
     )
 
     def _compute_wfh_count(self):
@@ -27,7 +27,7 @@ class BerpiaWfhEmployeeMixin(models.AbstractModel):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Remote Work Calendar"),
+            "name": _("Remote work calendar"),
             "res_model": "berpia.wfh.calendar",
             "view_mode": "calendar,list,form",
             "domain": [("employee_id", "=", self.id)],
@@ -44,7 +44,7 @@ class BerpiaWfhEmployeeMixin(models.AbstractModel):
         config.with_env(self.env).check_access("read")
         return {
             "type": "ir.actions.act_window",
-            "name": _("Remote Work Configuration"),
+            "name": _("Remote work configuration"),
             "res_model": "berpia.wfh.employee.config",
             "view_mode": "form",
             "res_id": config.id,

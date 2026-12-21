@@ -24,7 +24,7 @@ _logger = logging.getLogger(__name__)
 
 class BerpiaWfhEmployeeConfig(models.Model):
     _name = "berpia.wfh.employee.config"
-    _description = "Employee Remote Work Configuration"
+    _description = "Employee remote work configuration"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _rec_name = "employee_id"
 
@@ -47,30 +47,30 @@ class BerpiaWfhEmployeeConfig(models.Model):
         "res.users",
         related="employee_id.parent_id.user_id",
         store=True,
-        string="Manager User",
+        string="Manager user",
         readonly=True,
     )
     wfh_state = fields.Selection(
-        [("draft", "Pending Validation"), ("validated", "Validated")],
-        string="Remote Work Configuration Status",
+        [("draft", "Pending validation"), ("validated", "Validated")],
+        string="Remote work configuration status",
         default="draft",
         tracking=True,
     )
     max_wfh_days = fields.Integer(
-        string="Maximum Remote Work Days",
+        string="Maximum remote work days",
         default=0,
         help="Maximum number of remote work days allowed per week.",
     )
     can_edit_wfh_limit = fields.Boolean(
         compute="_compute_can_edit_wfh_limit",
-        string="Can Edit Remote Work Limit",
+        string="Can edit remote work limit",
     )
     can_edit_wfh_days = fields.Boolean(
         compute="_compute_can_edit_wfh_days",
-        string="Can Edit Remote Work Base Days",
+        string="Can edit remote work base days",
     )
     wfh_generated_until = fields.Date(
-        string="Base Days Generated Until",
+        string="Base days generated until",
         readonly=True,
         copy=False,
         help="Last date for which base days have been generated. They are extended "

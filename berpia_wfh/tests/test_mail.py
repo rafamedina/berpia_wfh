@@ -70,7 +70,7 @@ class TestMail(WfhCommon, MailCase):
 
     def test_layout(self):
         mails = self._run(self._request(), self.user_employee, "action_requested")
-        self.assertTrue(mails.subject.startswith("[Remote Work] "))
+        self.assertTrue(mails.subject.startswith("[Remote work] "))
         self.assertIn("Kind regards", mails.body_html)
         self.assertIn(self.env.company.name, mails.body_html)
         self.assertIn("View in Berpia", mails.body_html)
@@ -221,7 +221,7 @@ class TestMailLanguage(WfhCommon, MailCase):
         self.assertTrue(mails.subject.startswith("[Teletrabajo] "), mails.subject)
         self.assertIn("Ver en Berpia", mails.body_html)
         mails = self._run(record, self.user_manager, "action_approve")
-        self.assertTrue(mails.subject.startswith("[Remote Work] "), mails.subject)
+        self.assertTrue(mails.subject.startswith("[Remote work] "), mails.subject)
         self.assertIn("has been approved", mails.subject)
         self.assertIn("View in Berpia", mails.body_html)
 
@@ -229,7 +229,7 @@ class TestMailLanguage(WfhCommon, MailCase):
         self._langs("en_US", "es_ES")
         record = self._request(rejection_reason="No procede")
         mails = self._run(record, self.user_employee, "action_requested")
-        self.assertTrue(mails.subject.startswith("[Remote Work] "), mails.subject)
+        self.assertTrue(mails.subject.startswith("[Remote work] "), mails.subject)
         mails = self._run(record, self.user_manager, "action_reject")
         self.assertTrue(mails.subject.startswith("[Teletrabajo] "), mails.subject)
         self.assertIn("rechazada", mails.subject)

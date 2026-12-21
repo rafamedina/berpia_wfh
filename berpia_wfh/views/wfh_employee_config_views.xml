@@ -6,9 +6,9 @@
         <field name="name">berpia.wfh.employee.config.list</field>
         <field name="model">berpia.wfh.employee.config</field>
         <field name="arch" type="xml">
-            <list string="Remote Work Configuration">
+            <list string="Remote work configuration">
                 <field name="employee_id" />
-                <field name="max_wfh_days" string="Weekly Max" />
+                <field name="max_wfh_days" string="Weekly max" />
                 <field name="wfh_mon" string="Mon" />
                 <field name="wfh_tue" string="Tue" />
                 <field name="wfh_wed" string="Wed" />
@@ -29,11 +29,11 @@
         <field name="name">berpia.wfh.employee.config.form</field>
         <field name="model">berpia.wfh.employee.config</field>
         <field name="arch" type="xml">
-            <form string="Remote Work Configuration">
+            <form string="Remote work configuration">
                 <header>
                     <button
                         name="action_validate_wfh"
-                        string="Validate Configuration"
+                        string="Validate configuration"
                         type="object"
                         class="oe_highlight"
                         invisible="wfh_state == 'validated'"
@@ -58,7 +58,7 @@
                             />
                         </group>
                     </group>
-                    <group name="base_days" string="Remote Work Base Days">
+                    <group name="base_days" string="Remote work base days">
                         <group>
                             <field name="wfh_mon" readonly="not can_edit_wfh_days" />
                             <field name="wfh_tue" readonly="not can_edit_wfh_days" />
@@ -75,7 +75,7 @@
                         * When the configuration is validated, remote work records for the next 12 months will be generated automatically, and they are extended every 6 months. Base days that fall on a public holiday are not generated: they must be requested manually.
                     </p>
                     <p class="text-warning" invisible="wfh_state == 'draft'">
-                        * Any change to the base days or the limit will return the configuration to 'Pending Validation' and require a new validation.
+                        * Any change to the base days or the limit will return the configuration to 'Pending validation' and require a new validation.
                     </p>
                 </sheet>
                 <chatter />
@@ -85,7 +85,7 @@
 
     <!-- Acción "Configuraciones del Equipo" -->
     <record id="action_wfh_config_team" model="ir.actions.act_window">
-        <field name="name">Team Configurations</field>
+        <field name="name">Team configurations</field>
         <field name="res_model">berpia.wfh.employee.config</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">

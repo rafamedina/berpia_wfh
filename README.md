@@ -35,9 +35,9 @@ http://localhost:8025 (Mailpit).
 ## Primeros pasos
 
 1. En la app **Empleados**, asigna a cada empleado un usuario y un responsable.
-2. En la ficha del empleado, pulsa **Config Teletrabajo**.
+2. En la ficha del empleado, pulsa **Config teletrabajo**.
 3. Indica el máximo de días por semana y marca sus días fijos.
-4. Pulsa **Validar Configuración**. Se crean los días de los próximos 12 meses, salvo
+4. Pulsa **Validar configuración**. Se crean los días de los próximos 12 meses, salvo
    los que caen en festivo, y se amplían solos cada 6 meses.
 
 En producción, para que salgan los correos, configura un servidor de correo saliente en

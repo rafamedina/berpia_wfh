@@ -11,15 +11,15 @@ from .wfh_weekday import get_active_weekday_codes
 
 # Tipos que se pueden solicitar a mano. Los días base solo los genera la configuración.
 MANUAL_REQUEST_TYPES = [
-    ("extra", "Extra Remote Work Day"),
-    ("swap", "Remote Work Day Swap"),
-    ("pattern_change", "Base Day Change"),
+    ("extra", "Extra remote work day"),
+    ("swap", "Remote work day swap"),
+    ("pattern_change", "Base day change"),
 ]
 
 
 class BerpiaWfhCalendar(models.Model):
     _name = "berpia.wfh.calendar"
-    _description = "Remote Work Calendar"
+    _description = "Remote work calendar"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 
     name = fields.Char(compute="_compute_name", store=True)
@@ -51,50 +51,54 @@ class BerpiaWfhCalendar(models.Model):
         tracking=True,
     )
     request_type = fields.Selection(
-        [("base", "Base Day (Automatic)"), *MANUAL_REQUEST_TYPES],
+        [("base", "Base day (automatic)"), *MANUAL_REQUEST_TYPES],
+        string="Request type",
         default="extra",
         required=True,
         tracking=True,
     )
     manual_request_type = fields.Selection(
         MANUAL_REQUEST_TYPES,
+        string="Manual request type",
         compute="_compute_manual_request_type",
         inverse="_inverse_manual_request_type",
     )
-    reason = fields.Text(string="Request Reason", tracking=True)
-    rejection_reason = fields.Text(tracking=True)
+    reason = fields.Text(string="Request reason", tracking=True)
+    rejection_reason = fields.Text(string="Rejection reason", tracking=True)
     day_to_replace_id = fields.Many2one(
         "berpia.wfh.weekday",
-        string="Base Day to Change",
+        string="Base day to change",
         ondelete="restrict",
-        help="For 'Base Day Change', indicate which day of your weekly pattern you "
+        help="For 'Base day change', indicate which day of your weekly pattern you "
         "want to change.",
         tracking=True,
     )
     available_weekday_ids = fields.Many2many(
-        "berpia.wfh.weekday", compute="_compute_available_weekdays"
+        "berpia.wfh.weekday",
+        string="Available weekdays",
+        compute="_compute_available_weekdays",
     )
     swap_calendar_record_id = fields.Many2one(
         "berpia.wfh.calendar",
-        string="Day to Cancel",
+        string="Day to cancel",
         ondelete="set null",
         help="Select the approved remote work day you will give up in exchange for "
         "the new date.",
         tracking=True,
     )
     can_edit_employee_id = fields.Boolean(
-        string="Can Change Employee",
+        string="Can change employee",
         compute="_compute_can_edit_employee_id",
     )
     display_approve_buttons = fields.Boolean(
-        string="Show Approval Buttons",
+        string="Show approval buttons",
         compute="_compute_display_approve_buttons",
     )
     # Nombres que reconoce la vista calendario de Odoo, con el mismo criterio que
     # Ausencias (hr.leave).
     is_hatched = fields.Boolean(string="Hatched", compute="_compute_calendar_style")
     is_striked = fields.Boolean(
-        string="Struck Through", compute="_compute_calendar_style"
+        string="Struck through", compute="_compute_calendar_style"
     )
 
     _sql_constraints = [
@@ -104,8 +108,8 @@ class BerpiaWfhCalendar(models.Model):
             "A remote work record already exists for this employee on that date.\n\n"
             "If it was rejected, delete it before requesting it again. To swap one "
             "day for another, "
-            "use 'New Date' with the free day and select the current day in 'Day to "
-            "Cancel'.",
+            "use 'New date' with the free day and select the current day in 'Day to "
+            "cancel'.",
         ),
     ]
 
@@ -179,7 +183,7 @@ class BerpiaWfhCalendar(models.Model):
     def _check_reason_required(self):
         for rec in self:
             if rec.request_type != "base" and not rec.reason:
-                raise ValidationError(_("The 'Request Reason' field is required."))
+                raise ValidationError(_("The 'Request reason' field is required."))
 
     @api.constrains("request_type", "day_to_replace_id", "employee_id")
     def _check_replacement_required(self):
@@ -188,7 +192,7 @@ class BerpiaWfhCalendar(models.Model):
             if not active_codes:
                 raise ValidationError(
                     _(
-                        "You cannot request a Base Day Change because you currently "
+                        "You cannot request a base day change because you currently "
                         "have 0 remote work days configured."
                     )
                 )

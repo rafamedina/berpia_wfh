@@ -4,7 +4,7 @@
      ejecución). -->
 <odoo noupdate="1">
     <record id="ir_cron_extend_base_days" model="ir.cron">
-        <field name="name">Remote Work: extend base days</field>
+        <field name="name">Remote work: extend base days</field>
         <field name="model_id" ref="model_berpia_wfh_employee_config" />
         <field name="state">code</field>
         <field name="code">model._cron_extend_base_days()</field>
