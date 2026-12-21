@@ -119,9 +119,13 @@ class TestBaseDaysExtension(WfhCommon):
         coworker_config = self._config(self.coworker)
         coworker_config.write({"max_wfh_days": 1, "wfh_tue": True})
         self._validate()
-        self.employee.active = False
+        with freeze_time(MONDAY):
+            self.employee.active = False
+        # Aunque la configuración siguiera validada, la tarea no genera para archivados.
+        self.config.write({"wfh_state": "validated", "wfh_generated_until": MONDAY})
         self._run_cron(MONDAY + HALF_YEAR)
-        self.assertEqual(self.config.wfh_generated_until, MONDAY + YEAR)
+        self.assertEqual(self.config.wfh_generated_until, MONDAY)
+        self.assertEqual(self._days(), [MONDAY])
         self.assertFalse(self._days(employee=self.coworker))
 
     def test_cron_job(self):
