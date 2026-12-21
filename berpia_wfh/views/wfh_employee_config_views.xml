@@ -44,7 +44,6 @@
                     <group>
                         <group name="employee_info" string="Employee">
                             <field name="employee_id" readonly="1" />
-                            <field name="user_id" invisible="1" />
                             <field name="can_edit_wfh_limit" invisible="1" />
                             <field name="can_edit_wfh_days" invisible="1" />
                         </group>
