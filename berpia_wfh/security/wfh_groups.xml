@@ -3,7 +3,7 @@
 <odoo>
     <!-- Categoría del Módulo -->
     <record id="module_category_wfh" model="ir.module.category">
-        <field name="name">Remote Work</field>
+        <field name="name">Remote work</field>
         <field name="description">Remote work day management for employees.</field>
         <field name="sequence">10</field>
     </record>

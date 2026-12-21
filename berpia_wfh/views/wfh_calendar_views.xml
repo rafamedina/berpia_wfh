@@ -7,7 +7,7 @@
         <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
             <calendar
-                string="Remote Work"
+                string="Remote work"
                 date_start="date"
                 mode="month"
                 scales="month"
@@ -28,7 +28,7 @@
         <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
             <list
-                string="Remote Work"
+                string="Remote work"
                 decoration-info="state == 'requested'"
                 decoration-muted="state == 'rejected'"
             >
@@ -51,11 +51,11 @@
         <field name="name">berpia.wfh.calendar.form</field>
         <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
-            <form string="Remote Work">
+            <form string="Remote work">
                 <header>
                     <button
                         name="action_requested"
-                        string="Request Approval"
+                        string="Request approval"
                         type="object"
                         class="oe_highlight"
                         invisible="state != 'draft'"
@@ -98,7 +98,7 @@
                             />
                             <field
                                 name="manual_request_type"
-                                string="Request Type"
+                                string="Request type"
                                 required="state == 'draft'"
                                 invisible="state != 'draft'"
                             />
@@ -106,7 +106,7 @@
                         <group>
                             <field
                                 name="date"
-                                string="New Date (Free Day)"
+                                string="New date (free day)"
                                 readonly="state != 'draft'"
                             />
                             <field name="available_weekday_ids" invisible="1" />
@@ -125,7 +125,7 @@
                             <!-- Para Cambio de Día Base (Patrón semanal) -->
                             <field
                                 name="day_to_replace_id"
-                                string="Base Day to Cancel"
+                                string="Base day to cancel"
                                 invisible="manual_request_type != 'pattern_change' and request_type != 'pattern_change'"
                                 domain="[('id', 'in', available_weekday_ids)]"
                                 options="{'no_create': True, 'no_open': True}"
@@ -133,7 +133,7 @@
                             />
                         </group>
                     </group>
-                    <group string="Request Reason">
+                    <group string="Request reason">
                         <field
                             name="reason"
                             placeholder="Write the reason for your exceptional request here..."
@@ -142,7 +142,7 @@
                         />
                     </group>
                     <group
-                        string="Request Rejection"
+                        string="Request rejection"
                         invisible="state != 'rejected' and not (state == 'requested' and display_approve_buttons)"
                     >
                         <field
@@ -159,7 +159,7 @@
 
     <!-- Acción "Mis Días": solo los del propio usuario -->
     <record id="action_wfh_my_days" model="ir.actions.act_window">
-        <field name="name">My Remote Work Days</field>
+        <field name="name">My remote work days</field>
         <field name="res_model">berpia.wfh.calendar</field>
         <field name="view_mode">calendar,list,form</field>
         <field name="domain">[('employee_id.user_id', '=', uid)]</field>
@@ -172,7 +172,7 @@
 
     <!-- Acción "Calendario del Equipo": las reglas de registro limitan lo que ve cada usuario -->
     <record id="action_wfh_team" model="ir.actions.act_window">
-        <field name="name">Team Calendar</field>
+        <field name="name">Team calendar</field>
         <field name="res_model">berpia.wfh.calendar</field>
         <field name="view_mode">calendar,list,form</field>
         <field name="help" type="html">

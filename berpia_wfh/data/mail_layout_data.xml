@@ -10,7 +10,7 @@
     >
         <xpath expr="//span[@style='font-size: 10px;']/.." position="replace">
             <td valign="middle">
-                <span style="font-size: 20px; font-weight: bold;">Remote Work</span>
+                <span style="font-size: 20px; font-weight: bold;">Remote work</span>
             </td>
         </xpath>
         <xpath expr="//t[@t-out='message.body']" position="after">

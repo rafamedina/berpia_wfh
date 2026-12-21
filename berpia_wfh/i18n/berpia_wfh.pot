@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261102\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 12:12+0000\n"
-"PO-Revision-Date: 2026-12-21 12:12+0000\n"
+"POT-Creation-Date: 2026-12-21 13:11+0000\n"
+"PO-Revision-Date: 2026-12-21 13:11+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,7 +19,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_employee_config_form
 msgid ""
 "* Any change to the base days or the limit will return the configuration to "
-"'Pending Validation' and require a new validation."
+"'Pending validation' and require a new validation."
 msgstr ""
 
 #. module: berpia_wfh
@@ -90,7 +90,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.wfh_mail_layout
-msgid "<span style=\"font-size: 20px; font-weight: bold;\">Remote Work</span>"
+msgid "<span style=\"font-size: 20px; font-weight: bold;\">Remote work</span>"
 msgstr ""
 
 #. module: berpia_wfh
@@ -103,7 +103,7 @@ msgstr ""
 msgid ""
 "A remote work record already exists for this employee on that date.\n"
 "\n"
-"If it was rejected, delete it before requesting it again. To swap one day for another, use 'New Date' with the free day and select the current day in 'Day to Cancel'."
+"If it was rejected, delete it before requesting it again. To swap one day for another, use 'New date' with the free day and select the current day in 'Day to cancel'."
 msgstr ""
 
 #. module: berpia_wfh
@@ -164,48 +164,48 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__available_weekday_ids
-msgid "Available Weekday"
+msgid "Available weekdays"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_calendar__request_type__base
-msgid "Base Day (Automatic)"
+msgid "Base day (automatic)"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_calendar__manual_request_type__pattern_change
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_calendar__request_type__pattern_change
-msgid "Base Day Change"
+msgid "Base day change"
 msgstr ""
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_form
-msgid "Base Day to Cancel"
+msgid "Base day to cancel"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__day_to_replace_id
-msgid "Base Day to Change"
+msgid "Base day to change"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__wfh_generated_until
-msgid "Base Days Generated Until"
+msgid "Base days generated until"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__can_edit_employee_id
-msgid "Can Change Employee"
+msgid "Can change employee"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__can_edit_wfh_days
-msgid "Can Edit Remote Work Base Days"
+msgid "Can edit remote work base days"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__can_edit_wfh_limit
-msgid "Can Edit Remote Work Limit"
+msgid "Can edit remote work limit"
 msgstr ""
 
 #. module: berpia_wfh
@@ -250,7 +250,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__swap_calendar_record_id
-msgid "Day to Cancel"
+msgid "Day to cancel"
 msgstr ""
 
 #. module: berpia_wfh
@@ -266,15 +266,15 @@ msgid "Draft"
 msgstr ""
 
 #. module: berpia_wfh
-#: model:ir.actions.act_window,name:berpia_wfh.action_wfh_mail_templates
-#: model:ir.ui.menu,name:berpia_wfh.menu_wfh_mail_templates
-msgid "Email Templates"
-msgstr ""
-
-#. module: berpia_wfh
 #. odoo-python
 #: code:addons/berpia_wfh/models/wfh_calendar_mail.py:0
 msgid "Email template restored: %s"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.actions.act_window,name:berpia_wfh.action_wfh_mail_templates
+#: model:ir.ui.menu,name:berpia_wfh.menu_wfh_mail_templates
+msgid "Email templates"
 msgstr ""
 
 #. module: berpia_wfh
@@ -286,16 +286,16 @@ msgid "Employee"
 msgstr ""
 
 #. module: berpia_wfh
-#: model:ir.model,name:berpia_wfh.model_berpia_wfh_employee_config
-msgid "Employee Remote Work Configuration"
-msgstr ""
-
-#. module: berpia_wfh
 #. odoo-python
 #: code:addons/berpia_wfh/models/hr_employee.py:0
 msgid ""
 "Employee archived: %(count)s future remote work days after %(date)s have "
 "been removed. If the employee comes back, validate the configuration again."
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.model,name:berpia_wfh.model_berpia_wfh_employee_config
+msgid "Employee remote work configuration"
 msgstr ""
 
 #. module: berpia_wfh
@@ -306,7 +306,7 @@ msgstr ""
 #. module: berpia_wfh
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_calendar__manual_request_type__extra
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_calendar__request_type__extra
-msgid "Extra Remote Work Day"
+msgid "Extra remote work day"
 msgstr ""
 
 #. module: berpia_wfh
@@ -330,7 +330,7 @@ msgstr ""
 #. module: berpia_wfh
 #: model:ir.model.fields,help:berpia_wfh.field_berpia_wfh_calendar__day_to_replace_id
 msgid ""
-"For 'Base Day Change', indicate which day of your weekly pattern you want to"
+"For 'Base day change', indicate which day of your weekly pattern you want to"
 " change."
 msgstr ""
 
@@ -447,22 +447,22 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__parent_user_id
-msgid "Manager User"
+msgid "Manager user"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__manual_request_type
-msgid "Manual Request Type"
-msgstr ""
-
-#. module: berpia_wfh
-#: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__max_wfh_days
-msgid "Maximum Remote Work Days"
+msgid "Manual request type"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,help:berpia_wfh.field_berpia_wfh_employee_config__max_wfh_days
 msgid "Maximum number of remote work days allowed per week."
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__max_wfh_days
+msgid "Maximum remote work days"
 msgstr ""
 
 #. module: berpia_wfh
@@ -496,17 +496,17 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.ui.menu,name:berpia_wfh.menu_wfh_my_days
-msgid "My Days"
+msgid "My days"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.actions.act_window,name:berpia_wfh.action_wfh_my_days
-msgid "My Remote Work Days"
+msgid "My remote work days"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.ui.menu,name:berpia_wfh.menu_wfh_config_root
-msgid "My Team"
+msgid "My team"
 msgstr ""
 
 #. module: berpia_wfh
@@ -516,7 +516,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_form
-msgid "New Date (Free Day)"
+msgid "New date (free day)"
 msgstr ""
 
 #. module: berpia_wfh
@@ -601,7 +601,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_employee_config__wfh_state__draft
-msgid "Pending Validation"
+msgid "Pending validation"
 msgstr ""
 
 #. module: berpia_wfh
@@ -627,7 +627,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__rejection_reason
-msgid "Rejection Reason"
+msgid "Rejection reason"
 msgstr ""
 
 #. module: berpia_wfh
@@ -638,25 +638,25 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_calendar
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_form
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_list
-msgid "Remote Work"
+msgid "Remote work"
 msgstr ""
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_employee_config_form
-msgid "Remote Work Base Days"
+msgid "Remote work base days"
 msgstr ""
 
 #. module: berpia_wfh
 #. odoo-python
 #: code:addons/berpia_wfh/models/hr_employee.py:0
 #: model:ir.model,name:berpia_wfh.model_berpia_wfh_calendar
-msgid "Remote Work Calendar"
+msgid "Remote work calendar"
 msgstr ""
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_employee_form_inherit_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_employee_public_form_inherit_wfh
-msgid "Remote Work Config"
+msgid "Remote work config"
 msgstr ""
 
 #. module: berpia_wfh
@@ -664,61 +664,35 @@ msgstr ""
 #: code:addons/berpia_wfh/models/hr_employee.py:0
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_employee_config_form
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_employee_config_list
-msgid "Remote Work Configuration"
+msgid "Remote work configuration"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__wfh_state
-msgid "Remote Work Configuration Status"
+msgid "Remote work configuration status"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.ui.menu,name:berpia_wfh.menu_wfh_config_team
-msgid "Remote Work Configurations"
+msgid "Remote work configurations"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.module.category,description:berpia_wfh.module_category_wfh
+msgid "Remote work day management for employees."
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_calendar__manual_request_type__swap
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_calendar__request_type__swap
-msgid "Remote Work Day Swap"
+msgid "Remote work day swap"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_mixin__wfh_count
 #: model:ir.model.fields,field_description:berpia_wfh.field_hr_employee__wfh_count
 #: model:ir.model.fields,field_description:berpia_wfh.field_hr_employee_public__wfh_count
-msgid "Remote Work Records"
-msgstr ""
-
-#. module: berpia_wfh
-#: model:ir.model.fields,field_description:berpia_wfh.field_res_users__wfh_role
-#: model_terms:ir.ui.view,arch_db:berpia_wfh.view_users_form_wfh
-msgid "Remote Work-Wavext"
-msgstr ""
-
-#. module: berpia_wfh
-#: model:mail.template,name:berpia_wfh.mail_template_wfh_requested
-msgid "Remote Work: New pending request"
-msgstr ""
-
-#. module: berpia_wfh
-#: model:mail.template,name:berpia_wfh.mail_template_wfh_approved
-msgid "Remote Work: Request approved"
-msgstr ""
-
-#. module: berpia_wfh
-#: model:mail.template,name:berpia_wfh.mail_template_wfh_rejected
-msgid "Remote Work: Request rejected"
-msgstr ""
-
-#. module: berpia_wfh
-#: model:ir.actions.server,name:berpia_wfh.ir_cron_extend_base_days_ir_actions_server
-msgid "Remote Work: extend base days"
-msgstr ""
-
-#. module: berpia_wfh
-#: model:ir.module.category,description:berpia_wfh.module_category_wfh
-msgid "Remote work day management for employees."
+msgid "Remote work records"
 msgstr ""
 
 #. module: berpia_wfh
@@ -735,25 +709,51 @@ msgid ""
 msgstr ""
 
 #. module: berpia_wfh
+#: model:ir.model.fields,field_description:berpia_wfh.field_res_users__wfh_role
+#: model_terms:ir.ui.view,arch_db:berpia_wfh.view_users_form_wfh
+msgid "Remote work-Wavext"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.actions.server,name:berpia_wfh.ir_cron_extend_base_days_ir_actions_server
+msgid "Remote work: extend base days"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:mail.template,name:berpia_wfh.mail_template_wfh_requested
+msgid "Remote work: new pending request"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:mail.template,name:berpia_wfh.mail_template_wfh_approved
+msgid "Remote work: request approved"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:mail.template,name:berpia_wfh.mail_template_wfh_rejected
+msgid "Remote work: request rejected"
+msgstr ""
+
+#. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_form
-msgid "Request Approval"
+msgid "Request approval"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__reason
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_form
-msgid "Request Reason"
+msgid "Request reason"
 msgstr ""
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_form
-msgid "Request Rejection"
+msgid "Request rejection"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__request_type
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_form
-msgid "Request Type"
+msgid "Request type"
 msgstr ""
 
 #. module: berpia_wfh
@@ -788,7 +788,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__display_approve_buttons
-msgid "Show Approval Buttons"
+msgid "Show approval buttons"
 msgstr ""
 
 #. module: berpia_wfh
@@ -808,7 +808,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__is_striked
-msgid "Struck Through"
+msgid "Struck through"
 msgstr ""
 
 #. module: berpia_wfh
@@ -820,18 +820,18 @@ msgstr ""
 #. module: berpia_wfh
 #: model:ir.actions.act_window,name:berpia_wfh.action_wfh_team
 #: model:ir.ui.menu,name:berpia_wfh.menu_wfh_team
-msgid "Team Calendar"
+msgid "Team calendar"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:ir.actions.act_window,name:berpia_wfh.action_wfh_config_team
-msgid "Team Configurations"
+msgid "Team configurations"
 msgstr ""
 
 #. module: berpia_wfh
 #. odoo-python
 #: code:addons/berpia_wfh/models/wfh_calendar.py:0
-msgid "The 'Request Reason' field is required."
+msgid "The 'Request reason' field is required."
 msgstr ""
 
 #. module: berpia_wfh
@@ -921,7 +921,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_employee_config_form
-msgid "Validate Configuration"
+msgid "Validate configuration"
 msgstr ""
 
 #. module: berpia_wfh
@@ -964,7 +964,7 @@ msgstr ""
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_employee_config_list
-msgid "Weekly Max"
+msgid "Weekly max"
 msgstr ""
 
 #. module: berpia_wfh
@@ -1012,7 +1012,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/berpia_wfh/models/wfh_calendar.py:0
 msgid ""
-"You cannot request a Base Day Change because you currently have 0 remote "
+"You cannot request a base day change because you currently have 0 remote "
 "work days configured."
 msgstr ""
 
@@ -1048,19 +1048,19 @@ msgstr ""
 #. module: berpia_wfh
 #: model:mail.template,subject:berpia_wfh.mail_template_wfh_requested
 msgid ""
-"[Remote Work] New remote work request from {{ object.employee_id.name }}"
+"[Remote work] New remote work request from {{ object.employee_id.name }}"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:mail.template,subject:berpia_wfh.mail_template_wfh_approved
 msgid ""
-"[Remote Work] Your remote work request for {{ format_date(object.date) }} "
+"[Remote work] Your remote work request for {{ format_date(object.date) }} "
 "has been approved"
 msgstr ""
 
 #. module: berpia_wfh
 #: model:mail.template,subject:berpia_wfh.mail_template_wfh_rejected
 msgid ""
-"[Remote Work] Your remote work request for {{ format_date(object.date) }} "
+"[Remote work] Your remote work request for {{ format_date(object.date) }} "
 "has been rejected"
 msgstr ""

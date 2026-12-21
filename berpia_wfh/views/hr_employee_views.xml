@@ -13,7 +13,7 @@
                     type="object"
                     class="oe_stat_button"
                     icon="fa-cog"
-                    string="Remote Work Config"
+                    string="Remote work config"
                 />
                 <button
                     name="action_view_wfh_calendar"
@@ -21,7 +21,7 @@
                     class="oe_stat_button"
                     icon="fa-calendar"
                 >
-                    <field name="wfh_count" widget="statinfo" string="Remote Work" />
+                    <field name="wfh_count" widget="statinfo" string="Remote work" />
                 </button>
             </xpath>
         </field>
@@ -40,7 +40,7 @@
                     type="object"
                     class="oe_stat_button"
                     icon="fa-cog"
-                    string="Remote Work Config"
+                    string="Remote work config"
                 />
                 <button
                     name="action_view_wfh_calendar"
@@ -48,7 +48,7 @@
                     class="oe_stat_button"
                     icon="fa-calendar"
                 >
-                    <field name="wfh_count" widget="statinfo" string="Remote Work" />
+                    <field name="wfh_count" widget="statinfo" string="Remote work" />
                 </button>
             </xpath>
         </field>
