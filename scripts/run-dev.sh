@@ -1,5 +1,5 @@
 #!/bin/bash
-# Entorno de desarrollo local de berpia-wfh.
+# Entorno de desarrollo local de berpia_wfh (docker-compose.yml de la raíz, configurado en .env).
 #
 #   ./scripts/run-dev.sh           Inicia Odoo con el módulo instalado
 #   ./scripts/run-dev.sh update    Reinicia Odoo y actualiza el módulo
@@ -9,19 +9,18 @@
 
 set -e
 
-compose() {
-  docker compose -f "$(dirname "$0")/docker-compose.yml" "$@"
-}
+cd "$(dirname "$0")/.."
+[ -f .env ] || cp .env.example .env
 
 case "${1:-start}" in
   start)
-    compose up -d
-    echo "Odoo arrancando en http://localhost:8069 (admin / admin)"
+    docker compose up -d
+    echo "Odoo arrancando en http://localhost:${ODOO_PORT:-8069} (admin / admin)"
     ;;
-  update | restart) compose restart odoo ;;
-  logs) compose logs -f odoo ;;
-  stop) compose down ;;
-  reset) compose down -v ;;
+  update | restart) docker compose restart odoo ;;
+  logs) docker compose logs -f odoo ;;
+  stop) docker compose down ;;
+  reset) docker compose down -v ;;
   *)
     echo "Uso: $0 [start|update|logs|stop|reset]"
     exit 1

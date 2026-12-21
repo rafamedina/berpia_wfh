@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Catálogo de los siete días de la semana. -->
+<odoo noupdate="1">
+    <record id="weekday_0" model="berpia.wfh.weekday">
+        <field name="name">Monday</field>
+        <field name="code">0</field>
+    </record>
+    <record id="weekday_1" model="berpia.wfh.weekday">
+        <field name="name">Tuesday</field>
+        <field name="code">1</field>
+    </record>
+    <record id="weekday_2" model="berpia.wfh.weekday">
+        <field name="name">Wednesday</field>
+        <field name="code">2</field>
+    </record>
+    <record id="weekday_3" model="berpia.wfh.weekday">
+        <field name="name">Thursday</field>
+        <field name="code">3</field>
+    </record>
+    <record id="weekday_4" model="berpia.wfh.weekday">
+        <field name="name">Friday</field>
+        <field name="code">4</field>
+    </record>
+    <record id="weekday_5" model="berpia.wfh.weekday">
+        <field name="name">Saturday</field>
+        <field name="code">5</field>
+    </record>
+    <record id="weekday_6" model="berpia.wfh.weekday">
+        <field name="name">Sunday</field>
+        <field name="code">6</field>
+    </record>
+</odoo>

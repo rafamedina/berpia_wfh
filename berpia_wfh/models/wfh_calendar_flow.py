@@ -1,0 +1,70 @@
+"""Flujo de una solicitud de teletrabajo: enviar, aprobar y denegar.
+
+Los avisos por correo de cada paso están en wfh_calendar_mail.py.
+"""
+
+from odoo import _, models
+from odoo.exceptions import ValidationError
+
+from .wfh_weekday import WEEKDAY_FIELDS, get_active_weekday_codes
+
+
+# El modelo se reparte por temas en varios ficheros a propósito (ver wfh_calendar.py).
+# pylint: disable=consider-merging-classes-inherited
+class BerpiaWfhCalendar(models.Model):
+    _inherit = "berpia.wfh.calendar"
+
+    def action_requested(self):
+        for rec in self:
+            rec.check_access("write")
+            if rec.state != "draft":
+                raise ValidationError(_("Only draft requests can be submitted."))
+            rec._check_swap_target()
+            rec.sudo().state = "requested"
+            rec._message_log(body=_("Remote work request submitted for %s.") % rec.date)
+            rec._send_notification_email("berpia_wfh.mail_template_wfh_requested")
+
+    def action_approve(self):
+        for rec in self:
+            rec._check_can_process()
+            # Las condiciones pueden haber cambiado desde que se creó la solicitud.
+            rec._check_swap_target()
+            rec._check_replacement_required()
+            if rec.request_type == "swap":
+                rec.sudo().swap_calendar_record_id.unlink()
+            rec.sudo().state = "approved"
+            if rec.request_type == "pattern_change":
+                rec._apply_pattern_change()
+            rec._send_notification_email("berpia_wfh.mail_template_wfh_approved")
+            rec._close_own_activities()
+
+    def action_reject(self):
+        for rec in self:
+            rec._check_can_process()
+            if not rec.rejection_reason:
+                raise ValidationError(
+                    _(
+                        "You must provide a rejection reason before rejecting the "
+                        "request."
+                    )
+                )
+            rec.sudo().state = "rejected"
+            rec._send_notification_email("berpia_wfh.mail_template_wfh_rejected")
+            rec._close_own_activities()
+
+    def _apply_pattern_change(self):
+        """Sustituye el día base en la configuración y regenera el calendario desde la
+        fecha solicitada.
+        """
+        self.ensure_one()
+        config = self._get_wfh_config()
+        old_code = self.day_to_replace_id.code or get_active_weekday_codes(config)[0]
+        new_code = str(self.date.weekday())
+        config.write({WEEKDAY_FIELDS[old_code]: False, WEEKDAY_FIELDS[new_code]: True})
+        config._apply_validation(self.date)
+
+    def _close_own_activities(self):
+        activities = self.activity_ids.filtered(
+            lambda activity: activity.user_id == self.env.user
+        )
+        activities.action_feedback(feedback=_("Processed by the manager."))
