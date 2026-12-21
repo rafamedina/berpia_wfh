@@ -1,8 +1,9 @@
-"""Empleado: contador, accesos a su teletrabajo y creación automática de su
-configuración.
+"""Empleado: contador, accesos a su teletrabajo, creación automática de su
+configuración y limpieza de sus días futuros al archivarlo.
 """
 
 from odoo import _, api, fields, models
+from odoo.tools import format_date
 
 
 class BerpiaWfhEmployeeMixin(models.AbstractModel):
@@ -60,6 +61,44 @@ class HrEmployee(models.Model):
         employees = super().create(vals_list)
         self.env["berpia.wfh.employee.config"]._create_default(employees)
         return employees
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "active" in vals and not vals["active"]:
+            self.filtered(lambda employee: not employee.active)._wfh_clear_future_days()
+        return result
+
+    def _wfh_clear_future_days(self):
+        """Al archivar: quita sus días de teletrabajo futuros y deja su configuración
+        pendiente de validar, por si vuelve.
+
+        Los días pasados se conservan como historial. Si ya tiene una fecha de salida
+        futura, se conservan también los días hasta esa fecha. Se hace con sudo():
+        quien archiva suele ser de RRHH y no gestiona el teletrabajo del empleado.
+        """
+        today = fields.Date.context_today(self)
+        Calendar = self.env["berpia.wfh.calendar"].sudo()
+        Config = self.env["berpia.wfh.employee.config"].sudo()
+        for employee in self.sudo():
+            cutoff = max(today, employee.departure_date or today)
+            days = Calendar.search(
+                [("employee_id", "=", employee.id), ("date", ">", cutoff)]
+            )
+            count = len(days)
+            days.unlink()
+            config = Config.search([("employee_id", "=", employee.id)])
+            if not config:
+                continue
+            config.write({"wfh_state": "draft", "wfh_generated_until": False})
+            config._message_log(
+                body=_(
+                    "Employee archived: %(count)s future remote work days after "
+                    "%(date)s have been removed. If the employee comes back, validate "
+                    "the configuration again.",
+                    count=count,
+                    date=format_date(self.env, cutoff),
+                )
+            )
 
 
 class HrEmployeePublic(models.Model):

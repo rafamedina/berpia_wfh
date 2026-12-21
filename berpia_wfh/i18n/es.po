@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261102\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 11:54+0000\n"
-"PO-Revision-Date: 2026-12-21 11:54+0000\n"
+"POT-Creation-Date: 2026-12-21 12:12+0000\n"
+"PO-Revision-Date: 2026-12-21 12:12+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -329,6 +329,14 @@ msgstr "Empleado"
 #: model:ir.model,name:berpia_wfh.model_berpia_wfh_employee_config
 msgid "Employee Remote Work Configuration"
 msgstr "Configuración de Teletrabajo por Empleado"
+
+#. module: berpia_wfh
+#. odoo-python
+#: code:addons/berpia_wfh/models/hr_employee.py:0
+msgid ""
+"Employee archived: %(count)s future remote work days after %(date)s have "
+"been removed. If the employee comes back, validate the configuration again."
+msgstr "Empleado archivado: se han quitado %(count)s días de teletrabajo posteriores al %(date)s. Si el empleado vuelve, valida de nuevo la configuración."
 
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_calendar_form

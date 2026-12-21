@@ -60,6 +60,17 @@ trabajo): las de toda la compañía y las del horario del empleado. Un festivo q
 añade después de generar los días no quita los ya generados; para aplicarlo, vuelve a
 validar la configuración del empleado.
 
+## Qué pasa al archivar a un empleado
+
+Al archivar a un empleado (por ejemplo, al registrar su baja), sus días de teletrabajo
+futuros se quitan del calendario: días base, días extra, intercambios y solicitudes
+pendientes. Los días pasados se conservan como historial. Si ya tenía puesta una fecha
+de salida futura, se conservan también los días hasta esa fecha.
+
+Su configuración vuelve a **Pendiente de Validación** y queda una nota en ella con
+cuántos días se han quitado. Si el empleado vuelve, reactívalo y valida de nuevo su
+configuración para regenerar sus días.
+
 ## Cómo editar los correos
 
 Hay tres plantillas: solicitud enviada, aprobada y rechazada. Se puede cambiar el
@@ -73,6 +84,9 @@ asunto, el texto, el remitente y el destinatario.
   de teletrabajo.
 - **Actualizaciones**: al actualizar el módulo se conservan tus cambios.
 - **Volver al original**: usa el botón de restaurar de la propia plantilla.
+- **Idioma**: cada aviso sale en el idioma de quien lo recibe (el del usuario o, si no
+  tiene, el de su contacto), no en el de quien hace la acción. Si editas el texto en un
+  idioma, edítalo también en los demás desde el icono de traducción del campo.
 - **Si una plantilla tiene un error**: al enviar el aviso se restaura la original, el
   correo sale igualmente y se avisa a los administradores de teletrabajo y a quien la
   editó. El texto editado se pierde.
