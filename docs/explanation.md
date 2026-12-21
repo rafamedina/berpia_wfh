@@ -25,7 +25,7 @@ lugar de depender únicamente de grupos de seguridad.
 - **Aprobación de Proximidad**: Solo el jefe directo puede aprobar un cambio, ya que es
   quien conoce la carga de trabajo presencial necesaria del equipo.
 
-## El Rol Administrador Teletrabajo-Wavext
+## El rol "Aprueba sus propias solicitudes"
 
 Se ha diseñado un rol híbrido entre "Usuario" y "Administrador" para perfiles de alto
 nivel o gerencia.
@@ -50,9 +50,11 @@ antes la solicitud rechazada.
 
 ## Límites conocidos
 
-- Los días base cubren un año desde la validación. No se renuevan solos: hay que cambiar
-  o volver a validar la configuración.
+- Los días base se generan para 12 meses al validar. Una tarea programada los amplía
+  cada 6 meses hasta 12 meses desde ese día, así que siempre quedan al menos 6 meses
+  generados. La ampliación solo añade fechas nuevas: no recrea los días que el
+  responsable haya cancelado.
+- Los festivos solo se tienen en cuenta al generar. Uno añadido después no quita los
+  días ya generados hasta que se vuelva a validar la configuración.
 - Al volver a validar se recalculan los días base desde el patrón semanal, por lo que un
   día cedido en un intercambio puede reaparecer si queda cupo esa semana.
-- Si se valida a mitad de semana, los días de teletrabajo ya pasados de esa semana no se
-  descuentan del cupo.

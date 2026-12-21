@@ -2,7 +2,7 @@
 
 Este tutorial te guiará a través de la configuración inicial del sistema de teletrabajo
 para un nuevo empleado. Al finalizar, el empleado tendrá su calendario de teletrabajo
-generado para el próximo año.
+generado para los próximos 12 meses.
 
 ## Audiencia
 
@@ -43,7 +43,8 @@ o administrador.
 
 1. Haz clic en el botón **Validar Configuración**.
 2. El sistema cambiará el estado a **Validado** y generará automáticamente registros de
-   tipo "Base" en el calendario para los próximos 365 días.
+   tipo "Base" en el calendario para los próximos 12 meses. Los días que caen en festivo
+   no se generan.
 
 ## Conclusión
 

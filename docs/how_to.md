@@ -36,17 +36,29 @@ Si eres responsable de un equipo:
    - Nota: Puedes aprobar días que superen el máximo semanal del empleado. El máximo
      solo limita los días base.
 
-## Cómo usar el Rol Administrador-Wavext
+## Cómo usar el rol "Aprueba sus propias solicitudes"
 
-Si tienes asignado el rol "Administrador" en tu ficha de usuario (Settings > Users),
-tienes privilegios especiales:
+Si tienes asignado el rol **Aprueba sus propias solicitudes** en tu ficha de usuario
+(pestaña Teletrabajo-Wavext en Ajustes > Usuarios), tienes privilegios especiales:
 
 1. **Auto-aprobación**: Puedes hacer clic en **Aceptar** en tus propias solicitudes de
    calendario.
 2. **Auto-validación**: Puedes validar tu propia configuración base sin esperar a un
    gerente.
 3. **Alcance**: El rol solo afecta a tus registros y a los de tu equipo. Para gestionar
-   toda la empresa hace falta el grupo **Teletrabajo / Administrador**.
+   toda la empresa hace falta el grupo **Teletrabajo / Administrador (todos los
+   empleados)**.
+
+## Días base en festivos
+
+Los días base que caen en un festivo no se generan, y tampoco se cambian por otro día de
+esa semana. Si quieres teletrabajar otro día esa semana, pídelo como **Día Extra**.
+
+Los festivos se leen de las ausencias generales de la compañía (las de **Ausencias >
+Configuración > Días festivos**, o la pestaña de ausencias globales del horario de
+trabajo): las de toda la compañía y las del horario del empleado. Un festivo que se
+añade después de generar los días no quita los ya generados; para aplicarlo, vuelve a
+validar la configuración del empleado.
 
 ## Cómo editar los correos
 
