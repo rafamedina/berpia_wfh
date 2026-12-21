@@ -45,6 +45,9 @@ class WfhCommon(TransactionCase):
                     "login": login,
                     "email": f"{login}@test.example",
                     "groups_id": [(6, 0, group_ids)],
+                    # Los textos se comprueban en inglés aunque la base tenga otros
+                    # idiomas cargados.
+                    "lang": "en_US",
                     **values,
                 }
             )
