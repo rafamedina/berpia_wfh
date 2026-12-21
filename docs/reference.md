@@ -30,6 +30,13 @@ Configuración maestra por empleado.
 - `wfh_generated_until`: Última fecha con días base generados. La actualizan la
   validación y la tarea programada.
 
+### `hr.employee` (extensión)
+
+- Al crear un empleado se crea su configuración (`_create_default`).
+- Al archivarlo (`write` con `active=False`), `_wfh_clear_future_days()` borra sus
+  registros de teletrabajo posteriores a hoy, o a su `departure_date` si es futura, y
+  deja su configuración en `draft` sin `wfh_generated_until`. Se ejecuta con `sudo()`.
+
 ### `res.users` (extensión)
 
 - `wfh_role`: Selección `admin` (Aprueba sus propias solicitudes) o vacío. Permite
@@ -54,6 +61,14 @@ Configuración maestra por empleado.
   directos. Nadie crea ni elimina la suya, salvo el administrador.
 - `rule_wfh_calendar_company` y `rule_config_company`: Limitan a todos los usuarios a
   sus compañías activas.
+
+## Correos
+
+Las plantillas `mail_template_wfh_requested`, `..._approved` y `..._rejected` fijan
+`lang` al idioma del destinatario: el responsable en la de solicitud, el empleado en las
+otras dos (el de su usuario o, si no tiene, el de su `work_contact_id`). Así el asunto,
+el cuerpo y el diseño del correo salen en su idioma. La migración 18.0.1.2.0 rellena ese
+campo en las bases existentes si estaba vacío.
 
 ## Tarea programada
 
