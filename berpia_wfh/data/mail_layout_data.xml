@@ -11,7 +11,7 @@
         <xpath expr="//t[@t-out='message.body']" position="after">
             <p t-if="has_button_access" style="margin: 24px 0px;">
                 <a t-att-href="button_access['url']"
-                   style="background-color: #875A7B; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View in Odoo</a>
+                   style="background-color: #875A7B; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View in Berpia</a>
             </p>
             <p style="font-size: 14px;">Kind regards,<br/><t t-out="company.name"/></p>
         </xpath>

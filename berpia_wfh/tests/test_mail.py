@@ -62,7 +62,7 @@ class TestMail(WfhCommon, MailCase):
         self.assertTrue(mails.subject.startswith("[Remote Work] "))
         self.assertIn("Kind regards", mails.body_html)
         self.assertIn(self.env.company.name, mails.body_html)
-        self.assertIn("View in Odoo", mails.body_html)
+        self.assertIn("View in Berpia", mails.body_html)
         self.assertNotIn("Powered by", mails.body_html)
 
     def test_message_stays_in_the_record(self):

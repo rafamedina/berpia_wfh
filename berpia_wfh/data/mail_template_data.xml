@@ -22,7 +22,7 @@
                     </p>
                     <p><strong>Type:</strong> <t t-out="dict(object._fields['request_type'].selection).get(object.request_type) or ''"/></p>
                     <p><strong>Reason:</strong> <t t-out="object.reason or ''"/></p>
-                    <p>Log in to Odoo to review it.</p>
+                    <p>Log in to Berpia to review it.</p>
                 </div>
             </field>
         </record>
