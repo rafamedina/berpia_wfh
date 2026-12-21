@@ -1,6 +1,7 @@
 # Guía de uso: Gestión de jornadas de teletrabajo
 
-Esta guía explica cómo gestionar tus días de teletrabajo, realizar cambios y entender el flujo de aprobaciones.
+Esta guía explica cómo gestionar tus días de teletrabajo, realizar cambios y entender el
+flujo de aprobaciones.
 
 ## Cómo solicitar una excepción
 
@@ -14,41 +15,56 @@ Una excepción es un día de teletrabajo puntual que no coincide con tus días b
 
 ## Cómo realizar un intercambio (Swap)
 
-Si necesitas teletrabajar un día que te corresponde ir a la oficina, a cambio de ir presencialmente un día que te tocaba teletrabajo:
+Si necesitas teletrabajar un día que te corresponde ir a la oficina, a cambio de ir
+presencialmente un día que te tocaba teletrabajo:
 
 1. Crea un nuevo registro en el calendario.
 2. Selecciona la fecha en la que **quieres teletrabajar**.
 3. Cambia el **Tipo de Solicitud** a **Cambio de Día de Teletrabajo**.
-4. Selecciona en el campo **Día que quieres cancelar** la fecha (ya aprobada) en la que irás a la oficina.
+4. Selecciona en el campo **Día que quieres cancelar** la fecha (ya aprobada) en la que
+   irás a la oficina.
 5. Haz clic en **Solicitar Aprobación**.
 
 ## Cómo aprobar solicitudes (Responsables)
 
 Si eres responsable de un equipo:
 
-1. Recibirás un correo por cada solicitud. Las pendientes están en **Teletrabajo > Calendario del Equipo**.
+1. Recibirás un correo por cada solicitud. Las pendientes están en **Teletrabajo >
+   Calendario del Equipo**.
 2. Al abrir una solicitud, revisa la fecha y el motivo.
 3. Haz clic en **Aceptar** o **Denegar**. Para denegar, escribe antes el motivo.
-   - Nota: Puedes aprobar días que superen el máximo semanal del empleado. El máximo solo limita los días base.
+   - Nota: Puedes aprobar días que superen el máximo semanal del empleado. El máximo
+     solo limita los días base.
 
 ## Cómo usar el Rol Administrador-Wavext
 
-Si tienes asignado el rol "Administrador" en tu ficha de usuario (Settings > Users), tienes privilegios especiales:
+Si tienes asignado el rol "Administrador" en tu ficha de usuario (Settings > Users),
+tienes privilegios especiales:
 
-1. **Auto-aprobación**: Puedes hacer clic en **Aceptar** en tus propias solicitudes de calendario.
-2. **Auto-validación**: Puedes validar tu propia configuración base sin esperar a un gerente.
-3. **Alcance**: El rol solo afecta a tus registros y a los de tu equipo. Para gestionar toda la empresa hace falta el grupo **Teletrabajo / Administrador**.
+1. **Auto-aprobación**: Puedes hacer clic en **Aceptar** en tus propias solicitudes de
+   calendario.
+2. **Auto-validación**: Puedes validar tu propia configuración base sin esperar a un
+   gerente.
+3. **Alcance**: El rol solo afecta a tus registros y a los de tu equipo. Para gestionar
+   toda la empresa hace falta el grupo **Teletrabajo / Administrador**.
 
 ## Cómo editar los correos
 
-Hay tres plantillas: solicitud enviada, aprobada y rechazada. Se puede cambiar el asunto, el texto, el remitente y el destinatario.
+Hay tres plantillas: solicitud enviada, aprobada y rechazada. Se puede cambiar el
+asunto, el texto, el remitente y el destinatario.
 
 1. Ve a **Teletrabajo > Gestión de Mi Equipo > Plantillas de Correo**.
 2. Abre la plantilla, haz los cambios y guarda.
 
-- **Quién puede hacerlo**: los administradores de Odoo y los usuarios del grupo **Mail Template Editor**. Ese grupo permite editar todas las plantillas de Odoo, no solo las de teletrabajo.
+- **Quién puede hacerlo**: los administradores de Odoo y los usuarios del grupo **Mail
+  Template Editor**. Ese grupo permite editar todas las plantillas de Odoo, no solo las
+  de teletrabajo.
 - **Actualizaciones**: al actualizar el módulo se conservan tus cambios.
 - **Volver al original**: usa el botón de restaurar de la propia plantilla.
-- **Si una plantilla tiene un error**: al enviar el aviso se restaura la original, el correo sale igualmente y se avisa a los administradores de teletrabajo y a quien la editó. El texto editado se pierde.
+- **Si una plantilla tiene un error**: al enviar el aviso se restaura la original, el
+  correo sale igualmente y se avisa a los administradores de teletrabajo y a quien la
+  editó. El texto editado se pierde.
 
-La cabecera y la firma son comunes a los tres correos y están en `data/mail_layout_data.xml`. Para que los correos salgan hace falta un servidor de correo saliente configurado en Odoo.
+La cabecera y la firma son comunes a los tres correos y están en
+`data/mail_layout_data.xml`. Para que los correos salgan hace falta un servidor de
+correo saliente configurado en Odoo.

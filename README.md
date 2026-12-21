@@ -5,10 +5,12 @@ Módulo de Odoo 18 para gestionar el teletrabajo de los empleados.
 ## Qué hace
 
 - Cada empleado tiene sus días fijos de teletrabajo y un máximo por semana.
-- El empleado puede pedir un día extra, cambiar un día por otro o cambiar uno de sus días fijos.
+- El empleado puede pedir un día extra, cambiar un día por otro o cambiar uno de sus
+  días fijos.
 - Su responsable aprueba o deniega la solicitud.
 - Los dos reciben un aviso por correo. Los textos se pueden editar desde Odoo.
-- El calendario muestra el estado de cada día: aprobado (color liso), pendiente (rayado) o denegado (tachado).
+- El calendario muestra el estado de cada día: aprobado (color liso), pendiente (rayado)
+  o denegado (tachado).
 
 ## Probarlo en tu ordenador
 
@@ -18,15 +20,16 @@ Necesitas Docker. Los puertos 8069 y 5433 deben estar libres.
 ./scripts/run-dev.sh
 ```
 
-Abre http://localhost:8069 y entra con usuario `admin` y contraseña `admin`. El módulo ya viene instalado.
+Abre http://localhost:8069 y entra con usuario `admin` y contraseña `admin`. El módulo
+ya viene instalado.
 
-| Comando                       | Para qué sirve                          |
-| ----------------------------- | --------------------------------------- |
-| `./scripts/run-dev.sh update` | Aplicar los cambios del código          |
-| `./scripts/run-dev.sh logs`   | Ver qué está pasando                    |
-| `./scripts/run-dev.sh stop`   | Parar sin perder datos                  |
-| `./scripts/run-dev.sh reset`  | Parar y **borrar todos los datos**      |
-| `./scripts/run-tests.sh`      | Comprobar que todo funciona             |
+| Comando                       | Para qué sirve                     |
+| ----------------------------- | ---------------------------------- |
+| `./scripts/run-dev.sh update` | Aplicar los cambios del código     |
+| `./scripts/run-dev.sh logs`   | Ver qué está pasando               |
+| `./scripts/run-dev.sh stop`   | Parar sin perder datos             |
+| `./scripts/run-dev.sh reset`  | Parar y **borrar todos los datos** |
+| `./scripts/run-tests.sh`      | Comprobar que todo funciona        |
 
 ## Primeros pasos
 
@@ -39,7 +42,8 @@ Para que salgan los correos, configura un servidor de correo saliente en Odoo.
 
 ## Instalarlo en producción
 
-Copia la carpeta `berpia_wfh/` en la carpeta de addons de tu Odoo e instala el módulo desde **Aplicaciones**. El resto del repositorio no hace falta.
+Copia la carpeta `berpia_wfh/` en la carpeta de addons de tu Odoo e instala el módulo
+desde **Aplicaciones**. El resto del repositorio no hace falta.
 
 ## Qué hay en cada carpeta
 
