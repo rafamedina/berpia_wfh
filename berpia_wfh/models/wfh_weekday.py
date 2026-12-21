@@ -24,5 +24,5 @@ class BerpiaWfhWeekday(models.Model):
     _description = "Weekday"
     _order = "code"
 
-    name = fields.Char(string="Day", required=True)
+    name = fields.Char(string="Day", required=True, translate=True)
     code = fields.Char(string="Code", required=True, help="0 for Monday, 6 for Sunday")
