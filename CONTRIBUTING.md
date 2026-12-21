@@ -18,8 +18,9 @@ Requisitos: Git, uv y Docker (con Compose v2).
 
 - Odoo: `http://localhost:8069` (`admin`/`admin`)
 - PostgreSQL: `localhost:5433` (`odoo`/`odoo`)
+- Mailpit (correos enviados): `http://localhost:8025`
 
-Los puertos se cambian en `.env` (`ODOO_PORT`, `DB_PORT`).
+Los puertos se cambian en `.env` (`ODOO_PORT`, `DB_PORT`, `MAILPIT_PORT`).
 
 ### Tests
 

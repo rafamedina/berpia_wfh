@@ -14,14 +14,15 @@ Módulo de Odoo 18 para gestionar el teletrabajo de los empleados.
 
 ## Probarlo en tu ordenador
 
-Necesitas Docker. Los puertos 8069 y 5433 deben estar libres.
+Necesitas Docker. Los puertos 8069, 5433 y 8025 deben estar libres.
 
 ```bash
 ./scripts/run-dev.sh
 ```
 
 Abre http://localhost:8069 y entra con usuario `admin` y contraseña `admin`. El módulo
-ya viene instalado.
+ya viene instalado. Los correos que envía Odoo no salen a internet: se ven en
+http://localhost:8025 (Mailpit).
 
 | Comando                       | Para qué sirve                     |
 | ----------------------------- | ---------------------------------- |
@@ -39,7 +40,8 @@ ya viene instalado.
 4. Pulsa **Validar Configuración**. Se crean los días de los próximos 12 meses, salvo
    los que caen en festivo, y se amplían solos cada 6 meses.
 
-Para que salgan los correos, configura un servidor de correo saliente en Odoo.
+En producción, para que salgan los correos, configura un servidor de correo saliente en
+Odoo.
 
 ## Instalarlo en producción
 

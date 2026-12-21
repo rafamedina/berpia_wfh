@@ -12,10 +12,17 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
+  # Recoge todos los correos que envía Odoo, sin que salgan a internet.
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
   odoo:
     image: odoo:${ODOO_VERSION:-18}
     depends_on:
       - db
+      - mailpit
     ports:
       - "${ODOO_PORT:-8069}:8069"
     environment:
@@ -28,7 +35,8 @@ services:
       - odoo-data:/var/lib/odoo
     command:
       odoo -d ${ODOO_DB:-odoo} -i ${ODOO_MODULES:-base} -u ${ODOO_MODULES:-base}
-      --load-language=${ODOO_LANG:-es_ES} --dev=reload,qweb,xml
+      --load-language=${ODOO_LANG:-es_ES} --dev=reload,qweb,xml --smtp=mailpit
+      --smtp-port=1025
 
 volumes:
   db-data:
