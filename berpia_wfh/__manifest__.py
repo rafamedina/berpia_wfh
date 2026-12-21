@@ -4,7 +4,7 @@
     "version": "18.0.1.2.0",
     "summary": "Remote work day management per employee",
     "author": "Wavext",
-    "website": "https://wavext.com",
+    "website": "https://wavext.io",
     "category": "Human Resources/Remote Work",
     "depends": ["hr", "mail"],
     "data": [
