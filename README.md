@@ -1,77 +1,63 @@
-# berpia-wfh: Módulo de Gestión de Teletrabajo para Odoo 18
+# berpia_wfh
 
-Módulo avanzado para la planificación, solicitud y control de jornadas de teletrabajo, diseñado específicamente para Odoo 18. Permite a las empresas gestionar políticas de teletrabajo flexibles basadas en cupos semanales y flujos de aprobación jerárquicos.
+Módulo de Odoo 18 para gestionar el teletrabajo de los empleados.
 
-## 🚀 Características Principales
+## Qué hace
 
-- **Calendario Dinámico**: Visualización y gestión de jornadas (Base, Excepción e Intercambio).
-- **Cupo Semanal**: Máximo de días base por empleado. Los días extra aprobados pueden superarlo.
-- **Aprobaciones Jerárquicas**: Integración nativa con la jerarquía de empleados de Odoo (HR).
-- **Rol Administrador-Wavext**: Funcionalidad especial para auto-aprobación y validación de directivos.
-- **Automatización**: Generación automática de jornadas recurrentes tras la validación de configuración.
+- Cada empleado tiene sus días fijos de teletrabajo y un máximo por semana.
+- El empleado puede pedir un día extra, cambiar un día por otro o cambiar uno de sus
+  días fijos.
+- Su responsable aprueba o deniega la solicitud.
+- Los dos reciben un aviso por correo. Los textos se pueden editar desde Odoo.
+- El calendario muestra el estado de cada día: aprobado (color liso), pendiente (rayado)
+  o denegado (tachado).
 
-## 🛠️ Inicio Rápido (Entorno de Desarrollo)
+## Probarlo en tu ordenador
 
-Este proyecto incluye un entorno pre-configurado con Docker.
-
-### Requisitos
-
-- Docker y Docker Compose.
-- Git Bash (recomendado para Windows).
-
-### Levantar el entorno
+Necesitas Docker. Los puertos 8069 y 5433 deben estar libres.
 
 ```bash
-./scripts/run-dev.sh start
+./scripts/run-dev.sh
 ```
 
-El sistema estará disponible en `http://localhost:8069`.
+Abre http://localhost:8069 y entra con usuario `admin` y contraseña `admin`. El módulo
+ya viene instalado.
 
-### Comandos útiles
+| Comando                       | Para qué sirve                     |
+| ----------------------------- | ---------------------------------- |
+| `./scripts/run-dev.sh update` | Aplicar los cambios del código     |
+| `./scripts/run-dev.sh logs`   | Ver qué está pasando               |
+| `./scripts/run-dev.sh stop`   | Parar sin perder datos             |
+| `./scripts/run-dev.sh reset`  | Parar y **borrar todos los datos** |
+| `./scripts/run-tests.sh`      | Comprobar que todo funciona        |
 
-- **Reiniciar base de datos**: `./scripts/run-dev.sh reset`
-- **Actualizar módulo**: `./scripts/run-dev.sh update`
-- **Ver logs**: `./scripts/run-dev.sh logs`
+## Primeros pasos
 
-## 🧪 Ejecución de Pruebas
+1. En la app **Empleados**, asigna a cada empleado un usuario y un responsable.
+2. En la ficha del empleado, pulsa **Config Teletrabajo**.
+3. Indica el máximo de días por semana y marca sus días fijos.
+4. Pulsa **Validar Configuración**. Se crean los días de todo un año.
 
-```bash
-./scripts/run-tests.sh
-```
+Para que salgan los correos, configura un servidor de correo saliente en Odoo.
 
-Instala el módulo en contenedores temporales, ejecuta todos los tests y los elimina al terminar.
+## Instalarlo en producción
 
-## 📂 Estructura del Proyecto
+Copia la carpeta `berpia_wfh/` en la carpeta de addons de tu Odoo e instala el módulo
+desde **Aplicaciones**. El resto del repositorio no hace falta.
 
-El módulo de Odoo es la carpeta `berpia-wfh/`, lo único que se despliega en producción:
+## Qué hay en cada carpeta
 
-- `models/wfh_calendar.py`: campos, cálculos y validaciones de cada día de teletrabajo.
-- `models/wfh_calendar_access.py`: qué puede hacer cada usuario.
-- `models/wfh_calendar_flow.py`: enviar, aprobar y denegar.
-- `models/wfh_calendar_mail.py`: avisos por correo y restauración de plantillas rotas.
-- `models/wfh_employee_config.py`: máximo semanal y días base de cada empleado.
-- `models/wfh_weekday.py`: días de la semana.
-- `models/hr_employee.py`, `models/res_users.py`: extensiones de Odoo.
-- `views/`, `security/`, `data/`, `tests/`: vistas, permisos, datos y pruebas.
+- `berpia_wfh/`: el módulo.
+- `scripts/`: Docker y los comandos de arriba.
+- `docs/`: documentación.
 
-El resto del repositorio es apoyo al desarrollo: `scripts/` (Docker) y `docs/` (documentación).
+## Más información
 
-## 📖 Documentación Detallada
+- [Configurar el primer empleado](docs/tutorial.md)
+- [Guía de uso para empleados y responsables](docs/how_to.md)
+- [Cómo funciona por dentro](docs/explanation.md)
+- [Referencia técnica](docs/reference.md)
 
-Para profundizar en el funcionamiento del módulo, consulta nuestra documentación especializada:
+## Licencia
 
-1.  [🚀 Tutorial: Primeros pasos](./docs/tutorial.md): Configuración inicial para administradores.
-2.  [📖 Guía de uso: Gestión diaria](./docs/how_to.md): Instrucciones para empleados y responsables.
-3.  [🛠️ Referencia Técnica](./docs/reference.md): Diccionario de modelos, seguridad y API.
-4.  [💡 Explicación: Arquitectura](./docs/explanation.md): Conceptos teóricos y diseño del sistema.
-
-## ⚙️ Stack Tecnológico
-
-- **Odoo**: v18.0
-- **Python**: v3.12
-- **PostgreSQL**: v16
-- **Docker**: v24+
-
-## ⚖️ Licencia
-
-Este módulo se distribuye bajo la licencia **LGPL-3**.
+LGPL-3

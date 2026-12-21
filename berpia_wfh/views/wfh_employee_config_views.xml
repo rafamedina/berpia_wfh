@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Configuración de teletrabajo por empleado: vistas lista y formulario, y acción del equipo. -->
+<odoo>
+    <!-- Vista lista -->
+    <record id="view_wfh_employee_config_list" model="ir.ui.view">
+        <field name="name">berpia.wfh.employee.config.list</field>
+        <field name="model">berpia.wfh.employee.config</field>
+        <field name="arch" type="xml">
+            <list string="Remote Work Configuration">
+                <field name="employee_id" />
+                <field name="max_wfh_days" string="Weekly Max" />
+                <field name="wfh_mon" string="Mon" />
+                <field name="wfh_tue" string="Tue" />
+                <field name="wfh_wed" string="Wed" />
+                <field name="wfh_thu" string="Thu" />
+                <field name="wfh_fri" string="Fri" />
+                <field
+                    name="wfh_state"
+                    widget="badge"
+                    decoration-info="wfh_state == 'draft'"
+                    decoration-success="wfh_state == 'validated'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista formulario -->
+    <record id="view_wfh_employee_config_form" model="ir.ui.view">
+        <field name="name">berpia.wfh.employee.config.form</field>
+        <field name="model">berpia.wfh.employee.config</field>
+        <field name="arch" type="xml">
+            <form string="Remote Work Configuration">
+                <header>
+                    <button
+                        name="action_validate_wfh"
+                        string="Validate Configuration"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="wfh_state == 'validated'"
+                    />
+                    <field name="wfh_state" widget="statusbar" readonly="1" />
+                </header>
+                <sheet>
+                    <group>
+                        <group name="employee_info" string="Employee">
+                            <field name="employee_id" readonly="1" />
+                            <field name="user_id" invisible="1" />
+                            <field name="can_edit_wfh_limit" invisible="1" />
+                            <field name="can_edit_wfh_days" invisible="1" />
+                        </group>
+                        <group name="limits" string="Limits">
+                            <field
+                                name="max_wfh_days"
+                                readonly="not can_edit_wfh_limit"
+                            />
+                        </group>
+                    </group>
+                    <group name="base_days" string="Remote Work Base Days">
+                        <group>
+                            <field name="wfh_mon" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_tue" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_wed" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_thu" readonly="not can_edit_wfh_days" />
+                        </group>
+                        <group>
+                            <field name="wfh_fri" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_sat" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_sun" readonly="not can_edit_wfh_days" />
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="wfh_state == 'validated'">
+                        * When the configuration is validated, remote work records for the next year will be generated automatically.
+                    </p>
+                    <p class="text-warning" invisible="wfh_state == 'draft'">
+                        * Any change to the base days or the limit will return the configuration to 'Pending Validation' and require a new validation.
+                    </p>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción "Configuraciones del Equipo" -->
+    <record id="action_wfh_config_team" model="ir.actions.act_window">
+        <field name="name">Team Configurations</field>
+        <field name="res_model">berpia.wfh.employee.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage your team's remote work configurations.
+            </p>
+        </field>
+    </record>
+</odoo>
