@@ -2,8 +2,11 @@
 del calendario.
 """
 
+import logging
 from collections import Counter
 from datetime import timedelta
+
+from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -11,6 +14,11 @@ from odoo.exceptions import ValidationError
 from .wfh_weekday import WEEKDAY_FIELDS, get_active_weekday_codes
 
 DAY_FIELDS = tuple(WEEKDAY_FIELDS.values())
+# Días base generados por delante. La tarea programada vuelve a ampliar hasta aquí
+# cada 6 meses, así que nunca quedan menos de 6 meses generados.
+HORIZON = relativedelta(months=12)
+
+_logger = logging.getLogger(__name__)
 
 
 class BerpiaWfhEmployeeConfig(models.Model):
@@ -59,6 +67,13 @@ class BerpiaWfhEmployeeConfig(models.Model):
     can_edit_wfh_days = fields.Boolean(
         compute="_compute_can_edit_wfh_days",
         string="Can Edit Remote Work Base Days",
+    )
+    wfh_generated_until = fields.Date(
+        string="Base Days Generated Until",
+        readonly=True,
+        copy=False,
+        help="Last date for which base days have been generated. They are extended "
+        "automatically every 6 months.",
     )
     wfh_mon = fields.Boolean("Monday")
     wfh_tue = fields.Boolean("Tuesday")
@@ -185,12 +200,64 @@ class BerpiaWfhEmployeeConfig(models.Model):
         return True
 
     def _apply_validation(self, start_date):
-        """Marca la configuración como validada y ajusta los días base de un año desde
-        start_date.
+        """Marca la configuración como validada y ajusta los días base desde
+        start_date hasta el horizonte.
         """
         self.ensure_one()
-        self.sudo().wfh_state = "validated"
-        self._sync_base_records(start_date, start_date + timedelta(days=365))
+        end_date = start_date + HORIZON
+        self.sudo().write({"wfh_state": "validated", "wfh_generated_until": end_date})
+        self._sync_base_records(start_date, end_date)
+
+    @api.model
+    def _cron_extend_base_days(self):
+        """Amplía los días base de las configuraciones validadas hasta el horizonte.
+
+        Solo genera las fechas nuevas: lo ya generado no se toca, para respetar los
+        días que el responsable haya cancelado.
+        """
+        today = fields.Date.context_today(self)
+        target = today + HORIZON
+        configs = self.sudo().search(
+            [
+                ("wfh_state", "=", "validated"),
+                ("employee_id.active", "=", True),
+                "|",
+                ("wfh_generated_until", "=", False),
+                ("wfh_generated_until", "<", target),
+            ]
+        )
+        for config in configs:
+            last = config.wfh_generated_until or config._get_last_base_day()
+            start = max(last + timedelta(days=1), today) if last else today
+            try:
+                with self.env.cr.savepoint():
+                    config._sync_base_records(start, target)
+                    config.wfh_generated_until = target
+            except Exception:
+                # Un empleado con datos inconsistentes no debe frenar al resto.
+                _logger.exception(
+                    "No se han podido ampliar los días base de %s",
+                    config.employee_id.name,
+                )
+
+    def _get_last_base_day(self):
+        """Último día base existente: para configuraciones validadas antes de que se
+        guardara hasta dónde se había generado.
+        """
+        self.ensure_one()
+        last = (
+            self.env["berpia.wfh.calendar"]
+            .sudo()
+            .search(
+                [
+                    ("employee_id", "=", self.employee_id.id),
+                    ("request_type", "=", "base"),
+                ],
+                order="date desc",
+                limit=1,
+            )
+        )
+        return last.date
 
     def _sync_base_records(self, start_date, end_date):
         """Crea los días base que faltan y elimina los que sobran.
@@ -200,11 +267,15 @@ class BerpiaWfhEmployeeConfig(models.Model):
         """
         self.ensure_one()
         Calendar = self.env["berpia.wfh.calendar"].sudo()
+        # Desde el lunes de esa semana, para que el cupo cuente lo que ya hay en ella.
+        week_start = start_date - timedelta(days=start_date.weekday())
         records = Calendar.search(
-            [("employee_id", "=", self.employee_id.id), ("date", ">=", start_date)]
+            [("employee_id", "=", self.employee_id.id), ("date", ">=", week_start)]
         )
         base_records = records.filtered(
-            lambda r: r.request_type == "base" and r.state != "rejected"
+            lambda r: r.date >= start_date
+            and r.request_type == "base"
+            and r.state != "rejected"
         )
         base_dates = self._get_base_dates(start_date, end_date, records - base_records)
         kept_records = base_records.filtered(
