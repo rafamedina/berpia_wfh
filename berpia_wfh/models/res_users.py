@@ -9,9 +9,12 @@ class ResUsers(models.Model):
     _inherit = "res.users"
 
     wfh_role = fields.Selection(
-        [("admin", "Administrator")],
+        [("admin", "Approves own requests")],
         string="Remote Work-Wavext",
         default=False,
+        help="For people without a manager: they can approve their own remote work "
+        "requests. It does not give access to other employees; for that, use the "
+        "'Administrator (all employees)' group.",
     )
 
     def _is_wfh_admin(self):
