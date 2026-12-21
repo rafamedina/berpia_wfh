@@ -21,7 +21,7 @@ El sistema controla que nadie teletrabaje más días de los permitidos por polí
 empresa.
 
 1. Abre la app **Empleados** y entra en la ficha del empleado.
-2. Pulsa el botón **Config Teletrabajo**. Si el empleado no tiene configuración, se crea
+2. Pulsa el botón **Config teletrabajo**. Si el empleado no tiene configuración, se crea
    en ese momento.
 3. En el campo **Días Máximos de Teletrabajo**, introduce el número (ej. `2`).
 4. Guarda el registro.
@@ -41,13 +41,13 @@ Los días base son aquellos en los que el empleado teletrabaja de forma recurren
 Para que los días sean efectivos, la configuración debe ser validada por un responsable
 o administrador.
 
-1. Haz clic en el botón **Validar Configuración**.
+1. Haz clic en el botón **Validar configuración**.
 2. El sistema cambiará el estado a **Validado** y generará automáticamente registros de
    tipo "Base" en el calendario para los próximos 12 meses. Los días que caen en festivo
    no se generan.
 
 ## Conclusión
 
-¡Listo! Si vas a **Teletrabajo > Calendario del Equipo**, verás que el empleado ya tiene
+¡Listo! Si vas a **Teletrabajo > Calendario del equipo**, verás que el empleado ya tiene
 sus jornadas asignadas. A partir de ahora, el empleado podrá gestionar sus días o
 solicitar cambios sobre esta base.

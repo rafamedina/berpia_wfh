@@ -7,11 +7,11 @@ flujo de aprobaciones.
 
 Una excepción es un día de teletrabajo puntual que no coincide con tus días base.
 
-1. Ve a **Teletrabajo > Mis Días**.
+1. Ve a **Teletrabajo > Mis días**.
 2. Crea un nuevo registro.
-3. Selecciona la fecha deseada. El tipo por defecto es **Día Extra de Teletrabajo**.
+3. Selecciona la fecha deseada. El tipo por defecto es **Día extra de teletrabajo**.
 4. Escribe el **Motivo de la solicitud** (es obligatorio).
-5. Haz clic en **Solicitar Aprobación**. Tu responsable recibirá una notificación.
+5. Haz clic en **Solicitar aprobación**. Tu responsable recibirá una notificación.
 
 ## Cómo realizar un intercambio (Swap)
 
@@ -20,17 +20,17 @@ presencialmente un día que te tocaba teletrabajo:
 
 1. Crea un nuevo registro en el calendario.
 2. Selecciona la fecha en la que **quieres teletrabajar**.
-3. Cambia el **Tipo de Solicitud** a **Cambio de Día de Teletrabajo**.
+3. Cambia el **Tipo de solicitud** a **Cambio de día de teletrabajo**.
 4. Selecciona en el campo **Día que quieres cancelar** la fecha (ya aprobada) en la que
    irás a la oficina.
-5. Haz clic en **Solicitar Aprobación**.
+5. Haz clic en **Solicitar aprobación**.
 
 ## Cómo aprobar solicitudes (Responsables)
 
 Si eres responsable de un equipo:
 
 1. Recibirás un correo por cada solicitud. Las pendientes están en **Teletrabajo >
-   Calendario del Equipo**.
+   Calendario del equipo**.
 2. Al abrir una solicitud, revisa la fecha y el motivo.
 3. Haz clic en **Aceptar** o **Denegar**. Para denegar, escribe antes el motivo.
    - Nota: Puedes aprobar días que superen el máximo semanal del empleado. El máximo
@@ -52,7 +52,7 @@ Si tienes asignado el rol **Aprueba sus propias solicitudes** en tu ficha de usu
 ## Días base en festivos
 
 Los días base que caen en un festivo no se generan, y tampoco se cambian por otro día de
-esa semana. Si quieres teletrabajar otro día esa semana, pídelo como **Día Extra**.
+esa semana. Si quieres teletrabajar otro día esa semana, pídelo como **día extra**.
 
 Los festivos se leen de las ausencias generales de la compañía (las de **Ausencias >
 Configuración > Días festivos**, o la pestaña de ausencias globales del horario de
@@ -67,7 +67,7 @@ futuros se quitan del calendario: días base, días extra, intercambios y solici
 pendientes. Los días pasados se conservan como historial. Si ya tenía puesta una fecha
 de salida futura, se conservan también los días hasta esa fecha.
 
-Su configuración vuelve a **Pendiente de Validación** y queda una nota en ella con
+Su configuración vuelve a **Pendiente de validación** y queda una nota en ella con
 cuántos días se han quitado. Si el empleado vuelve, reactívalo y valida de nuevo su
 configuración para regenerar sus días.
 
@@ -76,7 +76,7 @@ configuración para regenerar sus días.
 Hay tres plantillas: solicitud enviada, aprobada y rechazada. Se puede cambiar el
 asunto, el texto, el remitente y el destinatario.
 
-1. Ve a **Teletrabajo > Gestión de Mi Equipo > Plantillas de Correo**.
+1. Ve a **Teletrabajo > Mi equipo > Plantillas de correo**.
 2. Abre la plantilla, haz los cambios y guarda.
 
 - **Quién puede hacerlo**: los administradores de Odoo y los usuarios del grupo **Mail
