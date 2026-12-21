@@ -40,10 +40,10 @@ Antes de empezar:
 
 Para cada empleado:
 
-#. Abre su ficha en **Empleados** y pulsa **Config Teletrabajo**.
+#. Abre su ficha en **Empleados** y pulsa **Config teletrabajo**.
 #. Su responsable indica el **máximo de días por semana**.
 #. Marca sus **días fijos**.
-#. El responsable pulsa **Validar Configuración**. Los días aparecen en el calendario.
+#. El responsable pulsa **Validar configuración**. Los días aparecen en el calendario.
 
 Si cambian los días fijos o el máximo, hay que volver a validar.
 
@@ -53,14 +53,14 @@ Uso
 Si eres empleado
 ----------------
 
-#. Ve a **Teletrabajo > Mis Días** y crea una solicitud.
+#. Ve a **Teletrabajo > Mis días** y crea una solicitud.
 #. Elige la fecha y el tipo de solicitud, y escribe el motivo.
-#. Pulsa **Solicitar Aprobación**. Tu responsable recibe un aviso.
+#. Pulsa **Solicitar aprobación**. Tu responsable recibe un aviso.
 
 Si eres responsable
 -------------------
 
-#. Las solicitudes de tu equipo están en **Teletrabajo > Calendario del Equipo**.
+#. Las solicitudes de tu equipo están en **Teletrabajo > Calendario del equipo**.
 #. Abre la solicitud y pulsa **Aceptar** o **Denegar**. Para denegar, escribe el motivo.
 
 Preguntas frecuentes
@@ -83,7 +83,7 @@ Preguntas frecuentes
   Quien tenga el grupo **Teletrabajo / Administrador (todos los empleados)**.
 
 **¿Se pueden cambiar los textos de los correos?**
-  Sí, en **Teletrabajo > Gestión de Mi Equipo > Plantillas de Correo**. Hace falta
+  Sí, en **Teletrabajo > Mi equipo > Plantillas de correo**. Hace falta
   ser administrador o tener el grupo de edición de plantillas de correo.
 
 Créditos
