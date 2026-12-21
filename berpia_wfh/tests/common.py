@@ -14,6 +14,9 @@ class WfhCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Los textos se comprueban en inglés aunque el idioma por defecto de la base
+        # sea otro (por ejemplo, si solo se ha cargado el español).
+        cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         cls.Calendar = cls.env["berpia.wfh.calendar"]
         cls.Config = cls.env["berpia.wfh.employee.config"]
         cls.group_admin = cls.env.ref("berpia_wfh.group_wfh_admin")
