@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Acción que abre las plantillas de correo de teletrabajo, para editarlas sin pasar por los ajustes técnicos. -->
 <odoo>
     <record id="action_wfh_mail_templates" model="ir.actions.act_window">

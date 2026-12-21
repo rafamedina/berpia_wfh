@@ -14,14 +14,23 @@ class TestHrEmployee(WfhCommon):
         self.assertTrue(self._config(employee))
 
     def test_config_button_opens_own_config(self):
-        for record in (self.employee, self.env["hr.employee.public"].browse(self.employee.id)):
+        for record in (
+            self.employee,
+            self.env["hr.employee.public"].browse(self.employee.id),
+        ):
             action = record.with_user(self.user_employee).action_view_wfh_config()
             self.assertEqual(action["res_id"], self.config.id)
 
     def test_config_button_recreates_missing_config_with_safe_defaults(self):
         self.config.unlink()
-        public = self.env["hr.employee.public"].browse(self.employee.id).with_user(self.user_employee)
-        public.with_context(default_max_wfh_days=7, default_wfh_state="validated").action_view_wfh_config()
+        public = (
+            self.env["hr.employee.public"]
+            .browse(self.employee.id)
+            .with_user(self.user_employee)
+        )
+        public.with_context(
+            default_max_wfh_days=7, default_wfh_state="validated"
+        ).action_view_wfh_config()
         config = self._config(self.employee)
         self.assertEqual((config.max_wfh_days, config.wfh_state), (0, "draft"))
 
@@ -34,7 +43,10 @@ class TestHrEmployee(WfhCommon):
 
     def test_calendar_button_and_counter(self):
         self._request()
-        for record in (self.employee, self.env["hr.employee.public"].browse(self.employee.id)):
+        for record in (
+            self.employee,
+            self.env["hr.employee.public"].browse(self.employee.id),
+        ):
             record = record.with_user(self.user_employee)
             action = record.action_view_wfh_calendar()
             self.assertEqual(record.wfh_count, 1)

@@ -12,7 +12,14 @@ class TestCalendarAccess(WfhCommon):
         return (
             self.Calendar.with_user(self.user_employee)
             .with_context(**(context or {}))
-            .create({"employee_id": self.employee.id, "date": MONDAY, "reason": "Motivo", **values})
+            .create(
+                {
+                    "employee_id": self.employee.id,
+                    "date": MONDAY,
+                    "reason": "Motivo",
+                    **values,
+                }
+            )
         )
 
     def test_create_only_as_draft_request(self):
@@ -38,10 +45,17 @@ class TestCalendarAccess(WfhCommon):
             record.unlink()
 
     def test_manager_and_admin_keep_full_control(self):
-        """Quien gestiona al empleado crea, mueve y corrige registros en cualquier estado."""
+        """Quien gestiona al empleado crea, mueve y corrige registros en cualquier
+        estado.
+        """
         for user in (self.user_manager, self.user_admin):
             record = self.Calendar.with_user(user).create(
-                {"employee_id": self.employee.id, "date": MONDAY, "reason": "Motivo", "state": "approved"}
+                {
+                    "employee_id": self.employee.id,
+                    "date": MONDAY,
+                    "reason": "Motivo",
+                    "state": "approved",
+                }
             )
             record.write({"date": TUESDAY})
             record.write({"state": "draft"})
@@ -55,13 +69,22 @@ class TestCalendarAccess(WfhCommon):
 
     def test_cannot_turn_request_into_base_day(self):
         with self.assertRaises(ValidationError):
-            self._request().with_user(self.user_employee).write({"request_type": "base"})
+            self._request().with_user(self.user_employee).write(
+                {"request_type": "base"}
+            )
 
     def test_employee_cannot_edit_resolved_request(self):
         for state in ("approved", "rejected"):
             record = self._request(state=state)
-            for values in ({"date": TUESDAY}, {"reason": "Otro"}, {"request_type": "swap"}):
-                with self.subTest(state=state, values=values), self.assertRaises(ValidationError):
+            for values in (
+                {"date": TUESDAY},
+                {"reason": "Otro"},
+                {"request_type": "swap"},
+            ):
+                with (
+                    self.subTest(state=state, values=values),
+                    self.assertRaises(ValidationError),
+                ):
                     record.with_user(self.user_employee).write(values)
             record.unlink()
 
@@ -74,7 +97,9 @@ class TestCalendarAccess(WfhCommon):
 
     def test_cannot_reassign_to_other_employee(self):
         with self.assertRaises(AccessError):
-            self._request().with_user(self.user_employee).write({"employee_id": self.manager.id})
+            self._request().with_user(self.user_employee).write(
+                {"employee_id": self.manager.id}
+            )
 
     def test_manager_can_reassign_within_team(self):
         record = self._request().with_user(self.user_manager)
@@ -83,7 +108,9 @@ class TestCalendarAccess(WfhCommon):
 
     def test_employee_cannot_write_rejection_reason(self):
         with self.assertRaises(ValidationError):
-            self._request(state="requested").with_user(self.user_employee).write({"rejection_reason": "x"})
+            self._request(state="requested").with_user(self.user_employee).write(
+                {"rejection_reason": "x"}
+            )
 
     def test_employee_cannot_delete_approved_day(self):
         with self.assertRaises(ValidationError):
@@ -101,7 +128,9 @@ class TestCalendarAccess(WfhCommon):
         self.assertFalse(record.exists())
 
     def test_employee_cannot_approve_or_reject_own_request(self):
-        record = self._request(state="requested", rejection_reason="x").with_user(self.user_employee)
+        record = self._request(state="requested", rejection_reason="x").with_user(
+            self.user_employee
+        )
         with self.assertRaises(ValidationError):
             record.action_approve()
         with self.assertRaises(ValidationError):
@@ -118,7 +147,10 @@ class TestCalendarAccess(WfhCommon):
         record = self._request(state="requested", rejection_reason="x")
         for user in (self.user_coworker, self.user_role):
             for action in ("action_approve", "action_reject"):
-                with self.subTest(user=user.login, action=action), self.assertRaises(AccessError):
+                with (
+                    self.subTest(user=user.login, action=action),
+                    self.assertRaises(AccessError),
+                ):
                     getattr(record.with_user(user), action)()
         with self.assertRaises(AccessError):
             self._request(TUESDAY).with_user(self.user_coworker).action_requested()
@@ -147,22 +179,41 @@ class TestCalendarAccess(WfhCommon):
 
     def test_company_isolation(self):
         company = self.env["res.company"].create({"name": "Otra"})
-        foreign = self.env["hr.employee"].create({"name": "Ajeno", "company_id": company.id})
+        foreign = self.env["hr.employee"].create(
+            {"name": "Ajeno", "company_id": company.id}
+        )
         record = self._request(employee=foreign)
         config = self._config(foreign)
         admin = self.user_admin
-        self.assertFalse(self.Calendar.with_user(admin).search([("id", "=", record.id)]))
+        self.assertFalse(
+            self.Calendar.with_user(admin).search([("id", "=", record.id)])
+        )
         self.assertFalse(self.Config.with_user(admin).search([("id", "=", config.id)]))
         admin.company_ids += company
         allowed = {"allowed_company_ids": admin.company_ids.ids}
-        self.assertTrue(self.Calendar.with_user(admin).with_context(**allowed).search([("id", "=", record.id)]))
-        self.assertTrue(self.Config.with_user(admin).with_context(**allowed).search([("id", "=", config.id)]))
+        self.assertTrue(
+            self.Calendar.with_user(admin)
+            .with_context(**allowed)
+            .search([("id", "=", record.id)])
+        )
+        self.assertTrue(
+            self.Config.with_user(admin)
+            .with_context(**allowed)
+            .search([("id", "=", config.id)])
+        )
 
     def test_visibility(self):
-        """El empleado ve lo suyo, el responsable lo suyo y lo de su equipo, y el administrador todo."""
+        """El empleado ve lo suyo, el responsable lo suyo y lo de su equipo, y el
+        administrador todo.
+        """
         own, coworker, manager, outsider = (
             self._request(employee=employee)
-            for employee in (self.employee, self.coworker, self.manager, self.role_employee)
+            for employee in (
+                self.employee,
+                self.coworker,
+                self.manager,
+                self.role_employee,
+            )
         )
         everything = own + coworker + manager + outsider
         expected = {
@@ -173,17 +224,23 @@ class TestCalendarAccess(WfhCommon):
         }
         for user, records in expected.items():
             with self.subTest(user=user.login):
-                visible = self.Calendar.with_user(user).search([("id", "in", everything.ids)])
+                visible = self.Calendar.with_user(user).search(
+                    [("id", "in", everything.ids)]
+                )
                 self.assertEqual(visible, records)
 
     def test_cannot_touch_other_employee(self):
         with self.assertRaises(AccessError):
             self._create_as_employee(employee_id=self.coworker.id)
         with self.assertRaises(AccessError):
-            self._request(employee=self.coworker).with_user(self.user_employee).write({"reason": "Otro"})
+            self._request(employee=self.coworker).with_user(self.user_employee).write(
+                {"reason": "Otro"}
+            )
 
     def test_role_admin_approves_own_request(self):
-        record = self._request(employee=self.role_employee, state="requested").with_user(self.user_role)
+        record = self._request(
+            employee=self.role_employee, state="requested"
+        ).with_user(self.user_role)
         self.assertTrue(record.display_approve_buttons)
         record.action_approve()
         self.assertEqual(record.state, "approved")

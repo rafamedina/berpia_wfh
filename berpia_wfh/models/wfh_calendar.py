@@ -22,7 +22,7 @@ class BerpiaWfhCalendar(models.Model):
     _description = "Remote Work Calendar"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 
-    name = fields.Char(string="Name", compute="_compute_name", store=True)
+    name = fields.Char(compute="_compute_name", store=True)
     employee_id = fields.Many2one(
         "hr.employee",
         string="Employee",
@@ -37,7 +37,7 @@ class BerpiaWfhCalendar(models.Model):
         compute="_compute_manager_id",
         store=True,
     )
-    date = fields.Date(string="Date", required=True, tracking=True)
+    date = fields.Date(required=True, tracking=True)
     state = fields.Selection(
         [
             ("draft", "Draft"),
@@ -52,32 +52,34 @@ class BerpiaWfhCalendar(models.Model):
     )
     request_type = fields.Selection(
         [("base", "Base Day (Automatic)"), *MANUAL_REQUEST_TYPES],
-        string="Request Type",
         default="extra",
         required=True,
         tracking=True,
     )
     manual_request_type = fields.Selection(
         MANUAL_REQUEST_TYPES,
-        string="Manual Request Type",
         compute="_compute_manual_request_type",
         inverse="_inverse_manual_request_type",
     )
     reason = fields.Text(string="Request Reason", tracking=True)
-    rejection_reason = fields.Text(string="Rejection Reason", tracking=True)
+    rejection_reason = fields.Text(tracking=True)
     day_to_replace_id = fields.Many2one(
         "berpia.wfh.weekday",
         string="Base Day to Change",
         ondelete="restrict",
-        help="For 'Base Day Change', indicate which day of your weekly pattern you want to change.",
+        help="For 'Base Day Change', indicate which day of your weekly pattern you "
+        "want to change.",
         tracking=True,
     )
-    available_weekday_ids = fields.Many2many("berpia.wfh.weekday", compute="_compute_available_weekdays")
+    available_weekday_ids = fields.Many2many(
+        "berpia.wfh.weekday", compute="_compute_available_weekdays"
+    )
     swap_calendar_record_id = fields.Many2one(
         "berpia.wfh.calendar",
         string="Day to Cancel",
         ondelete="set null",
-        help="Select the approved remote work day you will give up in exchange for the new date.",
+        help="Select the approved remote work day you will give up in exchange for "
+        "the new date.",
         tracking=True,
     )
     can_edit_employee_id = fields.Boolean(
@@ -88,17 +90,22 @@ class BerpiaWfhCalendar(models.Model):
         string="Show Approval Buttons",
         compute="_compute_display_approve_buttons",
     )
-    # Nombres que reconoce la vista calendario de Odoo, con el mismo criterio que Ausencias (hr.leave).
+    # Nombres que reconoce la vista calendario de Odoo, con el mismo criterio que
+    # Ausencias (hr.leave).
     is_hatched = fields.Boolean(string="Hatched", compute="_compute_calendar_style")
-    is_striked = fields.Boolean(string="Struck Through", compute="_compute_calendar_style")
+    is_striked = fields.Boolean(
+        string="Struck Through", compute="_compute_calendar_style"
+    )
 
     _sql_constraints = [
         (
             "unique_employee_date",
             "unique(employee_id, date)",
             "A remote work record already exists for this employee on that date.\n\n"
-            "If it was rejected, delete it before requesting it again. To swap one day for another, "
-            "use 'New Date' with the free day and select the current day in 'Day to Cancel'.",
+            "If it was rejected, delete it before requesting it again. To swap one "
+            "day for another, "
+            "use 'New Date' with the free day and select the current day in 'Day to "
+            "Cancel'.",
         ),
     ]
 
@@ -112,12 +119,16 @@ class BerpiaWfhCalendar(models.Model):
     @api.depends("date")
     @api.depends_context("show_date")
     def _compute_display_name(self):
-        """Muestra la fecha en lugar del empleado al elegir el día que se cancela en un intercambio."""
+        """Muestra la fecha en lugar del empleado al elegir el día que se cancela en un
+        intercambio.
+        """
         if self.env.context.get("show_date"):
             for rec in self:
-                rec.display_name = rec.date.strftime("%d/%m/%Y") if rec.date else rec.name
+                rec.display_name = (
+                    rec.date.strftime("%d/%m/%Y") if rec.date else rec.name
+                )
         else:
-            super()._compute_display_name()
+            return super()._compute_display_name()
 
     @api.depends("employee_id.parent_id")
     def _compute_manager_id(self):
@@ -127,7 +138,9 @@ class BerpiaWfhCalendar(models.Model):
     @api.depends("request_type")
     def _compute_manual_request_type(self):
         for rec in self:
-            rec.manual_request_type = rec.request_type if rec.request_type != "base" else False
+            rec.manual_request_type = (
+                rec.request_type if rec.request_type != "base" else False
+            )
 
     def _inverse_manual_request_type(self):
         for rec in self:
@@ -138,11 +151,15 @@ class BerpiaWfhCalendar(models.Model):
     def _compute_available_weekdays(self):
         for rec in self:
             codes = get_active_weekday_codes(rec._get_wfh_config())
-            rec.available_weekday_ids = self.env["berpia.wfh.weekday"].search([("code", "in", codes)])
+            rec.available_weekday_ids = self.env["berpia.wfh.weekday"].search(
+                [("code", "in", codes)]
+            )
 
     @api.depends_context("uid")
     def _compute_can_edit_employee_id(self):
-        self.can_edit_employee_id = self.env.user.has_group("berpia_wfh.group_wfh_manager")
+        self.can_edit_employee_id = self.env.user.has_group(
+            "berpia_wfh.group_wfh_manager"
+        )
 
     @api.depends_context("uid")
     @api.depends("employee_id.parent_id.user_id", "employee_id.user_id")
@@ -171,27 +188,43 @@ class BerpiaWfhCalendar(models.Model):
             if not active_codes:
                 raise ValidationError(
                     _(
-                        "You cannot request a Base Day Change because you currently have 0 remote work days configured."
+                        "You cannot request a Base Day Change because you currently "
+                        "have 0 remote work days configured."
                     )
                 )
             if len(active_codes) > 1 and not rec.day_to_replace_id:
                 raise ValidationError(
-                    _("You have several base days configured. You must select which one you want to change.")
+                    _(
+                        "You have several base days configured. You must select which "
+                        "one you want to change."
+                    )
                 )
             if rec.day_to_replace_id and rec.day_to_replace_id.code not in active_codes:
-                raise ValidationError(_("The day you want to change is not one of your base days."))
+                raise ValidationError(
+                    _("The day you want to change is not one of your base days.")
+                )
 
     @api.constrains("request_type", "swap_calendar_record_id", "employee_id")
     def _check_swap_target(self):
-        # sudo: el día indicado puede ser de otro empleado y no ser legible por el usuario.
+        # sudo: el día indicado puede ser de otro empleado y no ser legible por el
+        # usuario.
         for rec in self.sudo().filtered(lambda r: r.request_type == "swap"):
             target = rec.swap_calendar_record_id
             if target.employee_id != rec.employee_id or target.state != "approved":
-                raise ValidationError(_("You must select which approved day of the same employee you want to replace."))
+                raise ValidationError(
+                    _(
+                        "You must select which approved day of the same employee you "
+                        "want to replace."
+                    )
+                )
 
     # Utilidades
 
     def _get_wfh_config(self):
         """Configuración del empleado; vacía si todavía no tiene."""
         self.ensure_one()
-        return self.env["berpia.wfh.employee.config"].sudo().search([("employee_id", "=", self.employee_id.id)])
+        return (
+            self.env["berpia.wfh.employee.config"]
+            .sudo()
+            .search([("employee_id", "=", self.employee_id.id)])
+        )

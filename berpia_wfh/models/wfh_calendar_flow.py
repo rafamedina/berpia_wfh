@@ -9,6 +9,8 @@ from odoo.exceptions import ValidationError
 from .wfh_weekday import WEEKDAY_FIELDS, get_active_weekday_codes
 
 
+# El modelo se reparte por temas en varios ficheros a propósito (ver wfh_calendar.py).
+# pylint: disable=consider-merging-classes-inherited
 class BerpiaWfhCalendar(models.Model):
     _inherit = "berpia.wfh.calendar"
 
@@ -40,13 +42,20 @@ class BerpiaWfhCalendar(models.Model):
         for rec in self:
             rec._check_can_process()
             if not rec.rejection_reason:
-                raise ValidationError(_("You must provide a rejection reason before rejecting the request."))
+                raise ValidationError(
+                    _(
+                        "You must provide a rejection reason before rejecting the "
+                        "request."
+                    )
+                )
             rec.sudo().state = "rejected"
             rec._send_notification_email("berpia_wfh.mail_template_wfh_rejected")
             rec._close_own_activities()
 
     def _apply_pattern_change(self):
-        """Sustituye el día base en la configuración y regenera el calendario desde la fecha solicitada."""
+        """Sustituye el día base en la configuración y regenera el calendario desde la
+        fecha solicitada.
+        """
         self.ensure_one()
         config = self._get_wfh_config()
         old_code = self.day_to_replace_id.code or get_active_weekday_codes(config)[0]
@@ -55,5 +64,7 @@ class BerpiaWfhCalendar(models.Model):
         config._apply_validation(self.date)
 
     def _close_own_activities(self):
-        activities = self.activity_ids.filtered(lambda activity: activity.user_id == self.env.user)
+        activities = self.activity_ids.filtered(
+            lambda activity: activity.user_id == self.env.user
+        )
         activities.action_feedback(feedback=_("Processed by the manager."))

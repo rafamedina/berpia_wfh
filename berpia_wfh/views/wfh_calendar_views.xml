@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Días de teletrabajo: vistas calendario, lista y formulario, y acciones que las abren. -->
 <odoo>
     <!-- Vista calendario -->
@@ -6,16 +6,18 @@
         <field name="name">berpia.wfh.calendar.calendar</field>
         <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
-            <calendar string="Remote Work"
-                      date_start="date"
-                      mode="month"
-                      scales="month"
-                      color="employee_id"
-                      quick_create="0">
-                <field name="employee_id" avatar_field="image_128" filters="1"/>
-                <field name="state" invisible="1" filters="1"/>
-                <field name="is_hatched" invisible="1"/>
-                <field name="is_striked" invisible="1"/>
+            <calendar
+                string="Remote Work"
+                date_start="date"
+                mode="month"
+                scales="month"
+                color="employee_id"
+                quick_create="0"
+            >
+                <field name="employee_id" avatar_field="image_128" filters="1" />
+                <field name="state" invisible="1" filters="1" />
+                <field name="is_hatched" invisible="1" />
+                <field name="is_striked" invisible="1" />
             </calendar>
         </field>
     </record>
@@ -25,15 +27,21 @@
         <field name="name">berpia.wfh.calendar.list</field>
         <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
-            <list string="Remote Work" decoration-info="state == 'requested'" decoration-muted="state == 'rejected'">
-                <field name="employee_id"/>
-                <field name="date"/>
-                <field name="request_type"/>
-                <field name="state"
-                       decoration-info="state == 'requested'"
-                       decoration-success="state == 'approved'"
-                       decoration-danger="state == 'rejected'"
-                       widget="badge"/>
+            <list
+                string="Remote Work"
+                decoration-info="state == 'requested'"
+                decoration-muted="state == 'rejected'"
+            >
+                <field name="employee_id" />
+                <field name="date" />
+                <field name="request_type" />
+                <field
+                    name="state"
+                    decoration-info="state == 'requested'"
+                    decoration-success="state == 'approved'"
+                    decoration-danger="state == 'rejected'"
+                    widget="badge"
+                />
             </list>
         </field>
     </record>
@@ -45,57 +53,106 @@
         <field name="arch" type="xml">
             <form string="Remote Work">
                 <header>
-                    <button name="action_requested" string="Request Approval" type="object" class="oe_highlight" invisible="state != 'draft'"/>
-                    <button name="action_approve" string="Approve" type="object" class="btn-success" invisible="state != 'requested' or not display_approve_buttons"/>
-                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="state != 'requested' or not display_approve_buttons"/>
-                    <field name="state" widget="statusbar" readonly="1" statusbar_visible="draft,requested,approved,rejected"/>
+                    <button
+                        name="action_requested"
+                        string="Request Approval"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="state != 'draft'"
+                    />
+                    <button
+                        name="action_approve"
+                        string="Approve"
+                        type="object"
+                        class="btn-success"
+                        invisible="state != 'requested' or not display_approve_buttons"
+                    />
+                    <button
+                        name="action_reject"
+                        string="Reject"
+                        type="object"
+                        class="btn-danger"
+                        invisible="state != 'requested' or not display_approve_buttons"
+                    />
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        readonly="1"
+                        statusbar_visible="draft,requested,approved,rejected"
+                    />
                 </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="display_approve_buttons" invisible="1"/>
-                            <field name="can_edit_employee_id" invisible="1"/>
-                            <field name="employee_id"
-                                   readonly="state != 'draft' or not can_edit_employee_id"/>
-                            <field name="manager_id"/>
-                            <field name="request_type" readonly="1" invisible="state == 'draft'"/>
-                            <field name="manual_request_type" string="Request Type" required="state == 'draft'" invisible="state != 'draft'"/>
+                            <field name="display_approve_buttons" invisible="1" />
+                            <field name="can_edit_employee_id" invisible="1" />
+                            <field
+                                name="employee_id"
+                                readonly="state != 'draft' or not can_edit_employee_id"
+                            />
+                            <field name="manager_id" />
+                            <field
+                                name="request_type"
+                                readonly="1"
+                                invisible="state == 'draft'"
+                            />
+                            <field
+                                name="manual_request_type"
+                                string="Request Type"
+                                required="state == 'draft'"
+                                invisible="state != 'draft'"
+                            />
                         </group>
                         <group>
-                            <field name="date" string="New Date (Free Day)" readonly="state != 'draft'"/>
-                            <field name="available_weekday_ids" invisible="1"/>
+                            <field
+                                name="date"
+                                string="New Date (Free Day)"
+                                readonly="state != 'draft'"
+                            />
+                            <field name="available_weekday_ids" invisible="1" />
 
                             <!-- Para Cambio de Día (Sustitución puntual) -->
-                            <field name="swap_calendar_record_id"
-                                   invisible="manual_request_type != 'swap' and request_type != 'swap'"
-                                   required="manual_request_type == 'swap' or request_type == 'swap'"
-                                   domain="[('employee_id', '=', employee_id), ('state', '=', 'approved'), ('id', '!=', id)]"
-                                   options="{'no_create': True, 'no_quick_create': True}"
-                                   context="{'show_date': True}"
-                                   readonly="state != 'draft'"/>
+                            <field
+                                name="swap_calendar_record_id"
+                                invisible="manual_request_type != 'swap' and request_type != 'swap'"
+                                required="manual_request_type == 'swap' or request_type == 'swap'"
+                                domain="[('employee_id', '=', employee_id), ('state', '=', 'approved'), ('id', '!=', id)]"
+                                options="{'no_create': True, 'no_quick_create': True}"
+                                context="{'show_date': True}"
+                                readonly="state != 'draft'"
+                            />
 
                             <!-- Para Cambio de Día Base (Patrón semanal) -->
-                            <field name="day_to_replace_id"
-                                   string="Base Day to Cancel"
-                                   invisible="manual_request_type != 'pattern_change' and request_type != 'pattern_change'"
-                                   domain="[('id', 'in', available_weekday_ids)]"
-                                   options="{'no_create': True, 'no_open': True}"
-                                   readonly="state != 'draft'"/>
+                            <field
+                                name="day_to_replace_id"
+                                string="Base Day to Cancel"
+                                invisible="manual_request_type != 'pattern_change' and request_type != 'pattern_change'"
+                                domain="[('id', 'in', available_weekday_ids)]"
+                                options="{'no_create': True, 'no_open': True}"
+                                readonly="state != 'draft'"
+                            />
                         </group>
                     </group>
                     <group string="Request Reason">
-                        <field name="reason"
-                               placeholder="Write the reason for your exceptional request here..."
-                               required="request_type != 'base'"
-                               readonly="state != 'draft'"/>
+                        <field
+                            name="reason"
+                            placeholder="Write the reason for your exceptional request here..."
+                            required="request_type != 'base'"
+                            readonly="state != 'draft'"
+                        />
                     </group>
-                    <group string="Request Rejection" invisible="state != 'rejected' and not (state == 'requested' and display_approve_buttons)">
-                        <field name="rejection_reason"
-                               placeholder="Enter the reason why the request is rejected..."
-                               readonly="state != 'requested'"/>
+                    <group
+                        string="Request Rejection"
+                        invisible="state != 'rejected' and not (state == 'requested' and display_approve_buttons)"
+                    >
+                        <field
+                            name="rejection_reason"
+                            placeholder="Enter the reason why the request is rejected..."
+                            readonly="state != 'requested'"
+                        />
                     </group>
                 </sheet>
-                <chatter/>
+                <chatter />
             </form>
         </field>
     </record>

@@ -68,11 +68,18 @@ class WfhCommon(TransactionCase):
     def _request(self, day=MONDAY, employee=None, **values):
         """Crea una solicitud como superusuario, en el estado que pida el test."""
         return self.Calendar.create(
-            {"employee_id": (employee or self.employee).id, "date": day, "reason": "Motivo", **values}
+            {
+                "employee_id": (employee or self.employee).id,
+                "date": day,
+                "reason": "Motivo",
+                **values,
+            }
         )
 
     def _swap(self, target, day=WEDNESDAY, **values):
-        return self._request(day, request_type="swap", swap_calendar_record_id=target.id, **values)
+        return self._request(
+            day, request_type="swap", swap_calendar_record_id=target.id, **values
+        )
 
     def _base_day(self, day):
         return self._request(day, request_type="base", state="approved")

@@ -1,10 +1,11 @@
 """Día de teletrabajo: validaciones, campos calculados y vista calendario."""
 
+from psycopg2 import IntegrityError
+
 from odoo.exceptions import ValidationError
 from odoo.service.model import _as_validation_error
 from odoo.tests import tagged
 from odoo.tools import mute_logger
-from psycopg2 import IntegrityError
 
 from .common import MONDAY, TUESDAY, WEDNESDAY, WfhCommon
 
@@ -36,7 +37,10 @@ class TestCalendar(WfhCommon):
 
     def test_pattern_change_validations(self):
         with self.assertRaises(ValidationError):  # martes no es día base
-            self._request(request_type="pattern_change", day_to_replace_id=self.env.ref("berpia_wfh.weekday_1").id)
+            self._request(
+                request_type="pattern_change",
+                day_to_replace_id=self.env.ref("berpia_wfh.weekday_1").id,
+            )
         self.config.write({"wfh_tue": True})
         with self.assertRaises(ValidationError):  # hay varios y no se indica cuál
             self._request(request_type="pattern_change")
@@ -46,12 +50,23 @@ class TestCalendar(WfhCommon):
 
     def test_duplicate_date_shows_friendly_message(self):
         self._request()
-        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError) as error, self.env.cr.savepoint():
+        with (
+            mute_logger("odoo.sql_db"),
+            self.assertRaises(IntegrityError) as error,
+            self.env.cr.savepoint(),
+        ):
             self.Calendar.with_user(self.user_employee).create(
-                {"employee_id": self.employee.id, "date": str(MONDAY), "reason": "Duplicado"}
+                {
+                    "employee_id": self.employee.id,
+                    "date": str(MONDAY),
+                    "reason": "Duplicado",
+                }
             )
         message = str(_as_validation_error(self.env, error.exception))
-        self.assertIn("A remote work record already exists for this employee on that date", message)
+        self.assertIn(
+            "A remote work record already exists for this employee on that date",
+            message,
+        )
 
     def test_manager_follows_hierarchy(self):
         record = self._request()
@@ -60,7 +75,9 @@ class TestCalendar(WfhCommon):
         self.assertEqual(record.manager_id, self.role_employee)
 
     def test_calendar_style_by_state(self):
-        """Mismo criterio que Ausencias: aprobado sólido, pendiente rayado, rechazado tachado."""
+        """Mismo criterio que Ausencias: aprobado sólido, pendiente rayado, rechazado
+        tachado.
+        """
         expected = {
             "draft": (True, False),
             "requested": (True, False),
@@ -82,10 +99,17 @@ class TestCalendar(WfhCommon):
         record = self._request(manual_request_type="extra")
         self.assertEqual(record.name, self.employee.name)
         self.assertEqual(record.display_name, self.employee.name)
-        self.assertEqual(record.with_context(show_date=True).display_name, MONDAY.strftime("%d/%m/%Y"))
-        self.assertEqual(self.Calendar.new({}).with_context(show_date=True).display_name, False)
+        self.assertEqual(
+            record.with_context(show_date=True).display_name,
+            MONDAY.strftime("%d/%m/%Y"),
+        )
+        self.assertEqual(
+            self.Calendar.new({}).with_context(show_date=True).display_name, False
+        )
         self.assertEqual(record.manual_request_type, "extra")
-        self.assertEqual(record.available_weekday_ids, self.env.ref("berpia_wfh.weekday_0"))
+        self.assertEqual(
+            record.available_weekday_ids, self.env.ref("berpia_wfh.weekday_0")
+        )
         self.assertFalse(record.with_user(self.user_manager).can_edit_employee_id)
         self.assertTrue(record.with_user(self.user_admin).can_edit_employee_id)
         base = self._request(TUESDAY, request_type="base", reason=False)

@@ -1,4 +1,7 @@
-"""Carga de modelos. wfh_calendar debe ir antes que los wfh_calendar_*, que lo amplían."""
+"""Carga de modelos.
+
+wfh_calendar debe ir antes que los wfh_calendar_*, que lo amplían.
+"""
 
 from . import (
     hr_employee,

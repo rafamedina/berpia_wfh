@@ -1,75 +1,83 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Reglas de registro: qué registros ve y modifica cada usuario.
      Los permisos por modelo están en wfh_access.xml. -->
 <odoo>
-    <data noupdate="0">
-        <!-- Usuario interno: puede gestionar sus propios registros y los de sus subordinados -->
-        <record id="rule_wfh_calendar_hierarchy" model="ir.rule">
-            <field name="name">Calendario Teletrabajo: Usuario y subordinados</field>
-            <field name="model_id" ref="model_berpia_wfh_calendar"/>
-            <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
-            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
-            <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
-            <field name="perm_create" eval="True"/>
-            <field name="perm_unlink" eval="True"/>
-        </record>
+    <!-- Usuario interno: puede gestionar sus propios registros y los de sus subordinados -->
+    <record id="rule_wfh_calendar_hierarchy" model="ir.rule">
+        <field name="name">Calendario Teletrabajo: Usuario y subordinados</field>
+        <field name="model_id" ref="model_berpia_wfh_calendar" />
+        <field
+            name="domain_force"
+        >['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
 
-        <!-- Administrador: todos los registros de sus compañías activas -->
-        <record id="rule_wfh_calendar_admin" model="ir.rule">
-            <field name="name">Calendario Teletrabajo: Administrador</field>
-            <field name="model_id" ref="model_berpia_wfh_calendar"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
-            <field name="groups" eval="[(4, ref('group_wfh_admin'))]"/>
-            <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
-            <field name="perm_create" eval="True"/>
-            <field name="perm_unlink" eval="True"/>
-        </record>
+    <!-- Administrador: todos los registros de sus compañías activas -->
+    <record id="rule_wfh_calendar_admin" model="ir.rule">
+        <field name="name">Calendario Teletrabajo: Administrador</field>
+        <field name="model_id" ref="model_berpia_wfh_calendar" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_wfh_admin'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
 
-        <!-- Usuario interno: puede LEER y EDITAR su propia configuración y la de sus subordinados -->
-        <record id="rule_config_user_hierarchy" model="ir.rule">
-            <field name="name">Teletrabajo Config: Usuario y subordinados</field>
-            <field name="model_id" ref="model_berpia_wfh_employee_config"/>
-            <field name="domain_force">['|', ('user_id', '=', user.id), ('parent_user_id', '=', user.id)]</field>
-            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
-            <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
-            <field name="perm_create" eval="False"/>
-            <field name="perm_unlink" eval="False"/>
-        </record>
+    <!-- Usuario interno: puede LEER y EDITAR su propia configuración y la de sus subordinados -->
+    <record id="rule_config_user_hierarchy" model="ir.rule">
+        <field name="name">Teletrabajo Config: Usuario y subordinados</field>
+        <field name="model_id" ref="model_berpia_wfh_employee_config" />
+        <field
+            name="domain_force"
+        >['|', ('user_id', '=', user.id), ('parent_user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
 
-        <!-- Responsable: además crea y elimina las de sus subordinados, nunca la suya -->
-        <record id="rule_config_manager" model="ir.rule">
-            <field name="name">Teletrabajo Config: Responsable de Teletrabajo</field>
-            <field name="model_id" ref="model_berpia_wfh_employee_config"/>
-            <field name="domain_force">[('parent_user_id', '=', user.id), ('user_id', '!=', user.id)]</field>
-            <field name="groups" eval="[(4, ref('group_wfh_manager'))]"/>
-            <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
-            <field name="perm_create" eval="True"/>
-            <field name="perm_unlink" eval="True"/>
-        </record>
+    <!-- Responsable: además crea y elimina las de sus subordinados, nunca la suya -->
+    <record id="rule_config_manager" model="ir.rule">
+        <field name="name">Teletrabajo Config: Responsable de Teletrabajo</field>
+        <field name="model_id" ref="model_berpia_wfh_employee_config" />
+        <field
+            name="domain_force"
+        >[('parent_user_id', '=', user.id), ('user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_wfh_manager'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
 
-        <!-- Administrador: todas las configuraciones de sus compañías activas -->
-        <record id="rule_config_admin" model="ir.rule">
-            <field name="name">Teletrabajo Config: Admin</field>
-            <field name="model_id" ref="model_berpia_wfh_employee_config"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
-            <field name="groups" eval="[(4, ref('group_wfh_admin'))]"/>
-        </record>
+    <!-- Administrador: todas las configuraciones de sus compañías activas -->
+    <record id="rule_config_admin" model="ir.rule">
+        <field name="name">Teletrabajo Config: Admin</field>
+        <field name="model_id" ref="model_berpia_wfh_employee_config" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_wfh_admin'))]" />
+    </record>
 
-        <!-- Reglas globales: nadie, tampoco el administrador, accede a compañías que no tiene activas -->
-        <record id="rule_wfh_calendar_company" model="ir.rule">
-            <field name="name">Calendario Teletrabajo: Multicompañía</field>
-            <field name="model_id" ref="model_berpia_wfh_calendar"/>
-            <field name="domain_force">[('employee_id.company_id', 'in', company_ids)]</field>
-        </record>
+    <!-- Reglas globales: nadie, tampoco el administrador, accede a compañías que no tiene activas -->
+    <record id="rule_wfh_calendar_company" model="ir.rule">
+        <field name="name">Calendario Teletrabajo: Multicompañía</field>
+        <field name="model_id" ref="model_berpia_wfh_calendar" />
+        <field
+            name="domain_force"
+        >[('employee_id.company_id', 'in', company_ids)]</field>
+    </record>
 
-        <record id="rule_config_company" model="ir.rule">
-            <field name="name">Teletrabajo Config: Multicompañía</field>
-            <field name="model_id" ref="model_berpia_wfh_employee_config"/>
-            <field name="domain_force">[('employee_id.company_id', 'in', company_ids)]</field>
-        </record>
-    </data>
+    <record id="rule_config_company" model="ir.rule">
+        <field name="name">Teletrabajo Config: Multicompañía</field>
+        <field name="model_id" ref="model_berpia_wfh_employee_config" />
+        <field
+            name="domain_force"
+        >[('employee_id.company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

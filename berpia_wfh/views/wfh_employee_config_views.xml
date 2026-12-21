@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Configuración de teletrabajo por empleado: vistas lista y formulario, y acción del equipo. -->
 <odoo>
     <!-- Vista lista -->
@@ -7,14 +7,19 @@
         <field name="model">berpia.wfh.employee.config</field>
         <field name="arch" type="xml">
             <list string="Remote Work Configuration">
-                <field name="employee_id"/>
-                <field name="max_wfh_days" string="Weekly Max"/>
-                <field name="wfh_mon" string="Mon"/>
-                <field name="wfh_tue" string="Tue"/>
-                <field name="wfh_wed" string="Wed"/>
-                <field name="wfh_thu" string="Thu"/>
-                <field name="wfh_fri" string="Fri"/>
-                <field name="wfh_state" widget="badge" decoration-info="wfh_state == 'draft'" decoration-success="wfh_state == 'validated'"/>
+                <field name="employee_id" />
+                <field name="max_wfh_days" string="Weekly Max" />
+                <field name="wfh_mon" string="Mon" />
+                <field name="wfh_tue" string="Tue" />
+                <field name="wfh_wed" string="Wed" />
+                <field name="wfh_thu" string="Thu" />
+                <field name="wfh_fri" string="Fri" />
+                <field
+                    name="wfh_state"
+                    widget="badge"
+                    decoration-info="wfh_state == 'draft'"
+                    decoration-success="wfh_state == 'validated'"
+                />
             </list>
         </field>
     </record>
@@ -26,36 +31,41 @@
         <field name="arch" type="xml">
             <form string="Remote Work Configuration">
                 <header>
-                    <button name="action_validate_wfh"
-                            string="Validate Configuration"
-                            type="object"
-                            class="oe_highlight"
-                            invisible="wfh_state == 'validated'"/>
-                    <field name="wfh_state" widget="statusbar" readonly="1"/>
+                    <button
+                        name="action_validate_wfh"
+                        string="Validate Configuration"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="wfh_state == 'validated'"
+                    />
+                    <field name="wfh_state" widget="statusbar" readonly="1" />
                 </header>
                 <sheet>
                     <group>
                         <group name="employee_info" string="Employee">
-                            <field name="employee_id" readonly="1"/>
-                            <field name="user_id" invisible="1"/>
-                            <field name="can_edit_wfh_limit" invisible="1"/>
-                            <field name="can_edit_wfh_days" invisible="1"/>
+                            <field name="employee_id" readonly="1" />
+                            <field name="user_id" invisible="1" />
+                            <field name="can_edit_wfh_limit" invisible="1" />
+                            <field name="can_edit_wfh_days" invisible="1" />
                         </group>
                         <group name="limits" string="Limits">
-                            <field name="max_wfh_days" readonly="not can_edit_wfh_limit"/>
+                            <field
+                                name="max_wfh_days"
+                                readonly="not can_edit_wfh_limit"
+                            />
                         </group>
                     </group>
                     <group name="base_days" string="Remote Work Base Days">
                         <group>
-                            <field name="wfh_mon" readonly="not can_edit_wfh_days"/>
-                            <field name="wfh_tue" readonly="not can_edit_wfh_days"/>
-                            <field name="wfh_wed" readonly="not can_edit_wfh_days"/>
-                            <field name="wfh_thu" readonly="not can_edit_wfh_days"/>
+                            <field name="wfh_mon" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_tue" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_wed" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_thu" readonly="not can_edit_wfh_days" />
                         </group>
                         <group>
-                            <field name="wfh_fri" readonly="not can_edit_wfh_days"/>
-                            <field name="wfh_sat" readonly="not can_edit_wfh_days"/>
-                            <field name="wfh_sun" readonly="not can_edit_wfh_days"/>
+                            <field name="wfh_fri" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_sat" readonly="not can_edit_wfh_days" />
+                            <field name="wfh_sun" readonly="not can_edit_wfh_days" />
                         </group>
                     </group>
                     <p class="text-muted" invisible="wfh_state == 'validated'">
@@ -65,7 +75,7 @@
                         * Any change to the base days or the limit will return the configuration to 'Pending Validation' and require a new validation.
                     </p>
                 </sheet>
-                <chatter/>
+                <chatter />
             </form>
         </field>
     </record>

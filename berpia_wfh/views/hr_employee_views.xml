@@ -1,24 +1,27 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Ficha del empleado, privada y pública: botones de configuración y calendario de teletrabajo. -->
 <odoo>
     <!-- Herencia de la vista de empleado privada -->
     <record id="view_employee_form_inherit_wfh" model="ir.ui.view">
         <field name="name">hr.employee.form.inherit.wfh</field>
         <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="inherit_id" ref="hr.view_employee_form" />
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="action_view_wfh_config"
+                <button
+                    name="action_view_wfh_config"
                     type="object"
                     class="oe_stat_button"
                     icon="fa-cog"
-                    string="Remote Work Config">
-                </button>
-                <button name="action_view_wfh_calendar"
+                    string="Remote Work Config"
+                />
+                <button
+                    name="action_view_wfh_calendar"
                     type="object"
                     class="oe_stat_button"
-                    icon="fa-calendar">
-                    <field name="wfh_count" widget="statinfo" string="Remote Work"/>
+                    icon="fa-calendar"
+                >
+                    <field name="wfh_count" widget="statinfo" string="Remote Work" />
                 </button>
             </xpath>
         </field>
@@ -29,20 +32,23 @@
     <record id="view_employee_public_form_inherit_wfh" model="ir.ui.view">
         <field name="name">hr.employee.public.form.inherit.wfh</field>
         <field name="model">hr.employee.public</field>
-        <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="action_view_wfh_config"
+                <button
+                    name="action_view_wfh_config"
                     type="object"
                     class="oe_stat_button"
                     icon="fa-cog"
-                    string="Remote Work Config">
-                </button>
-                <button name="action_view_wfh_calendar"
+                    string="Remote Work Config"
+                />
+                <button
+                    name="action_view_wfh_calendar"
                     type="object"
                     class="oe_stat_button"
-                    icon="fa-calendar">
-                    <field name="wfh_count" widget="statinfo" string="Remote Work"/>
+                    icon="fa-calendar"
+                >
+                    <field name="wfh_count" widget="statinfo" string="Remote Work" />
                 </button>
             </xpath>
         </field>
