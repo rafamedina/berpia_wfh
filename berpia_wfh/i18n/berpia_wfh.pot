@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261102\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 11:05+0000\n"
-"PO-Revision-Date: 2026-12-21 11:05+0000\n"
+"POT-Creation-Date: 2026-12-21 11:54+0000\n"
+"PO-Revision-Date: 2026-12-21 11:54+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -25,8 +25,10 @@ msgstr ""
 #. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_employee_config_form
 msgid ""
-"* When the configuration is validated, remote work records for the next year"
-" will be generated automatically."
+"* When the configuration is validated, remote work records for the next 12 "
+"months will be generated automatically, and they are extended every 6 "
+"months. Base days that fall on a public holiday are not generated: they must"
+" be requested manually."
 msgstr ""
 
 #. module: berpia_wfh
@@ -135,9 +137,8 @@ msgid "Activity Type Icon"
 msgstr ""
 
 #. module: berpia_wfh
-#: model:ir.model.fields.selection,name:berpia_wfh.selection__res_users__wfh_role__admin
 #: model:res.groups,name:berpia_wfh.group_wfh_admin
-msgid "Administrator"
+msgid "Administrator (all employees)"
 msgstr ""
 
 #. module: berpia_wfh
@@ -148,6 +149,11 @@ msgstr ""
 #. module: berpia_wfh
 #: model:ir.model.fields.selection,name:berpia_wfh.selection__berpia_wfh_calendar__state__approved
 msgid "Approved"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.model.fields.selection,name:berpia_wfh.selection__res_users__wfh_role__admin
+msgid "Approves own requests"
 msgstr ""
 
 #. module: berpia_wfh
@@ -180,6 +186,11 @@ msgstr ""
 #. module: berpia_wfh
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_calendar__day_to_replace_id
 msgid "Base Day to Change"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__wfh_generated_until
+msgid "Base Days Generated Until"
 msgstr ""
 
 #. module: berpia_wfh
@@ -316,6 +327,14 @@ msgid ""
 msgstr ""
 
 #. module: berpia_wfh
+#: model:ir.model.fields,help:berpia_wfh.field_res_users__wfh_role
+msgid ""
+"For people without a manager: they can approve their own remote work "
+"requests. It does not give access to other employees; for that, use the "
+"'Administrator (all employees)' group."
+msgstr ""
+
+#. module: berpia_wfh
 #: model_terms:ir.ui.view,arch_db:berpia_wfh.view_wfh_employee_config_list
 msgid "Fri"
 msgstr ""
@@ -393,6 +412,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_employee_config__write_date
 #: model:ir.model.fields,field_description:berpia_wfh.field_berpia_wfh_weekday__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.model.fields,help:berpia_wfh.field_berpia_wfh_employee_config__wfh_generated_until
+msgid ""
+"Last date for which base days have been generated. They are extended "
+"automatically every 6 months."
 msgstr ""
 
 #. module: berpia_wfh
@@ -675,6 +701,11 @@ msgstr ""
 #. module: berpia_wfh
 #: model:mail.template,name:berpia_wfh.mail_template_wfh_rejected
 msgid "Remote Work: Request rejected"
+msgstr ""
+
+#. module: berpia_wfh
+#: model:ir.actions.server,name:berpia_wfh.ir_cron_extend_base_days_ir_actions_server
+msgid "Remote Work: extend base days"
 msgstr ""
 
 #. module: berpia_wfh

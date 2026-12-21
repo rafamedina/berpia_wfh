@@ -27,10 +27,13 @@ Configuración maestra por empleado.
 - `max_wfh_days`: Entero que limita los días por semana.
 - `wfh_mon`...`wfh_sun`: Booleanos para definir la recurrencia semanal.
 - `wfh_state`: `draft` o `validated`.
+- `wfh_generated_until`: Última fecha con días base generados. La actualizan la
+  validación y la tarea programada.
 
 ### `res.users` (extensión)
 
-- `wfh_role`: Selección `admin` (Administrador Teletrabajo-Wavext) o vacío.
+- `wfh_role`: Selección `admin` (Aprueba sus propias solicitudes) o vacío. Permite
+  aprobar las solicitudes propias; no da acceso a otros empleados.
 
 ## Matriz de Seguridad
 
@@ -40,8 +43,8 @@ Configuración maestra por empleado.
    responsable directo en RRHH, también ve, aprueba y deniega los de sus subordinados.
 2. **Responsable (`group_wfh_manager`)**: Además, puede elegir el empleado al crear una
    solicitud en su equipo y crear o eliminar las configuraciones de sus subordinados.
-3. **Administrador (`group_wfh_admin`)**: Acceso a todos los registros y configuraciones
-   de sus compañías activas.
+3. **Administrador (todos los empleados) (`group_wfh_admin`)**: Acceso a todos los
+   registros y configuraciones de sus compañías activas.
 
 ### Reglas de Registro (Record Rules)
 
@@ -51,6 +54,26 @@ Configuración maestra por empleado.
   directos. Nadie crea ni elimina la suya, salvo el administrador.
 - `rule_wfh_calendar_company` y `rule_config_company`: Limitan a todos los usuarios a
   sus compañías activas.
+
+## Tarea programada
+
+### `ir_cron_extend_base_days` (Teletrabajo: ampliar días base)
+
+Se ejecuta cada 6 meses y llama a `berpia.wfh.employee.config._cron_extend_base_days()`.
+Para cada configuración validada de un empleado activo, genera los días base desde el
+día siguiente a `wfh_generated_until` hasta 12 meses desde hoy. Las configuraciones
+validadas antes de existir ese campo continúan desde su último día base. Si una
+configuración falla, se registra en el log y se sigue con las demás.
+
+Se carga con `noupdate="1"`: los cambios que haga el administrador (por ejemplo, la
+fecha de la próxima ejecución) se conservan al actualizar el módulo.
+
+### Festivos
+
+`_get_public_holidays(start, end)` devuelve las fechas de las ausencias generales
+(`resource.calendar.leaves` sin recurso) de la compañía del empleado que son de su
+horario o de ningún horario, en la zona horaria del empleado. `_get_base_dates` salta
+esas fechas sin sustituirlas por otro día.
 
 ## Helper Methods
 

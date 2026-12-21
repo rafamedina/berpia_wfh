@@ -52,6 +52,10 @@
                                 name="max_wfh_days"
                                 readonly="not can_edit_wfh_limit"
                             />
+                            <field
+                                name="wfh_generated_until"
+                                invisible="not wfh_generated_until"
+                            />
                         </group>
                     </group>
                     <group name="base_days" string="Remote Work Base Days">
@@ -68,7 +72,7 @@
                         </group>
                     </group>
                     <p class="text-muted" invisible="wfh_state == 'validated'">
-                        * When the configuration is validated, remote work records for the next year will be generated automatically.
+                        * When the configuration is validated, remote work records for the next 12 months will be generated automatically, and they are extended every 6 months. Base days that fall on a public holiday are not generated: they must be requested manually.
                     </p>
                     <p class="text-warning" invisible="wfh_state == 'draft'">
                         * Any change to the base days or the limit will return the configuration to 'Pending Validation' and require a new validation.

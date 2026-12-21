@@ -36,7 +36,8 @@ ya viene instalado.
 1. En la app **Empleados**, asigna a cada empleado un usuario y un responsable.
 2. En la ficha del empleado, pulsa **Config Teletrabajo**.
 3. Indica el máximo de días por semana y marca sus días fijos.
-4. Pulsa **Validar Configuración**. Se crean los días de todo un año.
+4. Pulsa **Validar Configuración**. Se crean los días de los próximos 12 meses, salvo
+   los que caen en festivo, y se amplían solos cada 6 meses.
 
 Para que salgan los correos, configura un servidor de correo saliente en Odoo.
 
