@@ -5,61 +5,61 @@
     <data noupdate="1">
         <!-- Solicitud enviada: notifica al responsable directo -->
         <record id="mail_template_wfh_requested" model="mail.template">
-            <field name="name">Teletrabajo: Nueva solicitud pendiente</field>
+            <field name="name">Remote Work: New pending request</field>
             <field name="model_id" ref="model_berpia_wfh_calendar"/>
-            <field name="description">Al solicitar la aprobación, al responsable directo.</field>
-            <field name="subject">[Teletrabajo] Nueva solicitud de teletrabajo de {{ object.employee_id.name }}</field>
+            <field name="description">When approval is requested, to the direct manager.</field>
+            <field name="subject">[Remote Work] New remote work request from {{ object.employee_id.name }}</field>
             <field name="email_from">{{ object.employee_id.company_id.email_formatted or user.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.parent_id.user_id.email_formatted or '' }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
             <field name="body_html" type="html">
                 <div style="margin:0px;padding:0px;font-size:14px;">
-                    <p>Hola <t t-out="object.employee_id.parent_id.name or ''"/>,</p>
+                    <p>Hello <t t-out="object.employee_id.parent_id.name or ''"/>,</p>
                     <p>
-                        <t t-out="object.employee_id.name or ''"/> ha solicitado teletrabajo para el
+                        <t t-out="object.employee_id.name or ''"/> has requested remote work for
                         <strong><t t-out="format_date(object.date) or ''"/></strong>.
                     </p>
-                    <p><strong>Tipo:</strong> <t t-out="dict(object._fields['request_type'].selection).get(object.request_type) or ''"/></p>
-                    <p><strong>Motivo:</strong> <t t-out="object.reason or ''"/></p>
-                    <p>Accede a Odoo para revisarla.</p>
+                    <p><strong>Type:</strong> <t t-out="dict(object._fields['request_type'].selection).get(object.request_type) or ''"/></p>
+                    <p><strong>Reason:</strong> <t t-out="object.reason or ''"/></p>
+                    <p>Log in to Odoo to review it.</p>
                 </div>
             </field>
         </record>
 
         <!-- Solicitud aprobada: notifica al empleado -->
         <record id="mail_template_wfh_approved" model="mail.template">
-            <field name="name">Teletrabajo: Solicitud aprobada</field>
+            <field name="name">Remote Work: Request approved</field>
             <field name="model_id" ref="model_berpia_wfh_calendar"/>
-            <field name="description">Al aprobar la solicitud, al empleado.</field>
-            <field name="subject">[Teletrabajo] Tu solicitud de teletrabajo del {{ format_date(object.date) }} ha sido aprobada</field>
+            <field name="description">When the request is approved, to the employee.</field>
+            <field name="subject">[Remote Work] Your remote work request for {{ format_date(object.date) }} has been approved</field>
             <field name="email_from">{{ object.employee_id.company_id.email_formatted or user.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
             <field name="body_html" type="html">
                 <div style="margin:0px;padding:0px;font-size:14px;">
-                    <p>Hola <t t-out="object.employee_id.name or ''"/>,</p>
-                    <p>Tu solicitud de teletrabajo para el <strong><t t-out="format_date(object.date) or ''"/></strong> ha sido <strong>aprobada</strong>.</p>
+                    <p>Hello <t t-out="object.employee_id.name or ''"/>,</p>
+                    <p>Your remote work request for <strong><t t-out="format_date(object.date) or ''"/></strong> has been <strong>approved</strong>.</p>
                 </div>
             </field>
         </record>
 
         <!-- Solicitud rechazada: notifica al empleado con motivo -->
         <record id="mail_template_wfh_rejected" model="mail.template">
-            <field name="name">Teletrabajo: Solicitud rechazada</field>
+            <field name="name">Remote Work: Request rejected</field>
             <field name="model_id" ref="model_berpia_wfh_calendar"/>
-            <field name="description">Al denegar la solicitud, al empleado, con el motivo.</field>
-            <field name="subject">[Teletrabajo] Tu solicitud de teletrabajo del {{ format_date(object.date) }} ha sido rechazada</field>
+            <field name="description">When the request is rejected, to the employee, with the reason.</field>
+            <field name="subject">[Remote Work] Your remote work request for {{ format_date(object.date) }} has been rejected</field>
             <field name="email_from">{{ object.employee_id.company_id.email_formatted or user.email_formatted or '' }}</field>
             <field name="email_to">{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
             <field name="body_html" type="html">
                 <div style="margin:0px;padding:0px;font-size:14px;">
-                    <p>Hola <t t-out="object.employee_id.name or ''"/>,</p>
-                    <p>Tu solicitud de teletrabajo para el <strong><t t-out="format_date(object.date) or ''"/></strong> ha sido <strong>rechazada</strong>.</p>
-                    <p><strong>Motivo:</strong> <t t-out="object.rejection_reason or ''"/></p>
+                    <p>Hello <t t-out="object.employee_id.name or ''"/>,</p>
+                    <p>Your remote work request for <strong><t t-out="format_date(object.date) or ''"/></strong> has been <strong>rejected</strong>.</p>
+                    <p><strong>Reason:</strong> <t t-out="object.rejection_reason or ''"/></p>
                 </div>
             </field>
         </record>

@@ -6,7 +6,7 @@
         <field name="name">berpia.wfh.calendar.calendar</field>
         <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
-            <calendar string="Teletrabajo"
+            <calendar string="Remote Work"
                       date_start="date"
                       mode="month"
                       scales="month"
@@ -25,7 +25,7 @@
         <field name="name">berpia.wfh.calendar.list</field>
         <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
-            <list string="Teletrabajo" decoration-info="state == 'requested'" decoration-muted="state == 'rejected'">
+            <list string="Remote Work" decoration-info="state == 'requested'" decoration-muted="state == 'rejected'">
                 <field name="employee_id"/>
                 <field name="date"/>
                 <field name="request_type"/>
@@ -43,11 +43,11 @@
         <field name="name">berpia.wfh.calendar.form</field>
         <field name="model">berpia.wfh.calendar</field>
         <field name="arch" type="xml">
-            <form string="Teletrabajo">
+            <form string="Remote Work">
                 <header>
-                    <button name="action_requested" string="Solicitar Aprobación" type="object" class="oe_highlight" invisible="state != 'draft'"/>
-                    <button name="action_approve" string="Aceptar" type="object" class="btn-success" invisible="state != 'requested' or not display_approve_buttons"/>
-                    <button name="action_reject" string="Denegar" type="object" class="btn-danger" invisible="state != 'requested' or not display_approve_buttons"/>
+                    <button name="action_requested" string="Request Approval" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-success" invisible="state != 'requested' or not display_approve_buttons"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="state != 'requested' or not display_approve_buttons"/>
                     <field name="state" widget="statusbar" readonly="1" statusbar_visible="draft,requested,approved,rejected"/>
                 </header>
                 <sheet>
@@ -59,10 +59,10 @@
                                    readonly="state != 'draft' or not can_edit_employee_id"/>
                             <field name="manager_id"/>
                             <field name="request_type" readonly="1" invisible="state == 'draft'"/>
-                            <field name="manual_request_type" string="Tipo de Solicitud" required="state == 'draft'" invisible="state != 'draft'"/>
+                            <field name="manual_request_type" string="Request Type" required="state == 'draft'" invisible="state != 'draft'"/>
                         </group>
                         <group>
-                            <field name="date" string="Nueva Fecha (Día libre)" readonly="state != 'draft'"/>
+                            <field name="date" string="New Date (Free Day)" readonly="state != 'draft'"/>
                             <field name="available_weekday_ids" invisible="1"/>
 
                             <!-- Para Cambio de Día (Sustitución puntual) -->
@@ -76,22 +76,22 @@
 
                             <!-- Para Cambio de Día Base (Patrón semanal) -->
                             <field name="day_to_replace_id"
-                                   string="Día Base a Cancelar"
+                                   string="Base Day to Cancel"
                                    invisible="manual_request_type != 'pattern_change' and request_type != 'pattern_change'"
                                    domain="[('id', 'in', available_weekday_ids)]"
                                    options="{'no_create': True, 'no_open': True}"
                                    readonly="state != 'draft'"/>
                         </group>
                     </group>
-                    <group string="Motivo de la Solicitud">
+                    <group string="Request Reason">
                         <field name="reason"
-                               placeholder="Escribe aquí el motivo de tu solicitud extraordinaria..."
+                               placeholder="Write the reason for your exceptional request here..."
                                required="request_type != 'base'"
                                readonly="state != 'draft'"/>
                     </group>
-                    <group string="Denegación de Solicitud" invisible="state != 'rejected' and not (state == 'requested' and display_approve_buttons)">
+                    <group string="Request Rejection" invisible="state != 'rejected' and not (state == 'requested' and display_approve_buttons)">
                         <field name="rejection_reason"
-                               placeholder="Indica el motivo por el cual se deniega la solicitud..."
+                               placeholder="Enter the reason why the request is rejected..."
                                readonly="state != 'requested'"/>
                     </group>
                 </sheet>
@@ -102,25 +102,25 @@
 
     <!-- Acción "Mis Días": solo los del propio usuario -->
     <record id="action_wfh_my_days" model="ir.actions.act_window">
-        <field name="name">Mis Días de Teletrabajo</field>
+        <field name="name">My Remote Work Days</field>
         <field name="res_model">berpia.wfh.calendar</field>
         <field name="view_mode">calendar,list,form</field>
         <field name="domain">[('employee_id.user_id', '=', uid)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Crea una nueva solicitud de teletrabajo.
+                Create a new remote work request.
             </p>
         </field>
     </record>
 
     <!-- Acción "Calendario del Equipo": las reglas de registro limitan lo que ve cada usuario -->
     <record id="action_wfh_team" model="ir.actions.act_window">
-        <field name="name">Calendario del Equipo</field>
+        <field name="name">Team Calendar</field>
         <field name="res_model">berpia.wfh.calendar</field>
         <field name="view_mode">calendar,list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                No hay registros de teletrabajo en tu equipo.
+                There are no remote work records in your team.
             </p>
         </field>
     </record>

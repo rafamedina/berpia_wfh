@@ -12,13 +12,13 @@
                     type="object"
                     class="oe_stat_button"
                     icon="fa-cog"
-                    string="Config Teletrabajo">
+                    string="Remote Work Config">
                 </button>
                 <button name="action_view_wfh_calendar"
                     type="object"
                     class="oe_stat_button"
                     icon="fa-calendar">
-                    <field name="wfh_count" widget="statinfo" string="Teletrabajo"/>
+                    <field name="wfh_count" widget="statinfo" string="Remote Work"/>
                 </button>
             </xpath>
         </field>
@@ -36,13 +36,13 @@
                     type="object"
                     class="oe_stat_button"
                     icon="fa-cog"
-                    string="Config Teletrabajo">
+                    string="Remote Work Config">
                 </button>
                 <button name="action_view_wfh_calendar"
                     type="object"
                     class="oe_stat_button"
                     icon="fa-calendar">
-                    <field name="wfh_count" widget="statinfo" string="Teletrabajo"/>
+                    <field name="wfh_count" widget="statinfo" string="Remote Work"/>
                 </button>
             </xpath>
         </field>

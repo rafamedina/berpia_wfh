@@ -31,14 +31,14 @@ class TestMail(WfhCommon, MailCase):
         mails = self._run(self._request(state="requested"), self.user_manager, "action_approve")
         self.assertEqual(mails.recipient_ids, self.user_employee.partner_id)
         self.assertIn("2035", mails.subject)
-        self.assertIn("aprobada", mails.subject)
+        self.assertIn("approved", mails.subject)
 
     def test_rejected_sends_email_with_reason(self):
         record = self._request(state="requested", rejection_reason="No procede esa semana")
         mails = self._run(record, self.user_manager, "action_reject")
         self.assertEqual(mails.recipient_ids, self.user_employee.partner_id)
         self.assertIn("2035", mails.subject)
-        self.assertIn("rechazada", mails.subject)
+        self.assertIn("rejected", mails.subject)
         self.assertIn("No procede esa semana", mails.body_html)
 
     def test_base_records_no_email(self):
@@ -59,17 +59,17 @@ class TestMail(WfhCommon, MailCase):
 
     def test_layout(self):
         mails = self._run(self._request(), self.user_employee, "action_requested")
-        self.assertTrue(mails.subject.startswith("[Teletrabajo] "))
-        self.assertIn("Atentamente", mails.body_html)
+        self.assertTrue(mails.subject.startswith("[Remote Work] "))
+        self.assertIn("Kind regards", mails.body_html)
         self.assertIn(self.env.company.name, mails.body_html)
-        self.assertIn("Ver en Odoo", mails.body_html)
+        self.assertIn("View in Odoo", mails.body_html)
         self.assertNotIn("Powered by", mails.body_html)
 
     def test_message_stays_in_the_record(self):
         record = self._request()
         self._run(record, self.user_employee, "action_requested")
-        message = record.message_ids.filtered(lambda m: "Nueva solicitud" in (m.subject or ""))
-        self.assertIn("Motivo", message.body)
+        message = record.message_ids.filtered(lambda m: "New remote work request" in (m.subject or ""))
+        self.assertIn("Reason", message.body)
 
     # Plantillas editables
 
@@ -118,7 +118,7 @@ class TestMail(WfhCommon, MailCase):
                 self.assertEqual(record.state, "approved")
                 self.assertEqual(self.template.subject, original)
                 sent = mails.filtered(lambda m: m.recipient_ids == self.user_employee.partner_id)
-                self.assertIn("ha sido aprobada", sent.subject)
+                self.assertIn("has been approved", sent.subject)
                 for user in (self.user_admin, self.user_editor):
                     warning = mails.filtered(lambda m, user=user: user.partner_id in m.recipient_ids)
                     self.assertIn(self.template.name, warning.subject)
@@ -129,7 +129,7 @@ class TestMail(WfhCommon, MailCase):
         record = self._request()
         self.assertFalse(self._run(record, self.user_employee, "action_requested"))
         self.assertEqual(record.state, "requested")
-        self.assertTrue(record.message_ids.filtered(lambda m: "No se ha enviado el aviso" in m.body))
+        self.assertTrue(record.message_ids.filtered(lambda m: "The email notification was not sent" in m.body))
 
     def test_missing_sender_is_logged(self):
         self.user_manager.partner_id.email = False
@@ -138,11 +138,11 @@ class TestMail(WfhCommon, MailCase):
         record = self._request(state="requested")
         self.assertFalse(self._run(record, self.user_manager, "action_approve"))
         self.assertEqual(record.state, "approved")
-        self.assertTrue(record.message_ids.filtered(lambda m: "No se ha enviado el aviso" in m.body))
+        self.assertTrue(record.message_ids.filtered(lambda m: "The email notification was not sent" in m.body))
 
     def test_missing_template_does_not_block(self):
         self.env.ref("berpia_wfh.mail_template_wfh_approved").unlink()
         record = self._request(state="requested")
         self.assertFalse(self._run(record, self.user_manager, "action_approve"))
         self.assertEqual(record.state, "approved")
-        self.assertTrue(record.message_ids.filtered(lambda m: "No se ha enviado el aviso" in m.body))
+        self.assertTrue(record.message_ids.filtered(lambda m: "The email notification was not sent" in m.body))

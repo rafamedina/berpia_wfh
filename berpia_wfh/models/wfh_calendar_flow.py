@@ -16,10 +16,10 @@ class BerpiaWfhCalendar(models.Model):
         for rec in self:
             rec.check_access("write")
             if rec.state != "draft":
-                raise ValidationError(_("Solo se pueden enviar solicitudes en borrador."))
+                raise ValidationError(_("Only draft requests can be submitted."))
             rec._check_swap_target()
             rec.sudo().state = "requested"
-            rec._message_log(body=_("Solicitud de teletrabajo enviada para el día %s.") % rec.date)
+            rec._message_log(body=_("Remote work request submitted for %s.") % rec.date)
             rec._send_notification_email("berpia_wfh.mail_template_wfh_requested")
 
     def action_approve(self):
@@ -40,7 +40,7 @@ class BerpiaWfhCalendar(models.Model):
         for rec in self:
             rec._check_can_process()
             if not rec.rejection_reason:
-                raise ValidationError(_("Debes indicar un motivo de denegación antes de rechazar la solicitud."))
+                raise ValidationError(_("You must provide a rejection reason before rejecting the request."))
             rec.sudo().state = "rejected"
             rec._send_notification_email("berpia_wfh.mail_template_wfh_rejected")
             rec._close_own_activities()
@@ -56,4 +56,4 @@ class BerpiaWfhCalendar(models.Model):
 
     def _close_own_activities(self):
         activities = self.activity_ids.filtered(lambda activity: activity.user_id == self.env.user)
-        activities.action_feedback(feedback=_("Procesado por el responsable."))
+        activities.action_feedback(feedback=_("Processed by the manager."))

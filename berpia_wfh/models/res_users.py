@@ -7,8 +7,8 @@ class ResUsers(models.Model):
     _inherit = "res.users"
 
     wfh_role = fields.Selection(
-        [("admin", "Administrador")],
-        string="Teletrabajo-Wavext",
+        [("admin", "Administrator")],
+        string="Remote Work-Wavext",
         default=False,
     )
 

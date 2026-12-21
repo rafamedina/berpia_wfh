@@ -21,8 +21,8 @@ def get_active_weekday_codes(config):
 
 class BerpiaWfhWeekday(models.Model):
     _name = "berpia.wfh.weekday"
-    _description = "Día de la Semana"
+    _description = "Weekday"
     _order = "code"
 
-    name = fields.Char(string="Día", required=True)
-    code = fields.Char(string="Código", required=True, help="0 para Lunes, 6 para Domingo")
+    name = fields.Char(string="Day", required=True)
+    code = fields.Char(string="Code", required=True, help="0 for Monday, 6 for Sunday")

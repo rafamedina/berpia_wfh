@@ -2,32 +2,32 @@
 <!-- Menús de la aplicación. Se cargan después de las acciones que abren. -->
 <odoo>
     <menuitem id="menu_wfh_calendar_root"
-              name="Teletrabajo"
+              name="Remote Work"
               sequence="10"
               groups="base.group_user"/>
 
     <menuitem id="menu_wfh_my_days"
-              name="Mis Días"
+              name="My Days"
               parent="menu_wfh_calendar_root"
               action="action_wfh_my_days"
               sequence="10"
               groups="base.group_user"/>
 
     <menuitem id="menu_wfh_team"
-              name="Calendario del Equipo"
+              name="Team Calendar"
               parent="menu_wfh_calendar_root"
               action="action_wfh_team"
               sequence="20"
               groups="base.group_user"/>
 
     <menuitem id="menu_wfh_config_root"
-              name="Gestión de Mi Equipo"
+              name="My Team"
               parent="menu_wfh_calendar_root"
               sequence="40"
               groups="base.group_user"/>
 
     <menuitem id="menu_wfh_config_team"
-              name="Configuraciones de Teletrabajo"
+              name="Remote Work Configurations"
               parent="menu_wfh_config_root"
               action="action_wfh_config_team"
               sequence="10"
@@ -35,7 +35,7 @@
 
     <!-- Solo para quien puede guardar cambios. Ese grupo edita todas las plantillas de Odoo: no se da por defecto. -->
     <menuitem id="menu_wfh_mail_templates"
-              name="Plantillas de Correo"
+              name="Email Templates"
               parent="menu_wfh_config_root"
               action="action_wfh_mail_templates"
               sequence="20"

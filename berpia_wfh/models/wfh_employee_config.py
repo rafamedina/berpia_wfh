@@ -13,13 +13,13 @@ DAY_FIELDS = tuple(WEEKDAY_FIELDS.values())
 
 class BerpiaWfhEmployeeConfig(models.Model):
     _name = "berpia.wfh.employee.config"
-    _description = "Configuración de Teletrabajo por Empleado"
+    _description = "Employee Remote Work Configuration"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _rec_name = "employee_id"
 
     employee_id = fields.Many2one(
         "hr.employee",
-        string="Empleado",
+        string="Employee",
         required=True,
         ondelete="cascade",
         index=True,
@@ -29,45 +29,45 @@ class BerpiaWfhEmployeeConfig(models.Model):
         related="employee_id.user_id",
         store=True,
         index=True,
-        string="Usuario",
+        string="User",
         readonly=True,
     )
     parent_user_id = fields.Many2one(
         "res.users",
         related="employee_id.parent_id.user_id",
         store=True,
-        string="Usuario Responsable",
+        string="Manager User",
         readonly=True,
     )
     wfh_state = fields.Selection(
-        [("draft", "Pendiente de Validación"), ("validated", "Validado")],
-        string="Estado Configuración Teletrabajo",
+        [("draft", "Pending Validation"), ("validated", "Validated")],
+        string="Remote Work Configuration Status",
         default="draft",
         tracking=True,
     )
     max_wfh_days = fields.Integer(
-        string="Días Máximos de Teletrabajo",
+        string="Maximum Remote Work Days",
         default=0,
-        help="Número máximo de días de teletrabajo permitidos por semana.",
+        help="Maximum number of remote work days allowed per week.",
     )
     can_edit_wfh_limit = fields.Boolean(
         compute="_compute_can_edit_wfh_limit",
-        string="Puede editar límite de teletrabajo",
+        string="Can Edit Remote Work Limit",
     )
     can_edit_wfh_days = fields.Boolean(
         compute="_compute_can_edit_wfh_days",
-        string="Puede editar días base de teletrabajo",
+        string="Can Edit Remote Work Base Days",
     )
-    wfh_mon = fields.Boolean("Lunes")
-    wfh_tue = fields.Boolean("Martes")
-    wfh_wed = fields.Boolean("Miércoles")
-    wfh_thu = fields.Boolean("Jueves")
-    wfh_fri = fields.Boolean("Viernes")
-    wfh_sat = fields.Boolean("Sábado")
-    wfh_sun = fields.Boolean("Domingo")
+    wfh_mon = fields.Boolean("Monday")
+    wfh_tue = fields.Boolean("Tuesday")
+    wfh_wed = fields.Boolean("Wednesday")
+    wfh_thu = fields.Boolean("Thursday")
+    wfh_fri = fields.Boolean("Friday")
+    wfh_sat = fields.Boolean("Saturday")
+    wfh_sun = fields.Boolean("Sunday")
 
     _sql_constraints = [
-        ("unique_employee_id", "unique(employee_id)", "Ya existe una configuración para este empleado."),
+        ("unique_employee_id", "unique(employee_id)", "A configuration already exists for this employee."),
     ]
 
     # Cálculos
@@ -91,12 +91,12 @@ class BerpiaWfhEmployeeConfig(models.Model):
     def _check_wfh_days_count(self):
         for rec in self:
             if rec.max_wfh_days < 0:
-                raise ValidationError(_("El número máximo de días de teletrabajo no puede ser negativo."))
+                raise ValidationError(_("The maximum number of remote work days cannot be negative."))
             count = len(get_active_weekday_codes(rec))
             if count > rec.max_wfh_days:
                 raise ValidationError(
                     _(
-                        "No puedes seleccionar %(count)s días base porque el máximo permitido para %(employee)s es %(limit)s."
+                        "You cannot select %(count)s base days because the maximum allowed for %(employee)s is %(limit)s."
                     )
                     % {"count": count, "employee": rec.employee_id.name, "limit": rec.max_wfh_days}
                 )
@@ -118,21 +118,21 @@ class BerpiaWfhEmployeeConfig(models.Model):
     def _check_user_write(self, vals):
         """Limita lo que un usuario puede modificar; la validación escribe con sudo() y no pasa por aquí."""
         if "employee_id" in vals and not self.env.user._is_wfh_admin():
-            raise ValidationError(_("No se puede cambiar el empleado de una configuración."))
+            raise ValidationError(_("The employee of a configuration cannot be changed."))
         for rec in self:
             if "wfh_state" in vals and not rec.can_edit_wfh_limit:
                 raise ValidationError(
-                    _("Solo el responsable directo puede validar la configuración de teletrabajo de %s.")
+                    _("Only the direct manager can validate the remote work configuration of %s.")
                     % rec.employee_id.name
                 )
             if "max_wfh_days" in vals and not rec.can_edit_wfh_limit:
                 raise ValidationError(
-                    _("Solo un responsable puede modificar el número máximo de días de teletrabajo de %s.")
+                    _("Only a manager can change the maximum number of remote work days of %s.")
                     % rec.employee_id.name
                 )
             if not vals.keys().isdisjoint(DAY_FIELDS) and not rec.can_edit_wfh_days:
                 raise ValidationError(
-                    _("No puedes modificar los días base de teletrabajo de %s.") % rec.employee_id.name
+                    _("You cannot change the remote work base days of %s.") % rec.employee_id.name
                 )
 
     # Validación y días base
@@ -142,7 +142,7 @@ class BerpiaWfhEmployeeConfig(models.Model):
         self.check_access("write")
         if not self.env.user._can_manage_wfh(self.employee_id):
             raise ValidationError(
-                _("Solo el responsable directo puede validar la configuración de teletrabajo de %s.")
+                _("Only the direct manager can validate the remote work configuration of %s.")
                 % self.employee_id.name
             )
         self._apply_validation(fields.Date.context_today(self))

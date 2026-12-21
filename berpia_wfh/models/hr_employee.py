@@ -5,11 +5,11 @@ from odoo import _, api, fields, models
 
 class BerpiaWfhEmployeeMixin(models.AbstractModel):
     _name = "berpia.wfh.employee.mixin"
-    _description = "Acciones y campos comunes de teletrabajo para hr.employee y hr.employee.public"
+    _description = "Common remote work actions and fields for hr.employee and hr.employee.public"
 
     wfh_count = fields.Integer(
         compute="_compute_wfh_count",
-        string="Registros Teletrabajo",
+        string="Remote Work Records",
     )
 
     def _compute_wfh_count(self):
@@ -20,7 +20,7 @@ class BerpiaWfhEmployeeMixin(models.AbstractModel):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Calendario de Teletrabajo"),
+            "name": _("Remote Work Calendar"),
             "res_model": "berpia.wfh.calendar",
             "view_mode": "calendar,list,form",
             "domain": [("employee_id", "=", self.id)],
@@ -35,7 +35,7 @@ class BerpiaWfhEmployeeMixin(models.AbstractModel):
         config.with_env(self.env).check_access("read")
         return {
             "type": "ir.actions.act_window",
-            "name": _("Configuración de Teletrabajo"),
+            "name": _("Remote Work Configuration"),
             "res_model": "berpia.wfh.employee.config",
             "view_mode": "form",
             "res_id": config.id,

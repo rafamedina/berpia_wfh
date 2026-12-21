@@ -21,12 +21,12 @@ class BerpiaWfhCalendar(models.Model):
         self.ensure_one()
         template = self.env.ref(template_xmlid, raise_if_not_found=False)
         if not template:
-            self._message_log(body=_("No se ha enviado el aviso por correo: la plantilla ya no existe."))
+            self._message_log(body=_("The email notification was not sent: the template no longer exists."))
             return
         values = self._render_notification(template)
         if not (values["email_from"] and values["email_to"]):
             self._message_log(
-                body=_("No se ha enviado el aviso por correo: falta el email del remitente o del destinatario.")
+                body=_("The email notification was not sent: the sender or recipient email is missing.")
             )
             return
         self.message_post_with_source(template, subtype_xmlid="mail.mt_comment")
@@ -51,14 +51,14 @@ class BerpiaWfhCalendar(models.Model):
         users = self.env.ref("berpia_wfh.group_wfh_admin").sudo().users | editor
         body = Markup("<p>%s</p><p><code>%s</code></p>") % (
             _(
-                "La plantilla «%s» tenía un error y se ha restaurado la original para poder enviar el aviso. "
-                "Corrige el error antes de volver a editarla.",
+                "The template \"%s\" had an error and the original was restored so the notification could be sent. "
+                "Fix the error before editing it again.",
                 template.name,
             ),
             error,
         )
         self.env["mail.thread"].sudo().with_context(mail_notify_author=True).message_notify(
             partner_ids=users.partner_id.ids,
-            subject=_("Plantilla de correo restaurada: %s", template.name),
+            subject=_("Email template restored: %s", template.name),
             body=body,
         )

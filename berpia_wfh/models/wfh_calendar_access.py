@@ -41,7 +41,7 @@ class BerpiaWfhCalendar(models.Model):
     @api.ondelete(at_uninstall=False)
     def _unlink_except_approved(self):
         if any(rec.state == "approved" for rec in self._filter_unmanaged()):
-            raise ValidationError(_("Solo el responsable puede cancelar un día de teletrabajo aprobado."))
+            raise ValidationError(_("Only the manager can cancel an approved remote work day."))
 
     def _filter_unmanaged(self):
         """Registros de empleados que el usuario no gestiona."""
@@ -52,7 +52,7 @@ class BerpiaWfhCalendar(models.Model):
     def _check_unmanaged_is_draft(self):
         if any(rec.state != "draft" or rec.request_type == "base" for rec in self._filter_unmanaged()):
             raise ValidationError(
-                _("Las solicitudes de teletrabajo se crean en borrador y las aprueba el responsable.")
+                _("Remote work requests are created as drafts and approved by the manager.")
             )
 
     def _check_unmanaged_write(self, vals):
@@ -60,11 +60,11 @@ class BerpiaWfhCalendar(models.Model):
         if not unmanaged:
             return
         if "state" in vals or vals.get("request_type") == "base":
-            raise ValidationError(_("El estado de una solicitud solo cambia mediante los botones de la ficha."))
+            raise ValidationError(_("The status of a request can only be changed with the form buttons."))
         if REQUEST_FIELDS & vals.keys() and any(rec.state in ("approved", "rejected") for rec in unmanaged):
-            raise ValidationError(_("No puedes modificar una solicitud ya aprobada o rechazada."))
+            raise ValidationError(_("You cannot modify a request that has already been approved or rejected."))
         if "rejection_reason" in vals:
-            raise ValidationError(_("Solo el responsable puede indicar el motivo de la denegación."))
+            raise ValidationError(_("Only the manager can enter the rejection reason."))
 
     def _check_can_process(self):
         """Solo el responsable directo o un administrador resuelven una solicitud pendiente."""
@@ -72,7 +72,7 @@ class BerpiaWfhCalendar(models.Model):
         self.check_access("write")
         if not self.env.user._can_manage_wfh(self.employee_id):
             raise ValidationError(
-                _("No puedes aprobar ni denegar esta solicitud de teletrabajo. Debe hacerlo el responsable directo.")
+                _("You cannot approve or reject this remote work request. The direct manager must do it.")
             )
         if self.state != "requested":
-            raise ValidationError(_("Solo se pueden aprobar o denegar solicitudes pendientes."))
+            raise ValidationError(_("Only pending requests can be approved or rejected."))

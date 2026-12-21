@@ -11,21 +11,21 @@ from .wfh_weekday import get_active_weekday_codes
 
 # Tipos que se pueden solicitar a mano. Los días base solo los genera la configuración.
 MANUAL_REQUEST_TYPES = [
-    ("extra", "Día Extra de Teletrabajo"),
-    ("swap", "Cambio de Día de Teletrabajo"),
-    ("pattern_change", "Cambio de Día Base"),
+    ("extra", "Extra Remote Work Day"),
+    ("swap", "Remote Work Day Swap"),
+    ("pattern_change", "Base Day Change"),
 ]
 
 
 class BerpiaWfhCalendar(models.Model):
     _name = "berpia.wfh.calendar"
-    _description = "Teletrabajo Calendario"
+    _description = "Remote Work Calendar"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 
-    name = fields.Char(string="Nombre", compute="_compute_name", store=True)
+    name = fields.Char(string="Name", compute="_compute_name", store=True)
     employee_id = fields.Many2one(
         "hr.employee",
-        string="Empleado",
+        string="Employee",
         required=True,
         ondelete="cascade",
         default=lambda self: self.env.user.employee_id,
@@ -33,72 +33,72 @@ class BerpiaWfhCalendar(models.Model):
     )
     manager_id = fields.Many2one(
         "hr.employee",
-        string="Responsable",
+        string="Manager",
         compute="_compute_manager_id",
         store=True,
     )
-    date = fields.Date(string="Fecha", required=True, tracking=True)
+    date = fields.Date(string="Date", required=True, tracking=True)
     state = fields.Selection(
         [
-            ("draft", "Borrador"),
-            ("requested", "Solicitado"),
-            ("approved", "Aprobado"),
-            ("rejected", "Rechazado"),
+            ("draft", "Draft"),
+            ("requested", "Requested"),
+            ("approved", "Approved"),
+            ("rejected", "Rejected"),
         ],
-        string="Estado",
+        string="Status",
         default="draft",
         copy=False,
         tracking=True,
     )
     request_type = fields.Selection(
-        [("base", "Día Base (Automático)"), *MANUAL_REQUEST_TYPES],
-        string="Tipo de Solicitud",
+        [("base", "Base Day (Automatic)"), *MANUAL_REQUEST_TYPES],
+        string="Request Type",
         default="extra",
         required=True,
         tracking=True,
     )
     manual_request_type = fields.Selection(
         MANUAL_REQUEST_TYPES,
-        string="Tipo de Solicitud Manual",
+        string="Manual Request Type",
         compute="_compute_manual_request_type",
         inverse="_inverse_manual_request_type",
     )
-    reason = fields.Text(string="Motivo de la solicitud", tracking=True)
-    rejection_reason = fields.Text(string="Motivo de la denegación", tracking=True)
+    reason = fields.Text(string="Request Reason", tracking=True)
+    rejection_reason = fields.Text(string="Rejection Reason", tracking=True)
     day_to_replace_id = fields.Many2one(
         "berpia.wfh.weekday",
-        string="Día Base a Cambiar",
+        string="Base Day to Change",
         ondelete="restrict",
-        help="Para 'Cambio de Día Base', indica qué día de tu patrón semanal quieres cambiar.",
+        help="For 'Base Day Change', indicate which day of your weekly pattern you want to change.",
         tracking=True,
     )
     available_weekday_ids = fields.Many2many("berpia.wfh.weekday", compute="_compute_available_weekdays")
     swap_calendar_record_id = fields.Many2one(
         "berpia.wfh.calendar",
-        string="Día que quieres cancelar",
+        string="Day to Cancel",
         ondelete="set null",
-        help="Selecciona el día de teletrabajo aprobado que vas a devolver a cambio de la nueva fecha.",
+        help="Select the approved remote work day you will give up in exchange for the new date.",
         tracking=True,
     )
     can_edit_employee_id = fields.Boolean(
-        string="Puede cambiar empleado",
+        string="Can Change Employee",
         compute="_compute_can_edit_employee_id",
     )
     display_approve_buttons = fields.Boolean(
-        string="Mostrar botones de aprobación",
+        string="Show Approval Buttons",
         compute="_compute_display_approve_buttons",
     )
     # Nombres que reconoce la vista calendario de Odoo, con el mismo criterio que Ausencias (hr.leave).
-    is_hatched = fields.Boolean(string="Rayado", compute="_compute_calendar_style")
-    is_striked = fields.Boolean(string="Tachado", compute="_compute_calendar_style")
+    is_hatched = fields.Boolean(string="Hatched", compute="_compute_calendar_style")
+    is_striked = fields.Boolean(string="Struck Through", compute="_compute_calendar_style")
 
     _sql_constraints = [
         (
             "unique_employee_date",
             "unique(employee_id, date)",
-            "Ya existe un registro de teletrabajo para este empleado en esa fecha.\n\n"
-            "Si fue rechazado, elimínalo antes de volver a solicitarla. Si quieres cambiar un día por otro, "
-            "usa 'Nueva Fecha' con el día libre y elige el día actual en 'Día que quieres cancelar'.",
+            "A remote work record already exists for this employee on that date.\n\n"
+            "If it was rejected, delete it before requesting it again. To swap one day for another, "
+            "use 'New Date' with the free day and select the current day in 'Day to Cancel'.",
         ),
     ]
 
@@ -162,7 +162,7 @@ class BerpiaWfhCalendar(models.Model):
     def _check_reason_required(self):
         for rec in self:
             if rec.request_type != "base" and not rec.reason:
-                raise ValidationError(_("El campo 'Motivo de la solicitud' es obligatorio."))
+                raise ValidationError(_("The 'Request Reason' field is required."))
 
     @api.constrains("request_type", "day_to_replace_id", "employee_id")
     def _check_replacement_required(self):
@@ -171,15 +171,15 @@ class BerpiaWfhCalendar(models.Model):
             if not active_codes:
                 raise ValidationError(
                     _(
-                        "No puedes solicitar un Cambio de Día Base porque actualmente tienes 0 días de teletrabajo configurados."
+                        "You cannot request a Base Day Change because you currently have 0 remote work days configured."
                     )
                 )
             if len(active_codes) > 1 and not rec.day_to_replace_id:
                 raise ValidationError(
-                    _("Tienes varios días base configurados. Debes seleccionar cuál de ellos quieres cambiar.")
+                    _("You have several base days configured. You must select which one you want to change.")
                 )
             if rec.day_to_replace_id and rec.day_to_replace_id.code not in active_codes:
-                raise ValidationError(_("El día que quieres cambiar no es uno de tus días base."))
+                raise ValidationError(_("The day you want to change is not one of your base days."))
 
     @api.constrains("request_type", "swap_calendar_record_id", "employee_id")
     def _check_swap_target(self):
@@ -187,7 +187,7 @@ class BerpiaWfhCalendar(models.Model):
         for rec in self.sudo().filtered(lambda r: r.request_type == "swap"):
             target = rec.swap_calendar_record_id
             if target.employee_id != rec.employee_id or target.state != "approved":
-                raise ValidationError(_("Debes seleccionar qué día aprobado del mismo empleado quieres sustituir."))
+                raise ValidationError(_("You must select which approved day of the same employee you want to replace."))
 
     # Utilidades
 

@@ -51,7 +51,7 @@ class TestCalendar(WfhCommon):
                 {"employee_id": self.employee.id, "date": str(MONDAY), "reason": "Duplicado"}
             )
         message = str(_as_validation_error(self.env, error.exception))
-        self.assertIn("Ya existe un registro de teletrabajo para este empleado en esa fecha", message)
+        self.assertIn("A remote work record already exists for this employee on that date", message)
 
     def test_manager_follows_hierarchy(self):
         record = self._request()
