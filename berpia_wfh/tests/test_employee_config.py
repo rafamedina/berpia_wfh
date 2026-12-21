@@ -20,7 +20,9 @@ class TestEmployeeConfig(WfhCommon):
         records = self.Calendar.search([("employee_id", "=", self.employee.id)])
         self.assertEqual(len(records), 53)
         self.config._apply_validation(MONDAY)
-        self.assertEqual(self.Calendar.search([("employee_id", "=", self.employee.id)]), records)
+        self.assertEqual(
+            self.Calendar.search([("employee_id", "=", self.employee.id)]), records
+        )
 
     def test_validation_without_days_clears_future(self):
         self.config._apply_validation(MONDAY)
@@ -31,7 +33,12 @@ class TestEmployeeConfig(WfhCommon):
     def test_approved_swap_consumes_quota(self):
         self.config.write({"max_wfh_days": 1})
         target = self._base_day(MONDAY)
-        self._request(WEDNESDAY, request_type="swap", swap_calendar_record_id=target.id, state="approved")
+        self._request(
+            WEDNESDAY,
+            request_type="swap",
+            swap_calendar_record_id=target.id,
+            state="approved",
+        )
         target.unlink()
         self.config._apply_validation(MONDAY)
         self.assertEqual(self._days(request_type="base")[0], MONDAY + WEEK)
@@ -67,7 +74,9 @@ class TestEmployeeConfigAccess(WfhCommon):
 
     def test_employee_change_requires_new_validation(self):
         self.config.wfh_state = "validated"
-        self.config.with_user(self.user_employee).write({"wfh_mon": False, "wfh_fri": True})
+        self.config.with_user(self.user_employee).write(
+            {"wfh_mon": False, "wfh_fri": True}
+        )
         self.assertEqual(self.config.wfh_state, "draft")
 
     def test_employee_cannot_raise_limit(self):
@@ -90,7 +99,9 @@ class TestEmployeeConfigAccess(WfhCommon):
         self.user_manager.groups_id += self.env.ref("berpia_wfh.group_wfh_manager")
         Config = self.Config.with_user(self.user_manager)
         self.config.with_user(self.user_manager).unlink()
-        self.assertTrue(Config.create({"employee_id": self.employee.id, "max_wfh_days": 1}))
+        self.assertTrue(
+            Config.create({"employee_id": self.employee.id, "max_wfh_days": 1})
+        )
         own = self._config(self.manager)
         with self.assertRaises(AccessError):
             own.with_user(self.user_manager).unlink()
@@ -103,7 +114,9 @@ class TestEmployeeConfigAccess(WfhCommon):
             self.config.with_user(self.user_employee).unlink()
         self.config.unlink()
         with self.assertRaises(AccessError):
-            self.Config.with_user(self.user_employee).create({"employee_id": self.employee.id, "max_wfh_days": 7})
+            self.Config.with_user(self.user_employee).create(
+                {"employee_id": self.employee.id, "max_wfh_days": 7}
+            )
 
     def test_outsiders_cannot_validate(self):
         for user in (self.user_coworker, self.user_role):
@@ -119,10 +132,14 @@ class TestEmployeeConfigAccess(WfhCommon):
         for user, flags in expected.items():
             config = self.config.with_user(user)
             with self.subTest(user=user.login):
-                self.assertEqual((config.can_edit_wfh_limit, config.can_edit_wfh_days), flags)
+                self.assertEqual(
+                    (config.can_edit_wfh_limit, config.can_edit_wfh_days), flags
+                )
 
     def test_days_locked_for_non_managers(self):
-        """Quien lee la ficha sin ser dueño, responsable ni administrador no la edita."""
+        """Sin ser dueño, responsable ni administrador, se lee la ficha pero no se
+        edita.
+        """
         reader = self._create_user("tt_reader")
         self.env["ir.rule"].create(
             {
@@ -141,7 +158,9 @@ class TestEmployeeConfigAccess(WfhCommon):
         self.assertEqual(self.config.max_wfh_days, 3)
 
     def test_visibility(self):
-        configs = self.config + self._config(self.coworker) + self._config(self.role_employee)
+        configs = (
+            self.config + self._config(self.coworker) + self._config(self.role_employee)
+        )
         expected = {
             self.user_employee: self.config,
             self.user_manager: self.config + self._config(self.coworker),
@@ -149,7 +168,10 @@ class TestEmployeeConfigAccess(WfhCommon):
         }
         for user, records in expected.items():
             with self.subTest(user=user.login):
-                self.assertEqual(self.Config.with_user(user).search([("id", "in", configs.ids)]), records)
+                self.assertEqual(
+                    self.Config.with_user(user).search([("id", "in", configs.ids)]),
+                    records,
+                )
 
     def test_role_admin_validates_own_config(self):
         config = self._config(self.role_employee).with_user(self.user_role)

@@ -1,15 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Ficha del usuario: pestaña para asignar el rol de administrador de teletrabajo. -->
 <odoo>
     <record id="view_users_form_wfh" model="ir.ui.view">
         <field name="name">res.users.form.wfh</field>
         <field name="model">res.users</field>
-        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="inherit_id" ref="base.view_users_form" />
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="Teletrabajo-Wavext" groups="berpia_wfh.group_wfh_admin">
+                <page string="Remote work-Wavext" groups="berpia_wfh.group_wfh_admin">
                     <group>
-                        <field name="wfh_role"/>
+                        <field name="wfh_role" />
                     </group>
                 </page>
             </xpath>

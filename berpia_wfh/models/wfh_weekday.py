@@ -1,8 +1,11 @@
-"""Días de la semana: catálogo para los formularios y relación con los campos de la configuración."""
+"""Días de la semana: catálogo para los formularios y relación con los campos de la
+configuración.
+"""
 
 from odoo import fields, models
 
-# Única fuente de verdad: código del día (0 = lunes, como date.weekday()) y su campo en la configuración.
+# Única fuente de verdad: código del día (0 = lunes, como date.weekday()) y su campo en
+# la configuración.
 WEEKDAY_FIELDS = {
     "0": "wfh_mon",
     "1": "wfh_tue",
@@ -21,8 +24,8 @@ def get_active_weekday_codes(config):
 
 class BerpiaWfhWeekday(models.Model):
     _name = "berpia.wfh.weekday"
-    _description = "Día de la Semana"
+    _description = "Weekday"
     _order = "code"
 
-    name = fields.Char(string="Día", required=True)
-    code = fields.Char(string="Código", required=True, help="0 para Lunes, 6 para Domingo")
+    name = fields.Char(string="Day", required=True, translate=True)
+    code = fields.Char(required=True, help="0 for Monday, 6 for Sunday")

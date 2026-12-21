@@ -14,6 +14,9 @@ class WfhCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Los textos se comprueban en inglés aunque el idioma por defecto de la base
+        # sea otro (por ejemplo, si solo se ha cargado el español).
+        cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         cls.Calendar = cls.env["berpia.wfh.calendar"]
         cls.Config = cls.env["berpia.wfh.employee.config"]
         cls.group_admin = cls.env.ref("berpia_wfh.group_wfh_admin")
@@ -45,6 +48,9 @@ class WfhCommon(TransactionCase):
                     "login": login,
                     "email": f"{login}@test.example",
                     "groups_id": [(6, 0, group_ids)],
+                    # Los textos se comprueban en inglés aunque la base tenga otros
+                    # idiomas cargados.
+                    "lang": "en_US",
                     **values,
                 }
             )
@@ -68,11 +74,18 @@ class WfhCommon(TransactionCase):
     def _request(self, day=MONDAY, employee=None, **values):
         """Crea una solicitud como superusuario, en el estado que pida el test."""
         return self.Calendar.create(
-            {"employee_id": (employee or self.employee).id, "date": day, "reason": "Motivo", **values}
+            {
+                "employee_id": (employee or self.employee).id,
+                "date": day,
+                "reason": "Motivo",
+                **values,
+            }
         )
 
     def _swap(self, target, day=WEDNESDAY, **values):
-        return self._request(day, request_type="swap", swap_calendar_record_id=target.id, **values)
+        return self._request(
+            day, request_type="swap", swap_calendar_record_id=target.id, **values
+        )
 
     def _base_day(self, day):
         return self._request(day, request_type="base", state="approved")
