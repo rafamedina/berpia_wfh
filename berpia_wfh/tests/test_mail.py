@@ -188,3 +188,66 @@ class TestMail(WfhCommon, MailCase):
                 lambda m: "The email notification was not sent" in m.body
             )
         )
+
+
+@tagged("post_install", "-at_install", "berpia_wfh")
+class TestMailLanguage(WfhCommon, MailCase):
+    """Cada aviso sale en el idioma de quien lo recibe, no de quien hace la acción."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.company.email = "empresa@test.example"
+        cls.env["res.lang"]._activate_lang("es_ES")
+        cls.env["ir.module.module"]._load_module_terms(
+            ["berpia_wfh"], ["es_ES"], overwrite=True
+        )
+
+    def _run(self, record, user, action):
+        with self.mock_mail_gateway():
+            getattr(record.with_user(user).with_context(lang=user.lang), action)()
+        return self._new_mails
+
+    def _langs(self, manager, employee):
+        self.user_manager.lang = manager
+        self.user_employee.lang = employee
+        # Odoo lee el idioma de los destinatarios por SQL: hay que guardarlo antes.
+        self.env.flush_all()
+
+    def test_spanish_manager_english_employee(self):
+        self._langs("es_ES", "en_US")
+        record = self._request()
+        mails = self._run(record, self.user_employee, "action_requested")
+        self.assertTrue(mails.subject.startswith("[Teletrabajo] "), mails.subject)
+        self.assertIn("Ver en Berpia", mails.body_html)
+        mails = self._run(record, self.user_manager, "action_approve")
+        self.assertTrue(mails.subject.startswith("[Remote Work] "), mails.subject)
+        self.assertIn("has been approved", mails.subject)
+        self.assertIn("View in Berpia", mails.body_html)
+
+    def test_english_manager_spanish_employee(self):
+        self._langs("en_US", "es_ES")
+        record = self._request(rejection_reason="No procede")
+        mails = self._run(record, self.user_employee, "action_requested")
+        self.assertTrue(mails.subject.startswith("[Remote Work] "), mails.subject)
+        mails = self._run(record, self.user_manager, "action_reject")
+        self.assertTrue(mails.subject.startswith("[Teletrabajo] "), mails.subject)
+        self.assertIn("rechazada", mails.subject)
+        self.assertIn("Motivo", mails.body_html)
+
+    def test_employee_without_user_uses_contact_language(self):
+        self._langs("en_US", "en_US")
+        self.employee.user_id = False
+        self.employee.work_contact_id.lang = "es_ES"
+        record = self._request(state="requested")
+        mails = self._run(record, self.user_manager, "action_approve")
+        self.assertTrue(mails.subject.startswith("[Teletrabajo] "), mails.subject)
+
+    def test_templates_have_recipient_language(self):
+        for name, path in (
+            ("requested", "parent_id.user_id.lang"),
+            ("approved", "employee_id.user_id.lang"),
+            ("rejected", "employee_id.user_id.lang"),
+        ):
+            template = self.env.ref(f"berpia_wfh.mail_template_wfh_{name}")
+            self.assertIn(path, template.lang)

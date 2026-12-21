@@ -1,7 +1,7 @@
 # Manifiesto: nombre, dependencias y archivos de datos, en el orden en que se cargan.
 {
     "name": "berpia_wfh",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "summary": "Remote work day management per employee",
     "author": "Wavext",
     "website": "https://wavext.com",

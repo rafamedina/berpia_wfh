@@ -18,6 +18,10 @@
         <field
             name="email_to"
         >{{ object.employee_id.parent_id.user_id.email_formatted or '' }}</field>
+        <!-- Idioma de quien recibe el aviso, no de quien hace la acción. -->
+        <field
+            name="lang"
+        >{{ object.employee_id.parent_id.user_id.lang or object.employee_id.parent_id.work_contact_id.lang or '' }}</field>
         <field name="auto_delete" eval="True" />
         <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
         <field name="body_html" type="html">
@@ -60,6 +64,9 @@
         <field
             name="email_to"
         >{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
+        <field
+            name="lang"
+        >{{ object.employee_id.user_id.lang or object.employee_id.work_contact_id.lang or '' }}</field>
         <field name="auto_delete" eval="True" />
         <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
         <field name="body_html" type="html">
@@ -88,6 +95,9 @@
         <field
             name="email_to"
         >{{ object.employee_id.work_email or (object.employee_id.user_id.email_formatted or '') }}</field>
+        <field
+            name="lang"
+        >{{ object.employee_id.user_id.lang or object.employee_id.work_contact_id.lang or '' }}</field>
         <field name="auto_delete" eval="True" />
         <field name="email_layout_xmlid">berpia_wfh.wfh_mail_layout</field>
         <field name="body_html" type="html">
