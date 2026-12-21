@@ -1,12 +1,16 @@
-"""Días base: horizonte de 12 meses y ampliación automática cada 6 meses."""
+"""Días base: horizonte de 12 meses, ampliación automática cada 6 meses y festivos."""
 
+from datetime import datetime, time
+
+import pytz
 from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 
 from odoo.tests import tagged
 
-from .common import MONDAY, WEEK, WfhCommon
+from .common import FRIDAY, MONDAY, TUESDAY, WEDNESDAY, WEEK, WfhCommon
 
+TZ = "Europe/Madrid"
 YEAR = relativedelta(months=12)
 HALF_YEAR = relativedelta(months=6)
 
@@ -16,6 +20,8 @@ class TestBaseDaysExtension(WfhCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.employee.tz = TZ
+        cls.calendar = cls.employee.resource_calendar_id
         cls.cron = cls.env.ref("berpia_wfh.ir_cron_extend_base_days")
 
     def _validate(self, day=MONDAY):
@@ -25,6 +31,28 @@ class TestBaseDaysExtension(WfhCommon):
     def _run_cron(self, day):
         with freeze_time(day):
             self.Config._cron_extend_base_days()
+
+    def _holiday(self, day, calendar=None, company=None):
+        """Festivo de un día completo en hora local, como lo guarda Odoo."""
+        tz = pytz.timezone(TZ)
+
+        def utc(moment):
+            local = tz.localize(datetime.combine(day, moment))
+            return local.astimezone(pytz.utc).replace(tzinfo=None)
+
+        values = {
+            "name": "Festivo",
+            "date_from": utc(time.min),
+            "date_to": utc(time(23, 59, 59)),
+            "calendar_id": calendar.id if calendar else False,
+        }
+        Leaves = self.env["resource.calendar.leaves"]
+        if company:
+            Leaves = Leaves.with_company(company)
+            values["company_id"] = company.id
+        leave = Leaves.create(values)
+        self.assertEqual(leave.company_id, company or self.env.company)
+        return leave
 
     # Horizonte y ampliación
 
@@ -102,3 +130,50 @@ class TestBaseDaysExtension(WfhCommon):
             (self.cron.interval_number, self.cron.interval_type), (6, "months")
         )
         self.assertEqual(self.cron.code.strip(), "model._cron_extend_base_days()")
+
+    # Festivos
+
+    def test_holiday_is_skipped_without_replacement(self):
+        """Solo se quita ese día: no se cambia por otro de la semana y el resto de días
+        base de esa semana se mantienen.
+        """
+        self.config.write({"wfh_wed": True})
+        self._holiday(MONDAY, calendar=self.calendar)
+        self._validate()
+        week = [d for d in self._days() if d < MONDAY + WEEK]
+        self.assertEqual(week, [WEDNESDAY])
+        self.assertIn(MONDAY + WEEK, self._days())
+
+    def test_holiday_for_all_calendars(self):
+        self._holiday(MONDAY)
+        self._validate()
+        self.assertNotIn(MONDAY, self._days())
+
+    def test_holiday_in_extension(self):
+        self._validate()
+        # Un lunes dentro del tramo que añade la tarea.
+        day = MONDAY + YEAR + 4 * WEEK
+        holiday = day - relativedelta(days=day.weekday())
+        self._holiday(holiday, calendar=self.calendar)
+        self._run_cron(MONDAY + HALF_YEAR)
+        self.assertNotIn(holiday, self._days())
+        self.assertIn(holiday + WEEK, self._days())
+
+    def test_other_calendar_or_company_holidays_do_not_apply(self):
+        other_calendar = self.calendar.copy({"name": "Otro horario"})
+        other_company = self.env["res.company"].create({"name": "Otra compañía"})
+        self._holiday(MONDAY, calendar=other_calendar)
+        self._holiday(MONDAY + WEEK, company=other_company)
+        self._validate()
+        self.assertIn(MONDAY, self._days())
+        self.assertIn(MONDAY + WEEK, self._days())
+
+    def test_holiday_only_affects_its_day(self):
+        """El festivo se lee en la zona horaria del empleado: no se come el día
+        siguiente ni el anterior.
+        """
+        self.config.write({"max_wfh_days": 3, "wfh_tue": True, "wfh_fri": True})
+        self._holiday(TUESDAY, calendar=self.calendar)
+        self._validate()
+        week = [d for d in self._days() if d < MONDAY + WEEK]
+        self.assertEqual(week, [MONDAY, FRIDAY])

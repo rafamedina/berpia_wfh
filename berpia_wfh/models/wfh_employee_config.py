@@ -4,8 +4,9 @@ del calendario.
 
 import logging
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
+import pytz
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
@@ -305,6 +306,8 @@ class BerpiaWfhEmployeeConfig(models.Model):
         self.ensure_one()
         active_codes = get_active_weekday_codes(self)
         occupied = set(other_records.mapped("date"))
+        # Un día base en festivo no se genera ni se cambia por otro: se pide a mano.
+        holidays = self._get_public_holidays(start_date, end_date)
         # Los días extra son excepciones: no consumen cupo ni desplazan días base.
         used = Counter(
             rec.date.isocalendar()[:2]
@@ -318,8 +321,46 @@ class BerpiaWfhEmployeeConfig(models.Model):
             if (
                 str(day.weekday()) in active_codes
                 and day not in occupied
+                and day not in holidays
                 and used[week] < self.max_wfh_days
             ):
                 base_dates.add(day)
                 used[week] += 1
         return base_dates
+
+    def _get_public_holidays(self, start_date, end_date):
+        """Fechas festivas del empleado: ausencias generales de su compañía, de su
+        horario o de todos los horarios (mismo criterio que Ausencias).
+        """
+        self.ensure_one()
+        employee = self.employee_id.sudo()
+        calendar = (
+            employee.resource_calendar_id or employee.company_id.resource_calendar_id
+        )
+        tz = pytz.timezone(employee.tz or calendar.tz or "UTC")
+
+        def to_utc(day, moment):
+            local = tz.localize(datetime.combine(day, moment))
+            return local.astimezone(pytz.utc).replace(tzinfo=None)
+
+        leaves = (
+            self.env["resource.calendar.leaves"]
+            .sudo()
+            .search(
+                [
+                    ("resource_id", "=", False),
+                    ("company_id", "=", employee.company_id.id),
+                    ("calendar_id", "in", [calendar.id, False]),
+                    ("date_from", "<=", to_utc(end_date, time.max)),
+                    ("date_to", ">=", to_utc(start_date, time.min)),
+                ]
+            )
+        )
+        days = set()
+        for leave in leaves:
+            first = pytz.utc.localize(leave.date_from).astimezone(tz).date()
+            last = pytz.utc.localize(leave.date_to).astimezone(tz).date()
+            days.update(
+                first + timedelta(days=n) for n in range((last - first).days + 1)
+            )
+        return days
